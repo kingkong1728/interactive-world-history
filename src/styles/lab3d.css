@@ -1,0 +1,241 @@
+/* ==========================================================================
+   Unified WebGL 3D Artifact Lab & Museum Collectibles Vault Styles
+   ========================================================================== */
+
+.lab3d-head {
+  padding: 4px 18px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lab3d-badge {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--accent-2);
+}
+
+.lab3d-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(350px, 46vh, 430px);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #182742 0%, #09101D 76%);
+}
+html[data-theme="light"] .lab3d-stage {
+  background: radial-gradient(circle at 50% 42%, #EAE5D9 0%, #D9D2C2 76%);
+}
+@media (min-width: 740px) {
+  .lab3d-stage {
+    border-radius: 22px;
+    margin: 0 18px;
+    width: calc(100% - 36px);
+  }
+}
+
+.lab3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lab3d-top-pill {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(8, 14, 26, 0.78);
+  border: 1px solid rgba(96, 165, 250, 0.55);
+  color: #93C5FD;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 6;
+}
+.lab3d-top-pill.is-done {
+  border-color: rgba(52, 211, 153, 0.75);
+  color: #6EE7B7;
+}
+.lab3d-feedback {
+  position: absolute;
+  top: 45px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 92%;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: rgba(8, 14, 26, 0.90);
+  border: 1px solid rgba(242, 184, 75, 0.52);
+  color: #FFE8A3;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  z-index: 10;
+}
+.lab3d-cam-bar {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 8;
+}
+.stage-cam-btn {
+  pointer-events: auto;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 14, 26, 0.78);
+  color: #E2ECFF;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.stage-cam-btn:active { transform: scale(0.95); }
+html[data-theme="light"] .stage-cam-btn {
+  background: rgba(251, 249, 244, 0.90);
+  border-color: rgba(27, 24, 20, 0.20);
+  color: #1B1814;
+}
+
+.lab3d-dock-wrap {
+  padding: 12px 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ctrl-dock {
+  background: var(--bg-2);
+  border-radius: 18px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.piece-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.piece-strip::-webkit-scrollbar { display: none; }
+.piece-chip {
+  flex: 0 0 auto;
+  border: 1.5px solid transparent;
+  background: var(--bg-3);
+  color: var(--ink-muted);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.piece-chip.is-sel {
+  border-color: var(--accent-2);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent-2) 18%, var(--bg-3));
+}
+.piece-chip.is-aligned {
+  border-color: var(--ok);
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, var(--bg-3));
+}
+.piece-chip.is-done {
+  opacity: 0.55;
+  color: var(--ok);
+  text-decoration: line-through;
+}
+
+.rot-bar { display: flex; align-items: center; gap: 7px; }
+.rot-btn {
+  flex: 1;
+  border: none;
+  background: var(--bg-3);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.rot-btn:active { transform: scale(0.96); }
+.rot-btn.is-icon { flex: 0 0 40px; padding: 10px 0; color: var(--ink-muted); }
+
+.unlock-card {
+  border-radius: 18px;
+  padding: 13px 14px;
+  background: linear-gradient(135deg, rgba(242, 184, 75, 0.16), rgba(52, 211, 153, 0.11));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.unlock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.unlock-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unlock-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.unlock-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Museum 3D Vault Grid */
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 11px;
+}
+.vault-card {
+  text-align: left;
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 14px 13px;
+  background: var(--bg-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.vault-card:active { transform: scale(0.98); }
+.vault-card.is-unlocked {
+  border-color: var(--border);
+  background: linear-gradient(145deg, rgba(242, 184, 75, 0.16), var(--bg-2));
+}
+.vault-card.is-upcoming { opacity: 0.64; cursor: default; }

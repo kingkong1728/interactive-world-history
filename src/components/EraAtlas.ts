@@ -1,3 +1,4 @@
+import { CHAPTERS } from '../data/chapters';
 import { GEO_BLOCKS, WORLD_POLYS } from '../data/geoWorld';
 import { ERAS, getEraPolities, LAND_LINES, POLITY_MAP, THREADS, TINTS } from '../data/polities';
 import { showToast, store } from '../state';
@@ -9,6 +10,7 @@ export interface AtlasMountOpts {
   initialPolityId?: string | null;
   onGoCover: () => void;
   onOpenChapter: (chapterId: string) => void;
+  onOpenVault: () => void;
   onOpenFigures: () => void;
   onOpenDebates: () => void;
   onOpenToolbox: () => void;
@@ -28,7 +30,7 @@ function ptInRing(lon: number, lat: number, ring: number[]): boolean {
 }
 
 export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => void {
-  const startEra: EraNum = opts.initialEra ?? 2;
+  const startEra: EraNum = opts.initialEra ?? 1;
   const startThread = opts.initialThreadId !== undefined
     ? opts.initialThreadId
     : (Object.values(THREADS).find((th) => th.era === startEra)?.id ?? null);
@@ -51,11 +53,12 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
   };
 
   const completedCount = store.progress.completedChapters.length;
+  const vaultCount = (store.progress.unlockedArtifacts ?? []).length;
 
   root.innerHTML = `
     <div class="atlas-shell folio-next">
       <!-- Single-Row Top Bar -->
-      <header class="top-bar">
+      <header class="top-bar has-border">
         <button id="at-back-cover" type="button" class="icon-btn">← 地球儀</button>
         <div class="serif-title truncate" style="font-weight:700;font-size:15.5px;letter-spacing:0.12em;">時代輿圖 · 古今列國</div>
         <div class="flex-row" style="gap:6px;">
@@ -64,13 +67,14 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
         </div>
       </header>
 
-      <!-- Compact Module Utility Strip (Figures / Debates / Toolbox / AI Tutor / Progress) -->
+      <!-- Compact Module Utility Strip (3D Vault / Figures / Debates / Toolbox / AI Tutor / Progress) -->
       <div style="padding:8px 14px 4px;max-width:1080px;width:100%;margin:0 auto;display:flex;align-items:center;gap:6px;overflow-x:auto;" class="thin-scroll">
+        <button id="at-mod-vault" type="button" class="pill-chip is-gold">🏛️ 3D 收藏館${vaultCount ? ` (${vaultCount})` : ''}</button>
         <button id="at-mod-figures" type="button" class="pill-chip">👤 人物圖鑑</button>
-        <button id="at-mod-debates" type="button" class="pill-chip">⚖️ 歷史思辨廳</button>
-        <button id="at-mod-toolbox" type="button" class="pill-chip">🧭 中西年表工具</button>
-        <button id="at-mod-tutor" type="button" class="pill-chip is-gold">✨ 伴讀導師</button>
-        <span class="pill-chip" style="margin-left:auto;color:var(--gold);border-color:var(--border);">🏆 已完成 ${completedCount} / 6 章</span>
+        <button id="at-mod-debates" type="button" class="pill-chip">⚖️ 思辨廳</button>
+        <button id="at-mod-toolbox" type="button" class="pill-chip">🧭 年表</button>
+        <button id="at-mod-tutor" type="button" class="pill-chip">✦ AI 伴讀</button>
+        <span class="pill-chip" style="margin-left:auto;color:var(--gold);border-color:var(--border);">🏆 ${completedCount} / ${CHAPTERS.length} 章</span>
       </div>
 
       <!-- 3-Way Directory Switcher -->
@@ -298,7 +302,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
               <div class="flex-between" style="gap:8px;">
                 <span class="font-mono" style="font-size:11.5px;font-weight:700;color:var(--gold);">Era ${pol.era} · ${pol.short}</span>
                 <span style="font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:${s.live ? 'rgba(217,88,67,0.2)' : 'rgba(128,128,128,0.16)'};color:${isDone ? 'var(--ok)' : s.live ? 'var(--accent)' : 'var(--ink-muted)'};">
-                  ${isDone ? '✓ 已完成・重溫 →' : s.live ? '立即閱讀 →' : 'Batch 2 敬請期待'}
+                  ${isDone ? '✓ 已完成・重溫 →' : s.live ? '立即閱讀 →' : '獨立章節籌備中'}
                 </span>
               </div>
               <div style="font-size:14.5px;font-weight:700;">${s.title}</div>
@@ -323,7 +327,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     });
     body.querySelectorAll<HTMLButtonElement>('[data-preview-only]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        showToast('此章節已納入 Batch 2 編寫計劃，歡迎先試讀 6 篇已解鎖精選章節！');
+        showToast('此國家嘅獨立章節與專屬 3D 文物正逐批度身訂造中！');
       });
     });
 
@@ -620,6 +624,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
   // Wire events
   root.querySelector('#at-back-cover')!.addEventListener('click', () => opts.onGoCover());
   root.querySelector('#at-settings')!.addEventListener('click', () => opts.onOpenSettings());
+  root.querySelector('#at-mod-vault')!.addEventListener('click', () => opts.onOpenVault());
   root.querySelector('#at-mod-figures')!.addEventListener('click', () => opts.onOpenFigures());
   root.querySelector('#at-mod-debates')!.addEventListener('click', () => opts.onOpenDebates());
   root.querySelector('#at-mod-toolbox')!.addEventListener('click', () => opts.onOpenToolbox());

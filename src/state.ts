@@ -17,7 +17,8 @@ const DEFAULT_PROGRESS: UserProgress = {
   lastPageMap: {},
   quizScores: {},
   debateVotes: {},
-  unlockedTrivias: []
+  unlockedTrivias: [],
+  unlockedArtifacts: []
 };
 
 const DEFAULT_AI: AiConfig = {
@@ -54,7 +55,7 @@ export const store = {
     document.documentElement.setAttribute('data-font', this.settings.fontScale);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', this.settings.theme === 'dark' ? '#08101C' : '#F6EFE0');
+      metaTheme.setAttribute('content', this.settings.theme === 'dark' ? '#0A0F1A' : '#FBF9F4');
     }
   },
 
@@ -87,6 +88,20 @@ export const store = {
     safeWrite(KEY_PROGRESS, this.progress);
   },
 
+  unlockArtifact(artifactId: string): boolean {
+    if (!this.progress.unlockedArtifacts) this.progress.unlockedArtifacts = [];
+    const isNew = !this.progress.unlockedArtifacts.includes(artifactId);
+    if (isNew) {
+      this.progress.unlockedArtifacts.push(artifactId);
+      safeWrite(KEY_PROGRESS, this.progress);
+    }
+    return isNew;
+  },
+
+  hasArtifact(artifactId: string): boolean {
+    return (this.progress.unlockedArtifacts ?? []).includes(artifactId);
+  },
+
   completeChapter(chapterId: string, score?: number): void {
     if (!this.progress.completedChapters.includes(chapterId)) {
       this.progress.completedChapters.push(chapterId);
@@ -115,10 +130,9 @@ export const store = {
     safeWrite(KEY_AI_CFG, this.ai);
   },
 
-  // Export reading progress + UI preferences ONLY (strictly excludes AI API keys!)
   exportBackupCode(): string {
     const payload = {
-      v: 1,
+      v: 2,
       ts: Date.now(),
       settings: this.settings,
       progress: this.progress
@@ -143,7 +157,7 @@ export const store = {
       }
       this.progress = { ...DEFAULT_PROGRESS, ...parsed.progress };
       safeWrite(KEY_PROGRESS, this.progress);
-      return { ok: true, msg: '已成功還原閱讀進度同設定！' };
+      return { ok: true, msg: '已成功還原閱讀進度、3D 收藏品同設定！' };
     } catch {
       return { ok: false, msg: '無法解析備份碼，請確認係由《互動世界史》匯出。' };
     }
@@ -165,7 +179,6 @@ export function showToast(msg: string): void {
   toastTimer = window.setTimeout(() => el.classList.remove('is-show'), 2400);
 }
 
-// Safari <dialog closedby="any"> light-dismiss fallback (Modern Web Guidance)
 export function attachDialogLightDismiss(dlg: HTMLDialogElement): void {
   if ('closedBy' in HTMLDialogElement.prototype) return;
   dlg.addEventListener('click', (e) => {

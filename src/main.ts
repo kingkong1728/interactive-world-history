@@ -1,8 +1,14 @@
-import './styles/theme.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/cover-atlas.css';
+import './styles/reader.css';
+import './styles/lab3d.css';
+
 import { attachDialogLightDismiss, store } from './state';
 import { mountCoverView } from './components/CoverGlobe';
 import { mountAtlasView } from './components/EraAtlas';
 import { mountBookReader } from './components/BookReader';
+import { mountVaultView } from './components/VaultView';
 import { mountFiguresView, openFigureModal } from './components/FiguresView';
 import { mountDebatesView } from './components/DebatesView';
 import { openSettingsModal, openThreadsModal, openToolboxModal, openTutorModal } from './components/Modals';
@@ -21,11 +27,17 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   });
 }
 
+const LEGACY_CHAPTER_REDIRECTS: Record<string, string> = {
+  'ch1-bronze-1177': 'ch1-egypt-bronze',
+  'ch5-meiji-qing': 'ch5-meiji',
+  'ch6-coldwar-space': 'ch6-usa-space'
+};
+
 const viewRoot = document.getElementById('view-root') as HTMLElement;
 let cleanupCurrent: (() => void) | null = null;
 
-// Carry atlas state cleanly across route transitions
-let pendingAtlasEra: EraNum = 2;
+// Carry atlas state cleanly across route transitions (preserves returning era!)
+let pendingAtlasEra: EraNum = 1;
 let pendingAtlasThread: string | null | undefined = undefined;
 let pendingAtlasPolity: string | null = null;
 
@@ -52,15 +64,29 @@ function renderRoute(): void {
   const raw = location.hash || '#/cover';
 
   if (raw.startsWith('#/ch/')) {
-    const chId = decodeURIComponent(raw.slice(5));
+    const rawId = decodeURIComponent(raw.slice(5));
+    const chId = LEGACY_CHAPTER_REDIRECTS[rawId] ?? rawId;
     cleanupCurrent = mountBookReader(viewRoot, {
       chapterId: chId,
-      onBackAtlas: () => navigate('#/toc'),
+      onBackAtlas: (era) => {
+        pendingAtlasEra = era;
+        navigate('#/toc');
+      },
+      onOpenChapter: (nextId) => navigate(`#/ch/${nextId}`),
+      onOpenVault: () => navigate('#/vault'),
       onJumpThread: (tid, pid) => jumpToThread(tid, pid),
       onOpenFigure: (fid) => openFigureModal(fid, (name, hint) => openTutorModal(`人物穿越對話：${name}`, hint)),
       onOpenToolbox: () => openToolboxModal(),
       onOpenTutor: (ctx) => openTutorModal(ctx),
       onOpenSettings: () => openSettingsModal()
+    });
+    return;
+  }
+
+  if (raw === '#/vault') {
+    cleanupCurrent = mountVaultView(viewRoot, {
+      onBack: () => navigate('#/toc'),
+      onOpenChapter: (chId) => navigate(`#/ch/${chId}`)
     });
     return;
   }
@@ -89,6 +115,7 @@ function renderRoute(): void {
       initialPolityId: pendingAtlasPolity,
       onGoCover: () => navigate('#/cover'),
       onOpenChapter: (chId) => navigate(`#/ch/${chId}`),
+      onOpenVault: () => navigate('#/vault'),
       onOpenFigures: () => navigate('#/figures'),
       onOpenDebates: () => navigate('#/debates'),
       onOpenToolbox: () => openToolboxModal(),
@@ -96,7 +123,6 @@ function renderRoute(): void {
       onOpenSettings: () => openSettingsModal(),
       onOpenThreadsModal: (onJump) => openThreadsModal(onJump)
     });
-    // Reset one-shot jump targets after mounting
     pendingAtlasThread = undefined;
     pendingAtlasPolity = null;
     return;
@@ -110,7 +136,7 @@ function renderRoute(): void {
       pendingAtlasPolity = null;
       navigate('#/toc');
     },
-    onResumeChapter: (chId) => navigate(`#/ch/${chId}`),
+    onResumeChapter: (chId) => navigate(`#/ch/${LEGACY_CHAPTER_REDIRECTS[chId] ?? chId}`),
     onOpenSettings: () => openSettingsModal()
   });
 }

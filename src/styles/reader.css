@@ -1,0 +1,299 @@
+/* ==========================================================================
+   Borderless Story Reader & Fun-Only Quiz (《互動物理學》 Visual Grammar)
+   ========================================================================== */
+
+/* 5-Color Segmented Top Progress Bar */
+.reader-seg-bar {
+  padding: 2px 14px 10px;
+  display: grid;
+  gap: 6px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  flex-shrink: 0;
+}
+.reader-seg-item {
+  height: 7px;
+  border: none;
+  padding: 0;
+  border-radius: 999px;
+  opacity: 0.56;
+  transition: opacity 0.2s ease, transform 0.2s ease, height 0.2s ease;
+}
+.reader-seg-item.is-active {
+  height: 11px;
+  margin-top: -2px;
+  opacity: 1;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.88);
+}
+html[data-theme="light"] .reader-seg-item.is-active {
+  box-shadow: 0 0 0 1.5px rgba(27, 24, 20, 0.65);
+}
+
+.reader-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 0 calc(92px + var(--safe-bottom));
+}
+
+.reader-stage {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Borderless Full-Bleed Story Artwork Stage with Smooth Top/Bottom Fade */
+.story-head {
+  padding: 4px 18px 10px;
+}
+.story-badge {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+.story-meta {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+.story-bleed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 430px;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+@media (min-width: 740px) {
+  .story-bleed {
+    border-radius: 20px;
+    margin: 0 18px;
+    width: calc(100% - 36px);
+  }
+}
+.story-bleed img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.story-fade-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 42px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg), transparent);
+}
+.story-fade-bot {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 56px;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--bg), transparent);
+}
+.story-copy {
+  padding: 14px 18px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.story-title {
+  margin: 0;
+  font-size: clamp(20px, 4.8vw, 24px);
+  font-weight: 800;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+}
+.story-prose {
+  font-size: var(--body-size);
+  line-height: var(--body-lh);
+  color: var(--ink-muted);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.story-prose p { margin: 0 0 0.85em; }
+.story-prose p:last-child { margin-bottom: 0; }
+
+/* Soft borderless callout (no heavy boxes) */
+.story-note {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg-2);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+.story-note strong { color: var(--gold); }
+
+/* ==========================================================================
+   Fun-Only Quiz Screen (Strictly matching 《互動物理學》 Screenshot 1!)
+   ========================================================================== */
+.quiz-wrap {
+  padding: 6px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.quiz-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.quiz-title-badge {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ok);
+}
+.quiz-mastered {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.quiz-dots-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quiz-dot {
+  width: 35px;
+  height: 35px;
+  border-radius: 999px;
+  border: none;
+  background: var(--bg-2);
+  color: var(--ink-muted);
+  font-size: 13.5px;
+  font-weight: 800;
+  transition: transform 0.14s ease, background 0.2s ease, color 0.2s ease;
+}
+.quiz-dot:active { transform: scale(0.92); }
+.quiz-dot.is-cur { background: var(--accent-2); color: #071222; }
+.quiz-dot.is-ok  { background: color-mix(in srgb, var(--ok) 26%, transparent); color: var(--ok); }
+.quiz-dot.is-bad { background: color-mix(in srgb, var(--accent) 26%, transparent); color: var(--accent); }
+
+.quiz-redraw-btn {
+  margin-left: auto;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--bg-2);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.quiz-question {
+  font-size: clamp(17px, 4.2vw, 19.5px);
+  font-weight: 800;
+  line-height: 1.56;
+  color: var(--ink);
+}
+.quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.quiz-opt {
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-radius: 16px;
+  padding: 15px 14px;
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.52;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+.quiz-opt:active { transform: scale(0.99); }
+.quiz-opt .q-radio {
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  flex: 0 0 19px;
+  border: 2px solid var(--ink-muted);
+  background: transparent;
+}
+.quiz-opt.is-sel {
+  background: color-mix(in srgb, var(--accent-2) 18%, var(--bg-2));
+  box-shadow: inset 0 0 0 1.5px var(--accent-2);
+}
+.quiz-opt.is-sel .q-radio { background: var(--accent-2); border-color: var(--accent-2); }
+.quiz-opt.is-ok {
+  background: color-mix(in srgb, var(--ok) 18%, var(--bg-2));
+  box-shadow: inset 0 0 0 1.5px var(--ok);
+}
+.quiz-opt.is-ok .q-radio { background: var(--ok); border-color: var(--ok); }
+.quiz-opt.is-bad {
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg-2));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.quiz-opt.is-bad .q-radio { background: var(--accent); border-color: var(--accent); }
+
+.quiz-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+.quiz-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: none;
+  background: var(--bg-2);
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.quiz-check-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 14px;
+  border: none;
+  background: var(--bg-3);
+  color: var(--ink-muted);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.quiz-check-btn.is-ready {
+  background: var(--accent-2);
+  color: #071222;
+}
+.quiz-next-btn {
+  height: 44px;
+  padding: 0 15px;
+  border-radius: 14px;
+  border: none;
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.quiz-feedback {
+  padding: 12px 14px;
+  border-radius: 15px;
+  font-size: 13.5px;
+  line-height: 1.66;
+}
+.quiz-feedback.is-hint {
+  background: color-mix(in srgb, var(--gold) 14%, var(--bg-2));
+  color: var(--gold);
+}
+.quiz-feedback.is-ok {
+  background: color-mix(in srgb, var(--ok) 15%, var(--bg-2));
+  color: var(--ink);
+}
+.quiz-feedback.is-bad {
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg-2));
+  color: var(--ink);
+}

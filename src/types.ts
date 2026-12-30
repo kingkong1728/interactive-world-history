@@ -52,20 +52,13 @@ export interface EraMeta {
   cam: { lon: number; lat: number; zoom: number };
 }
 
-export interface Hotspot {
-  x: number;
-  y: number;
-  n: string;
-  title: string;
-  desc: string;
-}
-
 export interface ChapterPage {
-  kind: 'hero' | 'story' | 'lab' | 'quiz';
+  kind: 'story' | 'lab' | 'quiz';
   heading: string;
   sublabel: string;
-  art: string;
-  artCaption: string;
+  art?: string;
+  artCaption?: string;
+  /** Concise short-copy paragraph(s) — 1 focused insight per page (《互動物理學》 grammar) */
   paragraphs?: string[];
   callout?: { title: string; body: string; tone?: 'gold' | 'accent' | 'ok' };
   figureIds?: string[];
@@ -76,31 +69,50 @@ export interface QuizQuestion {
   q: string;
   options: string[];
   answer: number;
+  hint: string;
   explain: string;
 }
 
-export type LabType =
-  | 'artifact-tablet'
-  | 'dilemma-rubicon'
-  | 'baghdad-network'
-  | 'dilemma-ming'
-  | 'meiji-qing-compare'
-  | 'coldwar-factions';
+export interface ArtifactPieceMesh {
+  id: string;
+  label: string;
+  initYaw: number;
+  initPitch: number;
+  verts: Float32Array;
+  vCount: number;
+  lines: Float32Array;
+  lCount: number;
+  pivot: [number, number, number];
+}
+
+export interface ArtifactSpec {
+  id: string;
+  polityId: string;
+  era: EraNum;
+  name: string;
+  eraTag: string;
+  icon: string;
+  material: string;
+  desc: string;
+  camZDone: number;
+  camZWork: number;
+  build: () => {
+    texCanvas: HTMLCanvasElement;
+    pieces: ArtifactPieceMesh[];
+  };
+}
 
 export interface Chapter {
   id: string;
   era: EraNum;
+  /** Strictly 1-to-1 with a polity in ERA_POLITIES — never shared across countries! */
   polityId: string;
   regionLabel: string;
   yearLabel: string;
   title: string;
   subtitle: string;
   heroArt: string;
-  heroCaption: string;
-  hotspots: Hotspot[];
-  labType: LabType;
-  labTitle: string;
-  labSubtitle: string;
+  artifactId: string;
   pages: ChapterPage[];
   quiz: QuizQuestion[];
   trivia: { title: string; body: string };
@@ -156,6 +168,7 @@ export interface UserProgress {
   quizScores: Record<string, number>;
   debateVotes: Record<string, 'A' | 'B'>;
   unlockedTrivias: string[];
+  unlockedArtifacts: string[];
 }
 
 export interface AiConfig {

@@ -68,7 +68,7 @@ export const DEBATES: HistoricalDebate[] = [
     ],
     historianNote: '當代經濟史學界多採綜合觀點：制度、科學文化、煤礦地理與海外貿易四者互相催化，而非單一「歐洲天生優越」。',
     source: 'Kenneth Pomeranz《大分流》；Robert C. Allen《全球視角下的英國工業革命》',
-    relatedChapterId: 'ch5-meiji-qing'
+    relatedChapterId: 'ch5-meiji'
   },
   {
     id: 'deb-bronze',
@@ -91,7 +91,7 @@ export const DEBATES: HistoricalDebate[] = [
     ],
     historianNote: 'Eric H. Cline 認為呢場三千年前嘅危機同現代全球供應鏈風險驚人地相似：越高度互聯，越要防範多重連鎖衝擊。',
     source: 'Eric H. Cline《古地中海文明陷落的關鍵：公元前1177年》',
-    relatedChapterId: 'ch1-bronze-1177'
+    relatedChapterId: 'ch1-egypt-bronze'
   },
   {
     id: 'deb-coldwar',
@@ -114,6 +114,6 @@ export const DEBATES: HistoricalDebate[] = [
     ],
     historianNote: '歷史提醒我哋：科技與制度之外，關鍵時刻普通人嘅冷靜判斷同樣決定咗全人類嘅命運。',
     source: 'Odd Arne Westad《冷戰》(2017)',
-    relatedChapterId: 'ch6-coldwar-space'
+    relatedChapterId: 'ch6-usa-space'
   }
 ];

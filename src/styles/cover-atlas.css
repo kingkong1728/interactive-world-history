@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Cover 3D Time-Rewind Globe & Era Atlas Styles
+   ========================================================================== */
+
+.cover-view {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cover-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.cover-canvas:active { cursor: grabbing; }
+
+.cover-hud-top {
+  position: relative;
+  z-index: 10;
+  padding: calc(16px + var(--safe-top)) 18px 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+.cover-hud-top button { pointer-events: auto; }
+
+.cover-bottom-dock {
+  position: relative;
+  z-index: 10;
+  padding: 16px 18px calc(22px + var(--safe-bottom));
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 84%, transparent) 22%, var(--bg) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.cover-inner { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 11px; }
+
+.hold-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--gold);
+  background: var(--bg-elev);
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+}
+.hold-btn.is-holding {
+  transform: scale(0.97);
+  box-shadow: 0 0 0 3px rgba(242, 184, 75, 0.34);
+}
+
+/* Atlas Screen */
+.atlas-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.atlas-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 14px calc(24px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+}
+.atlas-map-box {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--ocean-a);
+  height: clamp(310px, 46vh, 470px);
+  flex-shrink: 0;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+}
+.atlas-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.atlas-canvas:active { cursor: grabbing; }
+
+.polity-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 106%);
+  width: 100%;
+  max-width: 680px;
+  max-height: 68dvh;
+  z-index: 40;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border-soft);
+  border-right: 1px solid var(--border-soft);
+  background: var(--bg-elev);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.48);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+}
+.polity-sheet.is-open { transform: translate(-50%, 0); }

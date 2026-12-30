@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/check.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node scripts/check.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

@@ -13,7 +13,7 @@ export const FIGURES: HistoricalFigure[] = [
     tagline: '喺青銅崩潰風暴中死守尼羅河三角洲嘅法老',
     bio: '前 1177 年，當赫梯、邁錫尼與烏加里特相繼覆滅，拉美西斯三世喺尼羅河口設下弓箭手伏擊網，成功擊退「海上民族」水陸夾擊，成為青銅大崩潰中唯一撐住嘅大帝國。',
     turningPoint: '打贏了戰爭，但連年征戰令埃及國庫枯竭，甚至爆發了人類有史以來最早記載的工匠罷工潮。',
-    relatedChapterId: 'ch1-bronze-1177',
+    relatedChapterId: 'ch1-egypt-bronze',
     relatedPolityId: 'egypt_e1',
     aiPromptHint: '你而家扮演古埃及法老拉美西斯三世，用香港廣東話講解前 1177 年點樣迎戰海上民族同守衛埃及。'
   },
@@ -109,7 +109,7 @@ export const FIGURES: HistoricalFigure[] = [
     tagline: '由蘭學轉攻英文、寫出《勸學篇》塑造現代日本精神',
     bio: '曾隨幕府使團三度出訪歐美，親眼見識銀行、議會、醫院同郵政制度。佢唔選擇做高官，反而辦學出版，向日本國民普及科學理性同現代公民觀念，肖像曾長期印喺一萬日圓鈔票上。',
     turningPoint: '1885 年提出具爭議嘅「脫亞論」，反映明治知識界面對西方殖民壓力嘅焦慮與轉向。',
-    relatedChapterId: 'ch5-meiji-qing',
+    relatedChapterId: 'ch5-meiji',
     relatedPolityId: 'meiji_e5',
     aiPromptHint: '你而家扮演明治啟蒙思想家福澤諭吉，用香港廣東話分享你第一次見到西洋銀行同電報嘅震撼，以及為何主張現代教育。'
   },
@@ -125,7 +125,7 @@ export const FIGURES: HistoricalFigure[] = [
     tagline: '唔只係禁煙忠臣，更係最早組織翻譯外報睇世界嘅清廷大員',
     bio: '1839 年奉命赴廣州虎門銷毀鴉片，同時意識到大清對外界一無所知，暗中聘請翻譯整理《四洲志》（後來魏源據此編成《海國圖志》，仲深刻影響咗日本明治維新志士！）。',
     turningPoint: '鴉片戰爭爆發後被革職流放新疆，未能於朝中推行海防與軍工現代化。',
-    relatedChapterId: 'ch5-meiji-qing',
+    relatedChapterId: 'ch5-meiji',
     relatedPolityId: 'qing_e5',
     aiPromptHint: '你而家扮演晚清大臣林則徐，用香港廣東話講解你喺廣州虎門銷煙同時點解要派人翻譯西方報紙。'
   },
@@ -141,7 +141,7 @@ export const FIGURES: HistoricalFigure[] = [
     tagline: '喺布萊切利園破解德軍恩尼格瑪密碼，縮短二戰至少兩年',
     bio: '1936 年提出「圖靈機」奠定所有現代電腦數學基礎；二戰期間設計 Bombe 破譯機破解納粹潛艇通訊拯救無數性命；戰後更提出著名「圖靈測試」開啟人工智能時代。',
     turningPoint: '戰後因當時英國法例遭受不公迫害英年早逝，2013 年獲英女王正式特赦平反，今日印喺 50 英鎊鈔票上。',
-    relatedChapterId: 'ch6-coldwar-space',
+    relatedChapterId: 'ch6-usa-space',
     relatedPolityId: 'gb_e6',
     aiPromptHint: '你而家扮演電腦科學家艾倫・圖靈，用香港廣東話講解破解恩尼格瑪密碼同「機器能否思考」嘅想法。'
   },
@@ -157,7 +157,7 @@ export const FIGURES: HistoricalFigure[] = [
     tagline: '拒絕派坦克鎮壓東歐，令冷戰和平落幕嘅爭議改革者',
     bio: '1985 年接掌僵化嘅蘇聯，推動「經濟重組」（Perestroika）與「政治公開化」（Glasnost），與美國簽署首份削減核武條約，並撤軍阿富汗。',
     turningPoint: '1989 年拒絕動武干預柏林圍牆倒塌，雖令蘇聯於 1991 年解體，但避免咗歐洲陷入血腥內戰。',
-    relatedChapterId: 'ch6-coldwar-space',
+    relatedChapterId: 'ch6-usa-space',
     relatedPolityId: 'ru_e6',
     aiPromptHint: '你而家扮演前蘇聯領袖戈巴契夫，用香港廣東話解釋你 1989 年點解唔派坦克入柏林，同埋改革嘅兩難。'
   }

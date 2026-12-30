@@ -1,0 +1,84 @@
+/* ==========================================================================
+   《互動世界史》 Design Tokens — Dark Archive & Warm Parchment
+   ========================================================================== */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", system-ui, sans-serif;
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --body-size: 16px;
+  --body-lh: 1.80;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* 5-Color Segmented Progress Bar Palette (inspired by 《互動物理學》) */
+  --seg-gold: #F2B84B;
+  --seg-blue: #60A5FA;
+  --seg-coral: #F26B5B;
+  --seg-purple: #A78BFA;
+  --seg-green: #34D399;
+}
+
+html[data-font="sm"] { --body-size: 14.5px; --body-lh: 1.74; }
+html[data-font="md"] { --body-size: 16px;   --body-lh: 1.80; }
+html[data-font="lg"] { --body-size: 18px;   --body-lh: 1.85; }
+html[data-font="xl"] { --body-size: 20px;   --body-lh: 1.90; }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0A0F1A;
+  --bg-2: #141C2B;
+  --bg-3: #1C273B;
+  --bg-elev: rgba(20, 28, 43, 0.92);
+  --bg-glass: rgba(10, 15, 26, 0.84);
+  --bg-card: rgba(20, 28, 43, 0.82);
+  --ink: #F3F6FB;
+  --ink-muted: #9AA8C2;
+  --gold: #F2B84B;
+  --gold-hi: #FFF0C2;
+  --accent: #F26B5B;
+  --accent-2: #60A5FA;
+  --cyan: #5CE1E6;
+  --ok: #34D399;
+  --border: rgba(242, 184, 75, 0.28);
+  --border-soft: rgba(255, 255, 255, 0.10);
+  --ocean-a: #061322;
+  --ocean-b: #0E2740;
+  --land-a: #1C2E3F;
+  --land-b: #142231;
+  --land-stroke: rgba(228, 183, 96, 0.34);
+  --spine-shadow: rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FBF9F4;
+  --bg-2: #EFECE3;
+  --bg-3: #E5E0D4;
+  --bg-elev: rgba(255, 253, 248, 0.96);
+  --bg-glass: rgba(251, 249, 244, 0.90);
+  --bg-card: rgba(255, 252, 245, 0.90);
+  --ink: #1B1814;
+  --ink-muted: #5C5447;
+  --gold: #B07210;
+  --gold-hi: #805716;
+  --accent: #C93B2B;
+  --accent-2: #2563EB;
+  --cyan: #157A8C;
+  --ok: #0D8A62;
+  --border: rgba(176, 114, 16, 0.32);
+  --border-soft: rgba(27, 24, 20, 0.11);
+  --ocean-a: #C7D9E2;
+  --ocean-b: #DCE8EE;
+  --land-a: #E8D9BA;
+  --land-b: #D9C49D;
+  --land-stroke: rgba(128, 87, 22, 0.42);
+  --spine-shadow: rgba(120, 88, 38, 0.16);
+}
