@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="dark" data-font="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08101C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>互動世界史 — 3D 互動翻頁歷史書</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Subtle museum parchment grain overlay -->
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <!-- Main Dynamic View Mount -->
+    <main id="view-root" class="view-root"></main>
+
+    <!-- Native Modal Dialogs (closedby="any" + Safari backdrop fallback) -->
+    <dialog id="modal-threads" class="codex-dialog" closedby="any" aria-labelledby="dlg-threads-title"></dialog>
+    <dialog id="modal-toolbox" class="codex-dialog" closedby="any" aria-labelledby="dlg-toolbox-title"></dialog>
+    <dialog id="modal-tutor" class="codex-dialog" closedby="any" aria-labelledby="dlg-tutor-title"></dialog>
+    <dialog id="modal-settings" class="codex-dialog" closedby="any" aria-labelledby="dlg-settings-title"></dialog>
+    <dialog id="modal-figure" class="codex-dialog" closedby="any" aria-labelledby="dlg-figure-title"></dialog>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="codex-toast" role="status" aria-live="polite"></div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

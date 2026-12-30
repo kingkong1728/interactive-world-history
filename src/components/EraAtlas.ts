@@ -1,0 +1,699 @@
+import { GEO_BLOCKS, WORLD_POLYS } from '../data/geoWorld';
+import { ERAS, getEraPolities, LAND_LINES, POLITY_MAP, THREADS, TINTS } from '../data/polities';
+import { showToast, store } from '../state';
+import type { EraNum } from '../types';
+
+export interface AtlasMountOpts {
+  initialEra?: EraNum;
+  initialThreadId?: string | null;
+  initialPolityId?: string | null;
+  onGoCover: () => void;
+  onOpenChapter: (chapterId: string) => void;
+  onOpenFigures: () => void;
+  onOpenDebates: () => void;
+  onOpenToolbox: () => void;
+  onOpenTutor: () => void;
+  onOpenSettings: () => void;
+  onOpenThreadsModal: (onJump: (tid: string, polityId?: string) => void) => void;
+}
+
+function ptInRing(lon: number, lat: number, ring: number[]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+    const xi = ring[i], yi = ring[i + 1], xj = ring[j], yj = ring[j + 1];
+    const inter = ((yi > lat) !== (yj > lat)) && (lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-9) + xi);
+    if (inter) inside = !inside;
+  }
+  return inside;
+}
+
+export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => void {
+  const startEra: EraNum = opts.initialEra ?? 2;
+  const startThread = opts.initialThreadId !== undefined
+    ? opts.initialThreadId
+    : (Object.values(THREADS).find((th) => th.era === startEra)?.id ?? null);
+
+  const st = {
+    tab: 'map' as 'map' | 'era' | 'civ',
+    era: startEra,
+    activeThread: startThread,
+    selectedPolity: opts.initialPolityId ?? null,
+    hoverPolity: null as string | null,
+    camLon: ERAS[startEra].cam.lon,
+    camLat: ERAS[startEra].cam.lat,
+    camZoom: ERAS[startEra].cam.zoom,
+    tgtLon: ERAS[startEra].cam.lon,
+    tgtLat: ERAS[startEra].cam.lat,
+    tgtZoom: ERAS[startEra].cam.zoom,
+    dragging: false,
+    dragStart: null as { x: number; y: number; lon: number; lat: number; moved: boolean } | null,
+    t: 0
+  };
+
+  const completedCount = store.progress.completedChapters.length;
+
+  root.innerHTML = `
+    <div class="atlas-shell folio-next">
+      <!-- Single-Row Top Bar -->
+      <header class="top-bar">
+        <button id="at-back-cover" type="button" class="icon-btn">← 地球儀</button>
+        <div class="serif-title truncate" style="font-weight:700;font-size:15.5px;letter-spacing:0.12em;">時代輿圖 · 古今列國</div>
+        <div class="flex-row" style="gap:6px;">
+          <button id="at-threads" type="button" class="icon-btn gold-edge">🔗 脈絡</button>
+          <button id="at-settings" type="button" class="icon-btn" aria-label="設定">⚙️</button>
+        </div>
+      </header>
+
+      <!-- Compact Module Utility Strip (Figures / Debates / Toolbox / AI Tutor / Progress) -->
+      <div style="padding:8px 14px 4px;max-width:1080px;width:100%;margin:0 auto;display:flex;align-items:center;gap:6px;overflow-x:auto;" class="thin-scroll">
+        <button id="at-mod-figures" type="button" class="pill-chip">👤 人物圖鑑</button>
+        <button id="at-mod-debates" type="button" class="pill-chip">⚖️ 歷史思辨廳</button>
+        <button id="at-mod-toolbox" type="button" class="pill-chip">🧭 中西年表工具</button>
+        <button id="at-mod-tutor" type="button" class="pill-chip is-gold">✨ 伴讀導師</button>
+        <span class="pill-chip" style="margin-left:auto;color:var(--gold);border-color:var(--border);">🏆 已完成 ${completedCount} / 6 章</span>
+      </div>
+
+      <!-- 3-Way Directory Switcher -->
+      <div style="padding:4px 14px 6px;max-width:1080px;width:100%;margin:0 auto;">
+        <div class="seg-tabs" style="grid-template-columns:1fr 1fr 1fr;">
+          <button id="at-tab-map" type="button" class="is-active">🗺️ 時代輿圖</button>
+          <button id="at-tab-era" type="button">📜 6 大時代</button>
+          <button id="at-tab-civ" type="button">🏛️ 古今文明</button>
+        </div>
+      </div>
+
+      <!-- TAB A: ERA-DYNAMIC INTERACTIVE MAP -->
+      <div id="at-panel-map" class="atlas-content thin-scroll">
+        <div id="at-thread-pills" style="display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:2px;flex-shrink:0;" class="thin-scroll"></div>
+
+        <div class="atlas-map-box">
+          <canvas id="atlas-canvas" class="atlas-canvas"></canvas>
+
+          <div style="position:absolute;top:10px;left:10px;max-width:74%;padding:7px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-glass);backdrop-filter:blur(12px);pointer-events:none;">
+            <div id="at-hud-title" class="serif-title truncate" style="font-size:13px;font-weight:700;color:var(--gold);"></div>
+            <div id="at-hud-sub" class="truncate" style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;"></div>
+          </div>
+
+          <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:5px;">
+            <button id="at-zoom-in" type="button" class="icon-btn" style="width:30px;height:30px;padding:0;">+</button>
+            <button id="at-zoom-out" type="button" class="icon-btn" style="width:30px;height:30px;padding:0;">−</button>
+            <button id="at-zoom-reset" type="button" class="icon-btn gold-edge" style="width:30px;height:30px;padding:0;" title="重設視野">◎</button>
+          </div>
+        </div>
+
+        <!-- Era Switcher Slider -->
+        <div class="codex-card stack-sm" style="gap:6px;padding:11px 14px;">
+          <div class="flex-between" style="font-size:12px;font-weight:700;gap:8px;">
+            <span style="color:var(--ink-muted);white-space:nowrap;">時代版圖滑桿</span>
+            <span id="at-era-label" class="font-mono" style="color:var(--gold);white-space:nowrap;"></span>
+          </div>
+          <input id="at-era-slider" type="range" min="1" max="6" step="1" value="${startEra}" class="codex-slider" aria-label="切換六大時代版圖" />
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:11.5px;color:var(--ink-muted);">
+            <span>遠古</span><span>古典</span><span>中古</span><span>大航海</span><span>工業</span><span>現代</span>
+          </div>
+        </div>
+
+        <!-- Quick Tap Strip for Active Era Polities -->
+        <div class="stack-sm" style="gap:6px;">
+          <div id="at-quick-label" style="font-size:12px;font-weight:700;color:var(--ink-muted);"></div>
+          <div id="at-quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB B: 6 ERAS DIRECTORY -->
+      <div id="at-panel-era" class="atlas-content thin-scroll hidden"></div>
+
+      <!-- TAB C: ANCIENT-TO-MODERN CIVILIZATIONS INDEX -->
+      <div id="at-panel-civ" class="atlas-content thin-scroll hidden" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));align-content:start;gap:9px;"></div>
+
+      <!-- SLIDE-UP POLITY CHRONICLE DRAWER -->
+      <div id="polity-sheet" class="polity-sheet">
+        <div class="flex-between" style="padding:13px 16px 10px;border-bottom:1px solid var(--border-soft);gap:10px;flex-shrink:0;">
+          <div style="min-width:0;">
+            <div id="ps-region" style="font-size:11.5px;font-weight:700;color:var(--gold);"></div>
+            <h2 id="ps-name" class="serif-title truncate" style="margin:2px 0 0;font-size:19px;font-weight:700;"></h2>
+          </div>
+          <button id="ps-close" type="button" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;" aria-label="關閉檔案">✕</button>
+        </div>
+        <div id="ps-body" class="thin-scroll stack-md" style="padding:13px 16px calc(20px + var(--safe-bottom));overflow-y:auto;"></div>
+      </div>
+    </div>
+  `;
+
+  const canvas = root.querySelector('#atlas-canvas') as HTMLCanvasElement;
+  const slider = root.querySelector('#at-era-slider') as HTMLInputElement;
+  const sheet = root.querySelector('#polity-sheet') as HTMLElement;
+
+  function tok(name: string): string {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function geoToAtlas(lon: number, lat: number, w: number, h: number) {
+    const scale = (w / 320) * st.camZoom;
+    return {
+      x: w * 0.5 + (lon - st.camLon) * scale,
+      y: h * 0.54 - (lat - st.camLat) * scale * 1.18
+    };
+  }
+
+  function atlasToGeo(px: number, py: number, w: number, h: number) {
+    const scale = (w / 320) * st.camZoom;
+    return {
+      lon: st.camLon + (px - w * 0.5) / scale,
+      lat: st.camLat - (py - h * 0.54) / (scale * 1.18)
+    };
+  }
+
+  function hitTestPolity(mx: number, my: number, w: number, h: number): string | null {
+    const polities = getEraPolities(st.era);
+    let bestPin: string | null = null;
+    let bestD = 20;
+    for (let i = polities.length - 1; i >= 0; i--) {
+      const pol = polities[i];
+      const p = geoToAtlas(pol.lon, pol.lat, w, h);
+      const d = Math.hypot(p.x - mx, p.y - my);
+      const thresh = pol.focal ? 20 : 14;
+      if (d < thresh && d < bestD) { bestD = d; bestPin = pol.id; }
+    }
+    if (bestPin) return bestPin;
+
+    const { lon, lat } = atlasToGeo(mx, my, w, h);
+    for (let i = polities.length - 1; i >= 0; i--) {
+      const pol = polities[i];
+      for (const blk of pol.blocks) {
+        const rings = GEO_BLOCKS[blk];
+        if (!rings) continue;
+        for (const ring of rings) {
+          if (ptInRing(lon, lat, ring)) return pol.id;
+        }
+      }
+    }
+    return null;
+  }
+
+  function setEra(eraNum: EraNum, keepCam = false): void {
+    st.era = eraNum;
+    slider.value = String(eraNum);
+    const matchTh = Object.values(THREADS).find((th) => th.era === eraNum);
+    st.activeThread = matchTh ? matchTh.id : null;
+    if (!keepCam) {
+      st.tgtLon = ERAS[eraNum].cam.lon;
+      st.tgtLat = ERAS[eraNum].cam.lat;
+      st.tgtZoom = ERAS[eraNum].cam.zoom;
+    }
+    if (st.selectedPolity && POLITY_MAP[st.selectedPolity]?.era !== eraNum) {
+      st.selectedPolity = null;
+      sheet.classList.remove('is-open');
+    }
+    renderThreadPills();
+    renderQuickChips();
+    updateHUD();
+  }
+
+  function selectThread(tid: string): void {
+    store.haptic(10);
+    if (st.activeThread === tid) {
+      st.activeThread = null;
+      renderThreadPills();
+      updateHUD();
+      return;
+    }
+    const th = THREADS[tid];
+    if (!th) return;
+    st.era = th.era;
+    slider.value = String(th.era);
+    st.activeThread = tid;
+    st.tgtLon = ERAS[th.era].cam.lon;
+    st.tgtLat = ERAS[th.era].cam.lat;
+    st.tgtZoom = ERAS[th.era].cam.zoom;
+    renderThreadPills();
+    renderQuickChips();
+    updateHUD();
+  }
+
+  function openPolitySheet(polityId: string): void {
+    const pol = POLITY_MAP[polityId];
+    if (!pol) return;
+    store.haptic(12);
+    if (pol.era !== st.era) setEra(pol.era, true);
+
+    st.selectedPolity = polityId;
+    st.tgtLon = pol.lon;
+    st.tgtLat = pol.lat - 5;
+    st.tgtZoom = pol.isEmpire ? 1.85 : 2.55;
+
+    const relThreads = Object.values(THREADS).filter((th) => th.nodes.includes(polityId));
+    if (relThreads.length > 0 && (!st.activeThread || !THREADS[st.activeThread]?.nodes.includes(polityId))) {
+      st.activeThread = relThreads[0].id;
+      renderThreadPills();
+    }
+
+    const landLine = LAND_LINES[pol.landLine];
+    const chainPols = landLine ? landLine.chain.map((id) => POLITY_MAP[id]).filter(Boolean) : [];
+
+    (root.querySelector('#ps-region') as HTMLElement).textContent =
+      `Era ${pol.era} · ${ERAS[pol.era].name}（${ERAS[pol.era].span}）· ${pol.reg}`;
+    (root.querySelector('#ps-name') as HTMLElement).textContent = `${pol.icon} ${pol.name}`;
+
+    const body = root.querySelector('#ps-body') as HTMLElement;
+    body.innerHTML = `
+      <div style="font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:12px;border:1px solid var(--border-soft);background:var(--bg-2);color:var(--ink-muted);">
+        ✨ ${pol.subtitle}
+      </div>
+
+      ${chainPols.length > 1 ? `
+        <div class="stack-sm" style="gap:6px;">
+          <div style="font-size:12px;font-weight:700;color:var(--gold);">🕰️ 呢塊土地嘅古今演變（一撳穿越時代）</div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+            ${chainPols.map((cp, idx) => `
+              <button type="button" data-jump-polity="${cp.id}" class="pill-chip ${cp.id === pol.id ? 'is-active' : ''}">
+                E${cp.era} ${cp.short}
+              </button>${idx < chainPols.length - 1 ? '<span style="font-size:11px;opacity:0.5;">→</span>' : ''}
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${relThreads.length ? `
+        <div class="stack-sm" style="gap:6px;">
+          <div style="font-size:12px;font-weight:700;color:var(--gold);">🔗 跨地區貫穿脈絡（點擊高亮地圖連線）</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${relThreads.map((th) => `
+              <button type="button" data-jump-thread="${th.id}" class="pill-chip ${st.activeThread === th.id ? 'is-active' : ''}">
+                ${th.name}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="stack-sm" style="gap:8px;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink-muted);">本時代故事章節</div>
+        ${pol.stories.map((s) => {
+          const isDone = s.chapterId ? store.progress.completedChapters.includes(s.chapterId) : false;
+          return `
+            <button type="button" ${s.chapterId ? `data-open-ch="${s.chapterId}"` : 'data-preview-only="1"'}
+              class="codex-card ${s.live ? 'gold-bdr' : ''}"
+              style="width:100%;text-align:left;background:var(--bg-2);display:flex;flex-direction:column;gap:5px;">
+              <div class="flex-between" style="gap:8px;">
+                <span class="font-mono" style="font-size:11.5px;font-weight:700;color:var(--gold);">Era ${pol.era} · ${pol.short}</span>
+                <span style="font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:${s.live ? 'rgba(217,88,67,0.2)' : 'rgba(128,128,128,0.16)'};color:${isDone ? 'var(--ok)' : s.live ? 'var(--accent)' : 'var(--ink-muted)'};">
+                  ${isDone ? '✓ 已完成・重溫 →' : s.live ? '立即閱讀 →' : 'Batch 2 敬請期待'}
+                </span>
+              </div>
+              <div style="font-size:14.5px;font-weight:700;">${s.title}</div>
+              <div style="font-size:12.5px;line-height:1.6;color:var(--ink-muted);">${s.hook}</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    body.querySelectorAll<HTMLButtonElement>('[data-jump-polity]').forEach((btn) => {
+      btn.addEventListener('click', () => openPolitySheet(btn.dataset.jumpPolity!));
+    });
+    body.querySelectorAll<HTMLButtonElement>('[data-jump-thread]').forEach((btn) => {
+      btn.addEventListener('click', () => { selectThread(btn.dataset.jumpThread!); openPolitySheet(polityId); });
+    });
+    body.querySelectorAll<HTMLButtonElement>('[data-open-ch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sheet.classList.remove('is-open');
+        opts.onOpenChapter(btn.dataset.openCh!);
+      });
+    });
+    body.querySelectorAll<HTMLButtonElement>('[data-preview-only]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showToast('此章節已納入 Batch 2 編寫計劃，歡迎先試讀 6 篇已解鎖精選章節！');
+      });
+    });
+
+    sheet.classList.add('is-open');
+    renderQuickChips();
+  }
+
+  function renderThreadPills(): void {
+    const wrap = root.querySelector('#at-thread-pills') as HTMLElement;
+    wrap.innerHTML = Object.values(THREADS).map((th) => `
+      <button type="button" data-tid="${th.id}" class="pill-chip ${st.activeThread === th.id ? 'is-active' : ''}">${th.name}</button>
+    `).join('');
+    wrap.querySelectorAll<HTMLButtonElement>('[data-tid]').forEach((b) => {
+      b.addEventListener('click', () => selectThread(b.dataset.tid!));
+    });
+  }
+
+  function renderQuickChips(): void {
+    const pols = getEraPolities(st.era);
+    (root.querySelector('#at-quick-label') as HTMLElement).textContent =
+      `Era ${st.era}（${ERAS[st.era].name}）活躍政權／國家（共 ${pols.length} 個，點擊即睇）：`;
+    const wrap = root.querySelector('#at-quick-chips') as HTMLElement;
+    wrap.innerHTML = pols.map((pol) => `
+      <button type="button" data-pid="${pol.id}" class="pill-chip ${st.selectedPolity === pol.id ? 'is-active' : ''}" style="${pol.live && st.selectedPolity !== pol.id ? 'border-color:var(--gold);' : ''}">
+        ${pol.icon} ${pol.short}${pol.live ? ' ★' : ''}
+      </button>
+    `).join('');
+    wrap.querySelectorAll<HTMLButtonElement>('[data-pid]').forEach((b) => {
+      b.addEventListener('click', () => openPolitySheet(b.dataset.pid!));
+    });
+  }
+
+  function updateHUD(): void {
+    const th = st.activeThread && THREADS[st.activeThread]?.era === st.era ? THREADS[st.activeThread] : null;
+    const eInfo = ERAS[st.era];
+    const cnt = getEraPolities(st.era).length;
+    (root.querySelector('#at-hud-title') as HTMLElement).textContent =
+      th ? th.name : `Era ${st.era} · ${eInfo.name}（${eInfo.span}）`;
+    (root.querySelector('#at-hud-sub') as HTMLElement).textContent =
+      th ? th.summary : `展示當時 ${cnt} 個主要帝國／國家，點擊可睇故事同古今演變`;
+    (root.querySelector('#at-era-label') as HTMLElement).textContent = `ERA ${st.era} · ${eInfo.span}（${cnt} 國）`;
+  }
+
+  function renderDirectoryTabs(): void {
+    const eraPanel = root.querySelector('#at-panel-era') as HTMLElement;
+    eraPanel.innerHTML = ([1, 2, 3, 4, 5, 6] as EraNum[]).map((eNum) => {
+      const info = ERAS[eNum];
+      const pols = getEraPolities(eNum);
+      return `
+        <div class="stack-sm" style="gap:7px;">
+          <div class="flex-between" style="padding:2px 4px;">
+            <span class="serif-title" style="font-size:15px;font-weight:700;color:var(--gold);">Era ${eNum} · ${info.name}（${pols.length} 國／帝國）</span>
+            <span class="font-mono" style="font-size:11.5px;color:var(--ink-muted);">${info.span}</span>
+          </div>
+          ${pols.map((pol) => {
+            const s0 = pol.stories[0];
+            return `
+              <button type="button" data-dir-pol="${pol.id}" class="codex-card ${pol.live ? 'gold-bdr' : ''}" style="text-align:left;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div style="min-width:0;">
+                  <div class="truncate" style="font-size:13.5px;font-weight:700;">${pol.icon} ${pol.name} · ${s0.title}</div>
+                  <div class="truncate" style="font-size:12px;color:var(--ink-muted);margin-top:2px;">${s0.hook}</div>
+                </div>
+                <span style="font-size:11.5px;font-weight:700;white-space:nowrap;color:${pol.live ? 'var(--accent)' : 'var(--ink-muted)'};">${pol.live ? '可閱讀 →' : '預告'}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }).join('');
+    eraPanel.querySelectorAll<HTMLButtonElement>('[data-dir-pol]').forEach((b) => {
+      b.addEventListener('click', () => { setTab('map'); openPolitySheet(b.dataset.dirPol!); });
+    });
+
+    const civPanel = root.querySelector('#at-panel-civ') as HTMLElement;
+    civPanel.innerHTML = Object.values(LAND_LINES).filter((ll) => !ll.hiddenInIndex).map((ll) => {
+      const first = POLITY_MAP[ll.chain[0]];
+      const last = POLITY_MAP[ll.chain[ll.chain.length - 1]];
+      if (!first || !last) return '';
+      return `
+        <button type="button" data-civ-pol="${first.id}" class="codex-card" style="text-align:left;padding:12px;display:flex;flex-direction:column;gap:6px;">
+          <div class="flex-between" style="gap:4px;">
+            <span class="truncate" style="font-size:13px;font-weight:700;">${first.icon}→${last.icon} ${last.short}</span>
+            <span class="font-mono" style="font-size:11px;color:var(--gold);white-space:nowrap;">${ll.chain.length} 時代</span>
+          </div>
+          <div style="font-size:11.5px;line-height:1.45;color:var(--ink-muted);">
+            ${ll.chain.map((id) => POLITY_MAP[id]?.short).filter(Boolean).join(' → ')}
+          </div>
+        </button>
+      `;
+    }).join('');
+    civPanel.querySelectorAll<HTMLButtonElement>('[data-civ-pol]').forEach((b) => {
+      b.addEventListener('click', () => { setTab('map'); openPolitySheet(b.dataset.civPol!); });
+    });
+  }
+
+  function setTab(tab: 'map' | 'era' | 'civ'): void {
+    st.tab = tab;
+    (['map', 'era', 'civ'] as const).forEach((k) => {
+      (root.querySelector(`#at-tab-${k}`) as HTMLElement).classList.toggle('is-active', k === tab);
+      (root.querySelector(`#at-panel-${k}`) as HTMLElement).classList.toggle('hidden', k !== tab);
+    });
+    if (tab !== 'map') sheet.classList.remove('is-open');
+  }
+
+  let rafId = 0;
+  function drawAtlas(): void {
+    st.t += 0.016;
+    if (st.tab === 'map') {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 360;
+      const h = canvas.clientHeight || 340;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d')!;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      st.camLon += (st.tgtLon - st.camLon) * 0.13;
+      st.camLat += (st.tgtLat - st.camLat) * 0.13;
+      st.camZoom += (st.tgtZoom - st.camZoom) * 0.13;
+
+      const isDark = store.settings.theme === 'dark';
+      const gold = tok('--gold'), goldHi = tok('--gold-hi'), accent = tok('--accent'), ink = tok('--ink');
+
+      const og = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.85);
+      og.addColorStop(0, tok('--ocean-b'));
+      og.addColorStop(1, tok('--ocean-a'));
+      ctx.fillStyle = og;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = gold;
+      ctx.globalAlpha = isDark ? 0.08 : 0.13;
+      ctx.lineWidth = 0.8;
+      for (let lo = -150; lo <= 180; lo += 30) {
+        const a = geoToAtlas(lo, 75, w, h), b = geoToAtlas(lo, -55, w, h);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      for (let la = -30; la <= 60; la += 30) {
+        const a = geoToAtlas(-175, la, w, h), b = geoToAtlas(175, la, w, h);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      const lg = ctx.createLinearGradient(0, 0, 0, h);
+      lg.addColorStop(0, tok('--land-a'));
+      lg.addColorStop(1, tok('--land-b'));
+      for (const poly of WORLD_POLYS) {
+        ctx.beginPath();
+        for (let i = 0; i < poly.length; i += 2) {
+          const p = geoToAtlas(poly[i], poly[i + 1], w, h);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = lg; ctx.fill();
+        ctx.strokeStyle = tok('--border-soft'); ctx.lineWidth = 0.85; ctx.stroke();
+      }
+
+      const polities = getEraPolities(st.era);
+      const activeTh = st.activeThread && THREADS[st.activeThread]?.era === st.era ? THREADS[st.activeThread] : null;
+
+      // Paint active era polities (wide empires first, focal polities cleanly layered on top)
+      for (const pol of polities) {
+        const tint = TINTS[pol.tint] || TINTS.gold;
+        const isSel = st.selectedPolity === pol.id;
+        const isHov = st.hoverPolity === pol.id;
+        const inTh = activeTh ? activeTh.nodes.includes(pol.id) : false;
+
+        for (const blk of pol.blocks) {
+          const rings = GEO_BLOCKS[blk];
+          if (!rings) continue;
+          for (const ring of rings) {
+            ctx.beginPath();
+            for (let i = 0; i < ring.length; i += 2) {
+              const p = geoToAtlas(ring[i], ring[i + 1], w, h);
+              if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            }
+            ctx.closePath();
+
+            if (isSel) {
+              ctx.fillStyle = isDark ? 'rgba(228,183,96,0.48)' : 'rgba(179,57,42,0.36)';
+              ctx.fill();
+              ctx.strokeStyle = goldHi; ctx.lineWidth = 2.0; ctx.stroke();
+            } else if (isHov) {
+              ctx.fillStyle = isDark ? 'rgba(92,225,230,0.36)' : 'rgba(29,75,122,0.28)';
+              ctx.fill();
+              ctx.strokeStyle = goldHi; ctx.lineWidth = 1.6; ctx.stroke();
+            } else {
+              ctx.fillStyle = isDark ? tint.dark : tint.light;
+              ctx.fill();
+              ctx.strokeStyle = inTh ? tint.edge : tok('--land-stroke');
+              ctx.lineWidth = pol.focal ? 1.35 : (inTh ? 1.15 : 0.9);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      // Cross-civilization glowing geodesic arcs
+      if (activeTh) {
+        activeTh.arcs.forEach(([fromId, toId], idx) => {
+          const a = POLITY_MAP[fromId], b = POLITY_MAP[toId];
+          if (!a || !b) return;
+          const p1 = geoToAtlas(a.lon, a.lat, w, h);
+          const p2 = geoToAtlas(b.lon, b.lat, w, h);
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2 - Math.min(44, Math.hypot(p2.x - p1.x, p2.y - p1.y) * 0.22);
+
+          ctx.strokeStyle = gold; ctx.lineWidth = 1.9; ctx.globalAlpha = 0.84;
+          ctx.setLineDash([5, 5]); ctx.lineDashOffset = -st.t * 18;
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(mx, my, p2.x, p2.y); ctx.stroke();
+          ctx.setLineDash([]);
+
+          const u = (st.t * 0.32 + idx * 0.21) % 1;
+          const vx = (1 - u) * (1 - u) * p1.x + 2 * (1 - u) * u * mx + u * u * p2.x;
+          const vy = (1 - u) * (1 - u) * p1.y + 2 * (1 - u) * u * my + u * u * p2.y;
+          ctx.globalAlpha = 0.42; ctx.fillStyle = accent;
+          ctx.beginPath(); ctx.arc(vx, vy, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1; ctx.fillStyle = goldHi;
+          ctx.beginPath(); ctx.arc(vx, vy, 2.6, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      // Pass 1: ALL pins
+      const ordered = [...polities].sort((a, b) => {
+        const sc = (p: typeof a) =>
+          (st.selectedPolity === p.id ? 10 : 0) + (p.live ? 5 : 0) + (p.focal ? 4 : 0) + (p.isEmpire ? 3 : 0);
+        return sc(b) - sc(a);
+      });
+
+      const visPins: { pol: typeof ordered[0]; p: { x: number; y: number }; isSel: boolean; inTh: boolean; tint: typeof TINTS.gold }[] = [];
+      ordered.forEach((pol, idx) => {
+        const isSel = st.selectedPolity === pol.id;
+        const inTh = activeTh ? activeTh.nodes.includes(pol.id) : false;
+        const tint = TINTS[pol.tint] || TINTS.gold;
+        const p = geoToAtlas(pol.lon, pol.lat, w, h);
+        if (p.x < 6 || p.x > w - 6 || p.y < 14 || p.y > h - 10) return;
+
+        const col = isSel ? accent : tint.edge;
+        if (isSel || pol.live || pol.isEmpire) {
+          const ring = (st.t * 0.78 + idx * 0.27) % 1;
+          ctx.strokeStyle = col; ctx.globalAlpha = (1 - ring) * (isSel ? 0.85 : 0.45); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4.5 + ring * (isSel ? 13 : 9), 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, isSel ? 6.2 : (pol.isEmpire ? 5.0 : 4.2), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke();
+        visPins.push({ pol, p, isSel, inTh, tint });
+      });
+
+      // Pass 2: 8-candidate collision-free label pills
+      const placed: { x: number; y: number; w: number; h: number }[] = [];
+      const overlaps = (a: typeof placed[0], b: typeof placed[0]) =>
+        !(a.x + a.w + 3 < b.x || b.x + b.w + 3 < a.x || a.y + a.h + 3 < b.y || b.y + b.h + 3 < a.y);
+
+      visPins.forEach(({ pol, p, isSel, inTh, tint }) => {
+        const txt = pol.short;
+        ctx.font = '700 11px "PingFang HK", sans-serif';
+        const tw = ctx.measureText(txt).width + 11, th = 18;
+        const cands = [
+          { x: p.x - tw / 2, y: p.y - 24 },
+          { x: p.x - tw / 2, y: p.y + 9 },
+          { x: p.x + 9,      y: p.y - th / 2 },
+          { x: p.x - tw - 9, y: p.y - th / 2 },
+          { x: p.x - tw - 7, y: p.y + 8 },
+          { x: p.x + 7,      y: p.y - 23 },
+          { x: p.x + 7,      y: p.y + 8 },
+          { x: p.x - tw - 7, y: p.y - 23 }
+        ].map((k) => ({
+          x: Math.max(5, Math.min(w - tw - 5, k.x)),
+          y: Math.max(56, Math.min(h - 22, k.y)),
+          w: tw,
+          h: th
+        }));
+
+        const slot = cands.find((k) => !placed.some((r) => overlaps(k, r)));
+        if (slot || isSel) {
+          const box = slot || cands[0];
+          placed.push(box);
+          ctx.fillStyle = isSel ? accent : (isDark ? 'rgba(9,16,28,0.90)' : 'rgba(255,252,244,0.95)');
+          ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 9); ctx.fill();
+          ctx.strokeStyle = isSel ? goldHi : (pol.live || pol.focal || inTh ? tint.edge : tok('--border-soft'));
+          ctx.lineWidth = isSel ? 1.3 : 1; ctx.stroke();
+          ctx.fillStyle = isSel ? '#fff' : ink;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(txt, box.x + box.w / 2, box.y + box.h / 2 + 0.5);
+        }
+      });
+    }
+    rafId = requestAnimationFrame(drawAtlas);
+  }
+
+  // Wire events
+  root.querySelector('#at-back-cover')!.addEventListener('click', () => opts.onGoCover());
+  root.querySelector('#at-settings')!.addEventListener('click', () => opts.onOpenSettings());
+  root.querySelector('#at-mod-figures')!.addEventListener('click', () => opts.onOpenFigures());
+  root.querySelector('#at-mod-debates')!.addEventListener('click', () => opts.onOpenDebates());
+  root.querySelector('#at-mod-toolbox')!.addEventListener('click', () => opts.onOpenToolbox());
+  root.querySelector('#at-mod-tutor')!.addEventListener('click', () => opts.onOpenTutor());
+  root.querySelector('#at-threads')!.addEventListener('click', () => {
+    opts.onOpenThreadsModal((tid, pid) => {
+      setTab('map');
+      const th = THREADS[tid];
+      if (!th) return;
+      setEra(th.era, false);
+      st.activeThread = tid;
+      renderThreadPills();
+      updateHUD();
+      if (pid) openPolitySheet(pid);
+    });
+  });
+
+  root.querySelector('#at-tab-map')!.addEventListener('click', () => setTab('map'));
+  root.querySelector('#at-tab-era')!.addEventListener('click', () => setTab('era'));
+  root.querySelector('#at-tab-civ')!.addEventListener('click', () => setTab('civ'));
+
+  root.querySelector('#at-zoom-in')!.addEventListener('click', () => { st.tgtZoom = Math.min(5.0, st.tgtZoom * 1.28); });
+  root.querySelector('#at-zoom-out')!.addEventListener('click', () => { st.tgtZoom = Math.max(0.95, st.tgtZoom * 0.78); });
+  root.querySelector('#at-zoom-reset')!.addEventListener('click', () => {
+    const cam = ERAS[st.era].cam;
+    st.tgtLon = cam.lon; st.tgtLat = cam.lat; st.tgtZoom = cam.zoom;
+    st.selectedPolity = null;
+    sheet.classList.remove('is-open');
+    renderQuickChips();
+  });
+  root.querySelector('#ps-close')!.addEventListener('click', () => sheet.classList.remove('is-open'));
+
+  slider.addEventListener('input', () => {
+    store.haptic(8);
+    setEra(Number(slider.value) as EraNum, false);
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    st.dragging = true;
+    st.dragStart = { x: e.clientX, y: e.clientY, lon: st.tgtLon, lat: st.tgtLat, moved: false };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (st.dragging && st.dragStart) {
+      const dx = e.clientX - st.dragStart.x, dy = e.clientY - st.dragStart.y;
+      if (Math.hypot(dx, dy) > 5) st.dragStart.moved = true;
+      const scale = (r.width / 320) * st.camZoom;
+      st.tgtLon = Math.max(-135, Math.min(165, st.dragStart.lon - dx / scale));
+      st.tgtLat = Math.max(-30, Math.min(62, st.dragStart.lat + dy / (scale * 1.18)));
+    } else {
+      st.hoverPolity = hitTestPolity(mx, my, r.width, r.height);
+      canvas.style.cursor = st.hoverPolity ? 'pointer' : 'grab';
+    }
+  });
+  const onWinUp = () => { st.dragging = false; };
+  window.addEventListener('pointerup', onWinUp);
+  canvas.addEventListener('click', (e) => {
+    if (st.dragStart && st.dragStart.moved) return;
+    const r = canvas.getBoundingClientRect();
+    const hit = hitTestPolity(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+    if (hit) openPolitySheet(hit);
+    else sheet.classList.remove('is-open');
+  });
+
+  renderThreadPills();
+  renderQuickChips();
+  renderDirectoryTabs();
+  updateHUD();
+  if (opts.initialPolityId) openPolitySheet(opts.initialPolityId);
+  rafId = requestAnimationFrame(drawAtlas);
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('pointerup', onWinUp);
+  };
+}

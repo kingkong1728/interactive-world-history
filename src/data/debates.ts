@@ -1,0 +1,119 @@
+import type { HistoricalDebate } from '../types';
+
+export const DEBATES: HistoricalDebate[] = [
+  {
+    id: 'deb-zhenghe',
+    era: 4,
+    title: '明朝 1433 年停航封海：係務實保國，定係錯失全球霸權？',
+    context: '鄭和七下西洋花費巨額國庫，同時北方蒙古瓦剌威脅北京。當時文官力主停航，今日回看卻恰好錯過歐洲大航海前夜。',
+    sides: [
+      {
+        id: 'A',
+        label: '🧱 務實理性派',
+        thesis: '當時陸防優先係唯一理性選擇',
+        evidence: '朝貢艦隊唔係殖民賺錢公司而係純虧本面子工程；北方騎兵一旦攻破北京會直接亡國，明廷守住陸地令帝國再延續二百年。'
+      },
+      {
+        id: 'B',
+        label: '⛵ 錯失海權派',
+        thesis: '錯在「一刀切海禁」而非改革為商稅水師',
+        evidence: '明朝本可容許民間海商自由航行並抽取關稅，既解決國庫赤字又保持造船領先——結果一禁海反令東南沿海淪為走私與倭寇溫床，拱手讓出印度洋。'
+      }
+    ],
+    historianNote: '明史學者 Edward Dreyer 指出，明朝統治者從未把「海上商業利潤」當作國家核心稅基，因此以當時儒家農業帝國視角看停航非常合理，但長期代價直到 19 世紀才徹底顯現。',
+    source: 'Edward L. Dreyer, Zheng He (2007)；Kenneth Pomeranz《大分流》',
+    relatedChapterId: 'ch4-zhenghe'
+  },
+  {
+    id: 'deb-caesar',
+    era: 2,
+    title: '刺殺凱撒係拯救羅馬自由，定係親手加速帝制來臨？',
+    context: '前 44 年布魯圖斯等六十名元老高呼「自由」刺殺終身獨裁官凱撒，但羅馬並未恢復共和。',
+    sides: [
+      {
+        id: 'A',
+        label: '🏛️ 捍衛共和派',
+        thesis: '凱撒已成事實國王，刺殺係最後抗爭',
+        evidence: '羅馬立國五百年以反對個人獨裁為核心價值，凱撒把執政權永久化並將頭像印上錢幣，已徹底踐踏憲政紅線。'
+      },
+      {
+        id: 'B',
+        label: '🦅 現實結構派',
+        thesis: '共和早名存實亡，刺殺只係引發更血腥內戰',
+        evidence: '平民根本唔懷念腐敗貴族壟斷嘅元老院！刺殺不但冇恢復自由，反而令十幾萬羅馬人再死於內戰，最終換來更徹底嘅奧古斯都帝制。'
+      }
+    ],
+    historianNote: 'Mary Beard 喺《SPQR》中提醒讀者：共和制度嘅崩潰唔係一晚之間由一個人造成，而係「城邦憲法」無法再承受「橫跨地中海大帝國」嘅結構性錯配。',
+    source: 'Mary Beard, SPQR: A History of Ancient Rome (2015)',
+    relatedChapterId: 'ch2-rubicon'
+  },
+  {
+    id: 'deb-divergence',
+    era: 5,
+    title: '「大分流」點解係英國而非江南率先爆發工業革命？',
+    context: '1750 年前，中國江南地區嘅生活水平、市場繁榮度同人口壽命其實同西歐旗鼓相當，但 1800 年後西歐極速甩開亞洲。',
+    sides: [
+      {
+        id: 'A',
+        label: '⛏️ 地理煤礦＋美洲論',
+        thesis: '煤炭近在咫尺 ＋ 美洲新大陸紓緩土地瓶頸',
+        evidence: '英國煤礦恰好喺工業區旁邊且易開採，加上美洲提供棉花、木材與糖，打破了農業社會嘅生態資源上限（Pomeranz 觀點）。'
+      },
+      {
+        id: 'B',
+        label: '⚖️ 制度與科學革命論',
+        thesis: '專利法、高工資壓力與科學實驗文化',
+        evidence: '英國光榮革命後產權穩固、金融利率低，加上高人工逼使工廠主瘋狂投資省人力嘅蒸氣機，配合牛頓以來嘅應用科學網絡。'
+      }
+    ],
+    historianNote: '當代經濟史學界多採綜合觀點：制度、科學文化、煤礦地理與海外貿易四者互相催化，而非單一「歐洲天生優越」。',
+    source: 'Kenneth Pomeranz《大分流》；Robert C. Allen《全球視角下的英國工業革命》',
+    relatedChapterId: 'ch5-meiji-qing'
+  },
+  {
+    id: 'deb-bronze',
+    era: 1,
+    title: '前 1177 青銅大崩潰：外敵入侵定係內部全球化反噬？',
+    context: '東地中海四大強權喺半個世紀內幾乎同時崩塌，學界爭論逾百年。',
+    sides: [
+      {
+        id: 'A',
+        label: '⚔️ 外來衝擊派',
+        thesis: '海上民族與新興步兵戰術摧毀戰車貴族',
+        evidence: '埃及石碑與烏加里特求救信清清楚楚記載海上艦隊登陸焚城，外來武裝遷徙係最直接嘅致命一擊。'
+      },
+      {
+        id: 'B',
+        label: '🌐 系統崩潰派',
+        thesis: '特大旱災＋貿易斷鏈令宮殿經濟自我瓦解',
+        evidence: '氣候數據顯示當時出現長達百年旱災，各國又極度依賴跨國銅錫供應鏈，外敵只係壓垮脆弱多米諾骨牌嘅最後一根稻草。'
+      }
+    ],
+    historianNote: 'Eric H. Cline 認為呢場三千年前嘅危機同現代全球供應鏈風險驚人地相似：越高度互聯，越要防範多重連鎖衝擊。',
+    source: 'Eric H. Cline《古地中海文明陷落的關鍵：公元前1177年》',
+    relatedChapterId: 'ch1-bronze-1177'
+  },
+  {
+    id: 'deb-coldwar',
+    era: 6,
+    title: '冷戰為何沒有演變成毀滅人類嘅第三次世界大戰？',
+    context: '美蘇累積了足以摧毀地球數十次的核武庫，1962 古巴導彈危機甚至離發射核彈只差一步。',
+    sides: [
+      {
+        id: 'A',
+        label: '☢️ 核威懾平衡派',
+        thesis: '「保證相互毀滅」（MAD）令雙方理性克制',
+        evidence: '正因為開戰即同歸於盡，美蘇領袖再敵對都唔敢越過直接開火紅線，並設立莫斯科－華府熱線防誤判。'
+      },
+      {
+        id: 'B',
+        label: '🍀 險象環生運氣派',
+        thesis: '唔係系統安全，而係幾次全靠個人良知救命',
+        evidence: '1962 蘇聯潛艇副艦長阿爾希波夫拒絕發射核魚雷、1983 軍官彼得羅夫判斷衛星核警報係誤報——核威懾其實險些失控！'
+      }
+    ],
+    historianNote: '歷史提醒我哋：科技與制度之外，關鍵時刻普通人嘅冷靜判斷同樣決定咗全人類嘅命運。',
+    source: 'Odd Arne Westad《冷戰》(2017)',
+    relatedChapterId: 'ch6-coldwar-space'
+  }
+];

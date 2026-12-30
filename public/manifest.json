@@ -1,0 +1,18 @@
+{
+  "name": "互動世界史",
+  "short_name": "互動世界史",
+  "description": "3D 互動翻頁歷史書：時光倒流地球儀、隨時代演變古今輿圖與沉浸式歷史實驗室",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#08101C",
+  "theme_color": "#08101C",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
