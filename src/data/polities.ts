@@ -22,9 +22,9 @@ export const ERAS: Record<EraNum, EraMeta> = {
 // 57 Era-Dynamic Historical Empires & Modern Nations across 6 Eras
 export const ERA_POLITIES: Polity[] = [
   // -------------------- ERA 1: 遠古文明（前3200 – 前500） --------------------
-  { id:'egypt_e1', era:1, landLine:'nile', icon:'🏺', name:'古埃及王國', short:'古埃及', reg:'北非／尼羅河', subtitle:'金字塔・圖坦卡門面具・前1177青銅危機', blocks:['eg'], lon:30.5, lat:26.8, tint:'gold', live:true,
+  { id:'egypt_e1', era:1, landLine:'nile', icon:'🏺', name:'古埃及王國', short:'古埃及', reg:'北非／尼羅河', subtitle:'金字塔・法老神權・前1177青銅危機', blocks:['eg'], lon:30.5, lat:26.8, tint:'gold', live:true,
     stories:[
-      { chapterId:'ch1-egypt-bronze', live:true, title:'古埃及王國與前 1177 青銅危機', hook:'海上民族來襲、銅錫航線斷裂，古埃及點樣喺青銅時代系統崩塌中死守倖存？（附 3D 黃金面具拼合）' },
+      { chapterId:'ch1-egypt-bronze', live:true, title:'古埃及王國與前 1177 青銅危機', hook:'海上民族來襲、銅錫航線斷裂，古埃及點樣喺青銅時代系統崩塌中死守倖存？（附神秘 3D 出土文物修復）' },
       { live:false, title:'尼羅河泛濫與象形文字密碼', hook:'法老點樣靠每年一次河水漲退，建立延續三千年嘅神權國家？' }
     ]},
   { id:'sumer_e1', era:1, landLine:'mesopotamia', icon:'📜', name:'兩河蘇美與巴比倫', short:'蘇美巴比倫', reg:'西亞／兩河流域', subtitle:'楔形文字・漢摩拉比法典・伊什塔爾城門', blocks:['iq','sy'], lon:43.5, lat:33.5, tint:'amber', live:false,
@@ -121,7 +121,7 @@ export const ERA_POLITIES: Polity[] = [
     ]},
   { id:'ming_e4', era:4, landLine:'china', icon:'🐉', name:'大明與清初中國', short:'大明帝國', reg:'東亞', subtitle:'鄭和下西洋・海禁轉折・全球白銀流向', blocks:['cn'], lon:113.5, lat:33.5, tint:'amber', live:true,
     stories:[
-      { chapterId:'ch4-zhenghe', live:true, title:'鄭和寶船為何突然封海？', hook:'坐擁世界最強遠洋艦隊，點解 1433 年後戛然而止？（附 3D 九桅寶船拼合）' },
+      { chapterId:'ch4-zhenghe', live:true, title:'鄭和寶船為何突然封海？', hook:'坐擁世界最強遠洋艦隊，點解 1433 年後戛然而止？（附神秘 3D 出土文物修復）' },
       { live:false, title:'美洲白銀點樣流晒入明朝？', hook:'一條馬尼拉大帆船航線，點樣將墨西哥銀礦同江南絲綢茶葉綁埋一齊？' }
     ]},
   { id:'aztec_inca_e4', era:4, landLine:'americas', icon:'☀️', name:'阿茲特克與印加', short:'阿茲特克印加', reg:'美洲', subtitle:'特諾奇蒂特蘭・波托西銀礦・哥倫布大交換', blocks:['mx','pe'], lon:-98.0, lat:19.0, tint:'teal', live:false,

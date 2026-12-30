@@ -1,5 +1,6 @@
 import { ARTIFACT_MAP, PLAYABLE_ARTIFACTS, UPCOMING_ARTIFACTS } from '../data/artifacts';
 import { CHAPTER_BY_POLITY } from '../data/chapters';
+import { POLITY_MAP } from '../data/polities';
 import { mountArtifactLab3D } from '../engine/artifact3d';
 import { store } from '../state';
 
@@ -36,7 +37,7 @@ export function mountVaultView(root: HTMLElement, opts: VaultViewOpts): () => vo
             <div id="vt-showcase-mount"></div>
           ` : `
             <div class="story-note">
-              <strong>🏛️ 你嘅個人世界史博物館</strong>：喺章節互動實驗室完成 3D 文物拼合後，文物會永久珍藏喺度，隨時可以打開用手指 360° 自由細賞！
+              <strong>🏛️ 你嘅個人世界史博物館</strong>：喺章節互動實驗室完成 5 件出土殘片修復，即可鑑定真身、永久收藏並隨時打開用手指 360° 自由細賞！
             </div>
           `}
 
@@ -44,17 +45,29 @@ export function mountVaultView(root: HTMLElement, opts: VaultViewOpts): () => vo
             ${PLAYABLE_ARTIFACTS.map((a) => {
               const isOk = unlocked.has(a.id);
               const ch = CHAPTER_BY_POLITY[a.polityId];
+              const polShort = POLITY_MAP[a.polityId]?.short ?? '';
+              if (isOk) {
+                return `
+                  <button type="button" class="vault-card is-unlocked" data-play-art="${a.id}" data-ch-id="${ch?.id ?? ''}">
+                    <div class="flex-between">
+                      <span style="font-size:28px;">${a.icon}</span>
+                      <span style="font-size:11px;font-weight:800;color:var(--ok);">✓ 360° 細賞</span>
+                    </div>
+                    <div style="font-size:14px;font-weight:800;color:var(--ink);">${a.name}</div>
+                    <div style="font-size:11.5px;font-weight:700;color:var(--gold);">${a.eraTag.split('·').slice(0, 2).join('·')}</div>
+                    <div style="font-size:12px;line-height:1.5;color:var(--ink-muted);">${a.desc.slice(0, 48)}…</div>
+                  </button>
+                `;
+              }
               return `
-                <button type="button" class="vault-card ${isOk ? 'is-unlocked' : ''}" data-play-art="${a.id}" data-ch-id="${ch?.id ?? ''}">
+                <button type="button" class="vault-card" data-play-art="${a.id}" data-ch-id="${ch?.id ?? ''}">
                   <div class="flex-between">
-                    <span style="font-size:28px;filter:${isOk ? 'none' : 'grayscale(1) opacity(0.5)'};">${a.icon}</span>
-                    <span style="font-size:11px;font-weight:800;color:${isOk ? 'var(--ok)' : 'var(--accent-2)'};">
-                      ${isOk ? '✓ 360° 細賞' : '去拼合 →'}
-                    </span>
+                    <span style="font-size:26px;opacity:0.7;">🔒</span>
+                    <span style="font-size:11px;font-weight:800;color:var(--accent-2);">去修復鑑定 →</span>
                   </div>
-                  <div style="font-size:14px;font-weight:800;color:var(--ink);">${a.name}</div>
-                  <div style="font-size:11.5px;font-weight:700;color:var(--gold);">${a.eraTag.split('·').slice(0, 2).join('·')}</div>
-                  <div style="font-size:12px;line-height:1.5;color:var(--ink-muted);">${a.desc.slice(0, 44)}…</div>
+                  <div style="font-size:14px;font-weight:800;color:var(--ink);">❓ 未知出土文物</div>
+                  <div style="font-size:11.5px;font-weight:700;color:var(--gold);">Era ${a.era} · ${polShort}出土</div>
+                  <div style="font-size:12px;line-height:1.5;color:var(--ink-muted);">前往章節完成 5 件出土殘片修復，即可鑑定真身並永久解鎖 360° 細賞！</div>
                 </button>
               `;
             }).join('')}
@@ -62,12 +75,12 @@ export function mountVaultView(root: HTMLElement, opts: VaultViewOpts): () => vo
             ${UPCOMING_ARTIFACTS.map((u) => `
               <div class="vault-card is-upcoming">
                 <div class="flex-between">
-                  <span style="font-size:26px;filter:grayscale(1) opacity(0.45);">${u.icon}</span>
+                  <span style="font-size:26px;opacity:0.5;">🔒</span>
                   <span style="font-size:10.5px;font-weight:700;color:var(--ink-muted);">🔨 ${u.batchLabel}</span>
                 </div>
-                <div style="font-size:13.5px;font-weight:800;color:var(--ink);">${u.name}</div>
+                <div style="font-size:13.5px;font-weight:800;color:var(--ink);">❓ 神秘文明文物</div>
                 <div style="font-size:11.5px;font-weight:700;color:var(--gold);">${u.eraLabel}</div>
-                <div style="font-size:11.5px;line-height:1.48;color:var(--ink-muted);">${u.teaser}</div>
+                <div style="font-size:11.5px;line-height:1.48;color:var(--ink-muted);">專屬 3D 紋理文物逐批精雕排期中。</div>
               </div>
             `).join('')}
           </div>
@@ -95,8 +108,9 @@ export function mountVaultView(root: HTMLElement, opts: VaultViewOpts): () => vo
           render();
         } else if (chId) {
           store.haptic(10);
-          // Jump straight to the chapter's 3D lab page (page index 3)
-          store.recordPage(chId, 3);
+          const ch = Object.values(CHAPTER_BY_POLITY).find((c) => c.id === chId);
+          const labIdx = ch ? ch.pages.findIndex((p) => p.kind === 'lab') : -1;
+          if (labIdx >= 0) store.recordPage(chId, labIdx);
           opts.onOpenChapter(chId);
         }
       });

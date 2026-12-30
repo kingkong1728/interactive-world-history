@@ -15,7 +15,7 @@ export function mountStoryPage(container: HTMLElement, opts: StoryPageOpts): () 
   container.innerHTML = `
     <div class="story-head">
       <div class="story-badge">📖 歷史故事 ${storyNumber}/${storyTotal}</div>
-      <div class="story-meta">${page.sublabel}${page.artCaption ? ` · ${page.artCaption}` : ''}</div>
+      <div class="story-meta">${page.sublabel}</div>
     </div>
 
     ${page.art ? `
@@ -24,6 +24,7 @@ export function mountStoryPage(container: HTMLElement, opts: StoryPageOpts): () 
         <img src="${page.art}" alt="${page.artCaption ?? page.heading}" />
         <div class="story-fade-bot"></div>
       </div>
+      ${page.artCaption ? `<div class="story-caption">${page.artCaption}</div>` : ''}
     ` : ''}
 
     <div class="story-copy">

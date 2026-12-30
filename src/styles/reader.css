@@ -42,26 +42,32 @@ html[data-theme="light"] .reader-seg-item.is-active {
   margin: 0 auto;
 }
 
-/* Borderless Full-Bleed Story Artwork Stage with Smooth Top/Bottom Fade */
+/* Borderless Half-Screen Story Artwork Stage with Smooth Top/Bottom Fade */
 .story-head {
-  padding: 4px 18px 10px;
+  padding: 2px 16px 6px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 .story-badge {
-  font-size: 15.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--gold);
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 .story-meta {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-muted);
-  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .story-bleed {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  max-height: 430px;
+  height: clamp(340px, 50dvh, 520px);
   overflow: hidden;
   background: var(--bg-2);
 }
@@ -76,24 +82,32 @@ html[data-theme="light"] .reader-seg-item.is-active {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 45%;
   display: block;
 }
 .story-fade-top {
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 42px;
+  height: 36px;
   pointer-events: none;
   background: linear-gradient(to bottom, var(--bg), transparent);
 }
 .story-fade-bot {
   position: absolute;
   bottom: 0; left: 0; right: 0;
-  height: 56px;
+  height: 52px;
   pointer-events: none;
   background: linear-gradient(to top, var(--bg), transparent);
 }
+.story-caption {
+  padding: 2px 18px 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  opacity: 0.78;
+}
 .story-copy {
-  padding: 14px 18px 8px;
+  padding: 10px 18px 10px;
   display: flex;
   flex-direction: column;
   gap: 12px;

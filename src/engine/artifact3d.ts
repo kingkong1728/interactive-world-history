@@ -601,11 +601,14 @@ export function mountArtifactLab3D(
     pillEl.classList.toggle('is-done', allDone);
     resetViewBtn.style.display = allDone ? 'inline-flex' : 'none';
 
+    const MYSTERY_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+    const mysteryLabel = (idx: number) => `殘片 ${MYSTERY_NUMS[idx] ?? String(idx + 1)}`;
+
     if (allDone) {
       dockEl.innerHTML = `
         <div class="unlock-card">
           <div class="unlock-head">
-            <div class="unlock-title">🏆 已收藏：${spec.name}</div>
+            <div class="unlock-title">🏆 鑑定揭曉：${spec.name}</div>
             <div class="unlock-btns">
               <button id="iwh-reset-art" type="button" class="unlock-btn" style="background:var(--bg-3);color:var(--ink);">↺ 再拼一次</button>
               ${opts.onOpenVault ? `<button id="iwh-open-vault" type="button" class="unlock-btn" style="background:var(--gold);color:#140E05;">收藏館 →</button>` : ''}
@@ -613,6 +616,7 @@ export function mountArtifactLab3D(
           </div>
           <div style="font-size:11.5px;color:var(--ok);font-weight:700;">${spec.eraTag} · ${spec.material}</div>
           <div style="font-size:13px;line-height:1.6;color:var(--ink-muted);">${spec.desc}</div>
+          <div style="font-size:11.5px;line-height:1.5;color:var(--ink-muted);opacity:0.85;padding-top:2px;">已復原部件：${pieces.map((p) => p.label).join(' · ')}</div>
         </div>
       `;
       dockEl.querySelector('#iwh-reset-art')?.addEventListener('click', resetPuzzle);
@@ -620,19 +624,20 @@ export function mountArtifactLab3D(
       return;
     }
 
-    const selPiece = pieces.find((p) => p.id === selectedPid);
+    const selIdx = pieces.findIndex((p) => p.id === selectedPid);
+    const selLabel = selIdx >= 0 ? mysteryLabel(selIdx) : '';
     const selState = selectedPid ? pieceStates[selectedPid] : null;
     const selAligned = selState ? isAligned(selState) : false;
 
     dockEl.innerHTML = `
       <div class="ctrl-dock">
         <div class="piece-strip">
-          ${pieces.map((p) => {
+          ${pieces.map((p, idx) => {
             const ps = pieceStates[p.id];
             const isSel = selectedPid === p.id && !ps.snapped;
             const al = !ps.snapped && isAligned(ps);
             const cls = ps.snapped ? 'is-done' : isSel ? (al ? 'is-aligned' : 'is-sel') : '';
-            return `<button type="button" class="piece-chip ${cls}" data-pid="${p.id}">${ps.snapped ? '✓ ' : ''}${p.label}</button>`;
+            return `<button type="button" class="piece-chip ${cls}" data-pid="${p.id}">${ps.snapped ? '✓ ' : ''}${mysteryLabel(idx)}</button>`;
           }).join('')}
         </div>
         <div class="rot-bar">
@@ -642,14 +647,14 @@ export function mountArtifactLab3D(
         </div>
         <div style="font-size:11.5px;font-weight:700;color:${selAligned ? 'var(--ok)' : 'var(--gold)'};">
           ${selAligned
-            ? `✓ 「${selPiece?.label ?? ''}」方向啱位！按住右下組件拖向發光接駁位`
-            : `🔄 先將「${selPiece?.label ?? ''}」轉到同中央藍圖一致，再拖過去磁吸`}
+            ? `✓ 「${selLabel}」方向啱位！按住右下組件拖向發光接駁位`
+            : `🔄 先將「${selLabel}」轉到同中央藍圖一致，再拖過去磁吸`}
         </div>
       </div>
       <div style="padding:2px 2px 0;">
-        <h2 style="margin:0;font-size:18px;font-weight:800;">修復收藏：${spec.name}</h2>
+        <h2 style="margin:0;font-size:18px;font-weight:800;">🔍 神秘出土文物 · 碎片修復中</h2>
         <p style="margin:5px 0 0;font-size:13px;line-height:1.58;color:var(--ink-muted);">
-          底盤 90° 只轉藍圖，唔會郁到待拼組件；拼好 5 件後解鎖入收藏館並可用手指 360° 自由細賞！
+          請從殘片輪廓同紋理推測佢嘅原本面貌：轉動底盤觀察藍圖，再將 ${total} 件碎片逐一對準扣合，完成修復即刻揭曉真身！
         </p>
       </div>
     `;
@@ -738,7 +743,7 @@ export function mountArtifactLab3D(
       freePitch = camPitch;
       freeVelYaw = 0; freeVelPitch = 0;
       const isNew = store.unlockArtifact(spec.id);
-      if (isNew) showToast(`🏆 已解鎖 3D 收藏品：${spec.name}！`);
+      if (isNew) showToast(`🎉 鑑定揭曉！成功修復並收藏「${spec.name}」！`);
       opts.onUnlocked?.(spec.id);
       showNote('');
       for (let i = 0; i < 42; i++) {

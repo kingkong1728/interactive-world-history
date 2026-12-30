@@ -1,8 +1,9 @@
-import { getArtifact, PLAYABLE_ARTIFACTS, UPCOMING_ARTIFACTS } from '../data/artifacts';
+import { getArtifact, PLAYABLE_ARTIFACTS } from '../data/artifacts';
 import { CHAPTER_BY_POLITY, CHAPTER_MAP } from '../data/chapters';
+import { POLITY_MAP } from '../data/polities';
 import { mountArtifactLab3D } from '../engine/artifact3d';
 import { store } from '../state';
-import type { EraNum } from '../types';
+import type { ChapterPage, EraNum } from '../types';
 import { mountQuizPage } from './QuizPage';
 import { mountStoryPage } from './StoryPage';
 
@@ -18,13 +19,13 @@ export interface BookReaderOpts {
   onOpenSettings: () => void;
 }
 
-const SEG_COLORS = [
-  'var(--seg-gold)',
-  'var(--seg-blue)',
-  'var(--seg-coral)',
-  'var(--seg-purple)',
-  'var(--seg-green)'
-];
+const STORY_SEG_COLORS = ['var(--seg-gold)', 'var(--seg-blue)', 'var(--seg-coral)'];
+
+function segmentColor(page: ChapterPage, storyIdx: number): string {
+  if (page.kind === 'lab') return 'var(--seg-purple)';
+  if (page.kind === 'quiz') return 'var(--seg-green)';
+  return STORY_SEG_COLORS[storyIdx % STORY_SEG_COLORS.length];
+}
 
 export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => void {
   const ch = CHAPTER_MAP[opts.chapterId];
@@ -47,6 +48,26 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
     const page = ch.pages[pageIdx];
     const total = ch.pages.length;
 
+    let storyCounter = 0;
+    const segHTML = ch.pages.map((p, idx) => {
+      const col = segmentColor(p, storyCounter);
+      if (p.kind === 'story') storyCounter++;
+      const label = p.kind === 'lab'
+        ? `第 ${idx + 1} 頁：神秘文物修復實驗室`
+        : `第 ${idx + 1} 頁：${p.heading}`;
+      const title = p.kind === 'lab' ? '神秘文物修復實驗室' : p.sublabel;
+      return `
+        <button
+          type="button"
+          data-seg="${idx}"
+          class="reader-seg-item ${idx === pageIdx ? 'is-active' : ''}"
+          style="background:${col};"
+          aria-label="${label}"
+          title="${title}"
+        ></button>
+      `;
+    }).join('');
+
     root.innerHTML = `
       <div class="atlas-shell">
         <!-- Slim Single-Row Header (matching 《互動物理學》) -->
@@ -62,18 +83,9 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
           </div>
         </header>
 
-        <!-- 5-Color Segmented Top Progress Bar (clickable!) -->
+        <!-- Color-coded Segmented Progress Bar (clickable!) -->
         <div class="reader-seg-bar" style="grid-template-columns:repeat(${total}, 1fr);">
-          ${ch.pages.map((p, idx) => `
-            <button
-              type="button"
-              data-seg="${idx}"
-              class="reader-seg-item ${idx === pageIdx ? 'is-active' : ''}"
-              style="background:${SEG_COLORS[idx % SEG_COLORS.length]};"
-              aria-label="第 ${idx + 1} 頁：${p.heading}"
-              title="${p.sublabel}"
-            ></button>
-          `).join('')}
+          ${segHTML}
         </div>
 
         <!-- Borderless Content Stage -->
@@ -110,7 +122,7 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
       if (artifact) {
         stage.innerHTML = `
           <div class="lab3d-head">
-            <div class="lab3d-badge">${artifact.icon} 互動實驗室 · 3D 拼合</div>
+            <div class="lab3d-badge">🧩 互動實驗室 · 神秘文物修復</div>
             <button id="rd-vault-jump" type="button" class="pill-chip is-gold" style="padding:4px 10px;font-size:11.5px;">🏛️ 收藏館</button>
           </div>
           <div id="rd-lab3d-mount"></div>
@@ -120,27 +132,31 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
           onOpenVault: () => opts.onOpenVault()
         });
       } else {
-        const up = UPCOMING_ARTIFACTS.find((u) => u.id === ch.artifactId);
         stage.innerHTML = `
           <div class="lab3d-head">
-            <div class="lab3d-badge">🏺 互動實驗室 · 3D 文物精雕排期中</div>
+            <div class="lab3d-badge">🧩 互動實驗室 · 神秘文物修復</div>
             <button id="rd-vault-jump" type="button" class="pill-chip is-gold" style="padding:4px 10px;font-size:11.5px;">🏛️ 收藏館</button>
           </div>
           <div style="padding:10px 18px;" class="stack-md">
             <div class="codex-card gold-bdr stack-sm" style="padding:18px;background:linear-gradient(145deg,rgba(96,165,250,0.12),var(--bg-2));">
-              <div style="font-size:36px;">${up?.icon ?? '🏺'}</div>
-              <div style="font-size:18px;font-weight:800;">${up?.name ?? page.heading}</div>
-              <div style="font-size:12.5px;color:var(--gold);font-weight:700;">🔨 ${up?.batchLabel ?? '下一批逐件度身訂造'}</div>
+              <div style="font-size:36px;">🔒</div>
+              <div style="font-size:18px;font-weight:800;">神秘文明文物 · 3D 精雕排期中</div>
+              <div style="font-size:12.5px;color:var(--gold);font-weight:700;">🔨 ${ch.regionLabel} 專屬 3D 紋理文物逐批度身訂造中</div>
               <p style="margin:4px 0 0;font-size:13.5px;line-height:1.68;color:var(--ink-muted);">
-                ${up?.teaser ?? '呢件文明專屬 3D 紋理文物模型正逐批精雕製作中，砌好後可 360° 細賞並解鎖入收藏館！'}
+                完成精雕後即可喺度逐件拼合出土殘片、鑑定真身並永久收藏。
               </p>
             </div>
             <div class="stack-sm">
-              <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">✨ 想即刻試玩已完成嘅 3D 紋理文物拼合？</div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">✨ 想即刻試玩已完成嘅 3D 紋理文物修復？</div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;">
                 ${PLAYABLE_ARTIFACTS.map((a) => {
                   const targetCh = CHAPTER_BY_POLITY[a.polityId];
-                  return targetCh ? `<button type="button" data-try-ch="${targetCh.id}" class="pill-chip is-gold">${a.icon} 試拼：${a.name} →</button>` : '';
+                  if (!targetCh) return '';
+                  const polShort = POLITY_MAP[a.polityId]?.short ?? '神秘文明';
+                  const btnLabel = store.hasArtifact(a.id)
+                    ? `${a.icon} 重溫：${a.name} →`
+                    : `🧩 試玩：${polShort}出土文物修復 →`;
+                  return `<button type="button" data-try-ch="${targetCh.id}" class="pill-chip is-gold">${btnLabel}</button>`;
                 }).join('')}
               </div>
             </div>
@@ -150,7 +166,9 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
         stage.querySelectorAll<HTMLButtonElement>('[data-try-ch]').forEach((b) => {
           b.addEventListener('click', () => {
             const targetId = b.dataset.tryCh!;
-            store.recordPage(targetId, 3);
+            const targetCh = CHAPTER_MAP[targetId];
+            const labIdx = targetCh ? targetCh.pages.findIndex((p) => p.kind === 'lab') : -1;
+            if (labIdx >= 0) store.recordPage(targetId, labIdx);
             opts.onOpenChapter(targetId);
           });
         });

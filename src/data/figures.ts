@@ -160,6 +160,54 @@ export const FIGURES: HistoricalFigure[] = [
     relatedChapterId: 'ch6-usa-space',
     relatedPolityId: 'ru_e6',
     aiPromptHint: '你而家扮演前蘇聯領袖戈巴契夫，用香港廣東話解釋你 1989 年點解唔派坦克入柏林，同埋改革嘅兩難。'
+  },
+  {
+    id: 'augustus',
+    name: '屋大維（奧古斯都）',
+    enName: 'Augustus (Gaius Octavius)',
+    era: 2,
+    lifespan: '前 63 – 公元 14',
+    origin: '古羅馬帝國',
+    icon: '🏛️',
+    role: '羅馬首位元首・帝國奠基者',
+    tagline: '唔自稱國王，反而靠「第一公民」呢個稱號穩坐江山四十年',
+    bio: '凱撒嘅養子與繼承人，喺內戰連場後擊敗安東尼與克麗奧佩脫拉，統一地中海世界。佢保留元老院外觀與共和禮儀，實質掌握軍權與行省財政，建立常備軍、郵便系統與宏偉石建羅馬城。',
+    turningPoint: '前 27 年獲元老院贈予「奧古斯都」尊號，開啟長達兩百年嘅「羅馬和平（Pax Romana）」。',
+    relatedChapterId: 'ch2-rubicon',
+    relatedPolityId: 'rome_e2',
+    aiPromptHint: '你而家扮演羅馬首位元首屋大維（奧古斯都），用香港廣東話分享你點解死都唔肯稱王，同埋點樣建立兩百年羅馬和平。'
+  },
+  {
+    id: 'ibnalhaytham',
+    name: '伊本・海什木',
+    enName: 'Ibn al-Haytham (Alhazen)',
+    era: 3,
+    lifespan: '約 965 – 約 1040',
+    origin: '伊斯蘭黃金時代（巴士拉／開羅）',
+    icon: '🔬',
+    role: '現代光學與實驗科學先驅',
+    tagline: '用一間黑房同一粒小孔，推翻千年嚟「眼睛發光」嘅誤解',
+    bio: '出身巴士拉並活躍於開羅與巴格達學術圈，撰寫七卷巨著《光學書》（Kitāb al-Manāẓir）。佢首次以暗箱實驗證明光線沿直線由物體反射進入人眼，並系統強調「假設必須經重複實驗驗證」。',
+    turningPoint: '拉丁譯本流傳至中世紀歐洲，深刻啟發羅傑・培根、開普勒與近代科學方法誕生。',
+    relatedChapterId: 'ch3-baghdad',
+    relatedPolityId: 'abbasid_e3',
+    aiPromptHint: '你而家扮演光學先驅伊本・海什木，用香港廣東話解釋你點樣用暗箱小孔實驗推翻古希臘人對視覺嘅誤解。'
+  },
+  {
+    id: 'armstrong',
+    name: '尼爾・岩士唐',
+    enName: 'Neil Armstrong',
+    era: 6,
+    lifespan: '1930 – 2012',
+    origin: '美國',
+    icon: '🌕',
+    role: '首位踏足月球嘅人類',
+    tagline: '喺警報狂響、剩返半分鐘燃料之際，手動降落寧靜海嘅冷靜試飛員',
+    bio: '曾任海軍飛行員與超音速試飛員，1969 年 7 月 20 日擔任阿波羅十一號指令長。降落最後一刻面對導引電腦過載警報同滿佈巨石嘅隕石坑，佢果斷接管手動駕駛搵到平地安全著陸。',
+    turningPoint: '踏足月球表面並講出「個人一小步，人類一大步」，全球超過六億人守喺電視機前見證歷史。',
+    relatedChapterId: 'ch6-usa-space',
+    relatedPolityId: 'us_e6',
+    aiPromptHint: '你而家扮演阿波羅十一號指令長岩士唐，用香港廣東話憶述降落寧靜海最後幾十秒燃料就快見底嘅驚險經歷。'
   }
 ];
 

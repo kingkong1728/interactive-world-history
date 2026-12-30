@@ -195,16 +195,14 @@ html[data-theme="light"] .stage-cam-btn {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 .unlock-title {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--gold);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  flex: 1 1 180px;
 }
 .unlock-btns { display: flex; gap: 6px; flex-shrink: 0; }
 .unlock-btn {

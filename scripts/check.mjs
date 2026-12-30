@@ -45,15 +45,29 @@ for (const f of mustNotExist) {
   if (fs.existsSync(path.join(ROOT, f))) fail(`Obsolete monolithic file still present: ${f}`);
 }
 
-// 2. Parse polities.ts to verify strict 1-to-1 chapterId usage (no chapter hijacked by >1 polity!)
+// 2. Parse polities.ts to verify strict 1-to-1 chapterId usage & spoiler-free subtitles/live hooks
+const SPOILER_TERMS = ['面具', '寶船', '鷹旗', '星盤', '火車', '登月艙'];
 const polSrc = fs.readFileSync(path.join(ROOT, 'src/data/polities.ts'), 'utf8');
 const polityBlockRe = /\{\s*id:\s*'([^']+)',\s*era:\s*(\d+)[\s\S]*?stories:\s*\[([\s\S]*?)\]\s*\}/g;
 const chapterOwnersInPolities = new Map();
 const politiesMap = new Map();
 let m;
 while ((m = polityBlockRe.exec(polSrc)) !== null) {
-  const [, pid, eraStr, storiesTxt] = m;
+  const [block, pid, eraStr, storiesTxt] = m;
   politiesMap.set(pid, { era: Number(eraStr), chapterIds: [] });
+  const subMatch = block.match(/subtitle:\s*'([^']+)'/);
+  if (subMatch) {
+    for (const term of SPOILER_TERMS) {
+      if (subMatch[1].includes(term)) fail(`polities.ts (${pid}): subtitle leaks spoiler term "${term}"!`);
+    }
+  }
+  const liveHookRe = /\{\s*chapterId:\s*'([^']+)',\s*live:\s*true[\s\S]*?hook:\s*'([^']+)'/g;
+  let lh;
+  while ((lh = liveHookRe.exec(storiesTxt)) !== null) {
+    for (const term of SPOILER_TERMS) {
+      if (lh[2].includes(term)) fail(`polities.ts (${pid}/${lh[1]}): live story hook leaks spoiler term "${term}"!`);
+    }
+  }
   const cidRe = /chapterId:\s*'([^']+)'/g;
   let cm;
   while ((cm = cidRe.exec(storiesTxt)) !== null) {
@@ -69,12 +83,22 @@ while ((m = polityBlockRe.exec(polSrc)) !== null) {
 if (politiesMap.size < 57) fail(`Expected 57 polities, found ${politiesMap.size}`);
 else pass(`Found ${politiesMap.size} polities with ZERO shared/hijacked chapterIds (${chapterOwnersInPolities.size} live 1-to-1 links).`);
 
-// 3. Parse era1..era6 chapter files: check 1-to-1 polityId, unique story artworks, valid art files, 5 fun quiz hints
+// 2b. Parse valid figure IDs from src/data/figures.ts
+const figSrc = fs.readFileSync(path.join(ROOT, 'src/data/figures.ts'), 'utf8');
+const figureIdsSet = new Set();
+const figRe = /^\s*id:\s*'([^']+)',/gm;
+let fm;
+while ((fm = figRe.exec(figSrc)) !== null) figureIdsSet.add(fm[1]);
+if (figureIdsSet.size < 10) fail(`Expected >=10 figures in figures.ts, found ${figureIdsSet.size}`);
+else pass(`Loaded ${figureIdsSet.size} historical figures from src/data/figures.ts.`);
+
+// 3. Parse era1..era6 chapter files: check 1-to-1 polityId, >=5 story pages, unique art, valid figureIds, zero lab spoilers, 5 fun quiz hints
 const eraDir = path.join(ROOT, 'src/data/chapters');
 const chapterFiles = fs.readdirSync(eraDir).filter((f) => /^era\d+\.ts$/.test(f)).sort();
 const seenArt = new Map();
 const seenChapterIds = new Set();
 const artPublicDir = path.join(ROOT, 'public');
+let totalStoryPages = 0;
 
 for (const file of chapterFiles) {
   const src = fs.readFileSync(path.join(eraDir, file), 'utf8');
@@ -88,6 +112,37 @@ for (const file of chapterFiles) {
   if (!politiesMap.has(chPol)) fail(`${file}: unknown polityId "${chPol}"`);
   else if (chapterOwnersInPolities.get(chId) !== chPol) {
     fail(`${file}: chapter "${chId}" has polityId="${chPol}", but polities.ts links it to "${chapterOwnersInPolities.get(chId)}"!`);
+  }
+
+  // Require >= 5 story pages per chapter for expanded storytelling
+  const storyCount = (src.match(/kind:\s*'story'/g) || []).length;
+  totalStoryPages += storyCount;
+  if (storyCount < 5) {
+    fail(`${file}: expected >=5 story pages, found ${storyCount}`);
+  }
+
+  // Check zero spoiler strings in lab page heading/sublabel
+  const labBlockRe = /kind:\s*'lab'([\s\S]*?)\}/g;
+  let lb;
+  while ((lb = labBlockRe.exec(src)) !== null) {
+    for (const term of SPOILER_TERMS) {
+      if (lb[1].includes(term)) {
+        fail(`${file}: lab page leaks spoiler term "${term}"!`);
+      }
+    }
+  }
+
+  // Check figureIds references exist in figures.ts
+  const figRefRe = /figureIds:\s*\[([^\]]+)\]/g;
+  let fr;
+  while ((fr = figRefRe.exec(src)) !== null) {
+    const idRe = /'([^']+)'/g;
+    let idm;
+    while ((idm = idRe.exec(fr[1])) !== null) {
+      if (!figureIdsSet.has(idm[1])) {
+        fail(`${file}: unknown figureId "${idm[1]}" (missing from src/data/figures.ts)`);
+      }
+    }
   }
 
   // Check story page artworks are unique and exist on disk
@@ -108,15 +163,15 @@ for (const file of chapterFiles) {
   // Verify every quiz question has a hint
   const qCount = (src.match(/\bq:\s*'/g) || []).length;
   const hintCount = (src.match(/\bhint:\s*'/g) || []).length;
-  if (qCount < 3 || qCount !== hintCount) {
-    fail(`${file}: expected >=3 fun quiz questions each with hint (found q=${qCount}, hint=${hintCount})`);
+  if (qCount < 5 || qCount !== hintCount) {
+    fail(`${file}: expected >=5 fun quiz questions each with hint (found q=${qCount}, hint=${hintCount})`);
   }
 }
 
 for (const [cid, pid] of chapterOwnersInPolities.entries()) {
   if (!seenChapterIds.has(cid)) fail(`polities.ts (${pid}) references missing chapterId "${cid}"!`);
 }
-pass(`Verified ${seenChapterIds.size} independent chapters & ${seenArt.size} unique story artworks (0 duplicates).`);
+pass(`Verified ${seenChapterIds.size} independent chapters, ${totalStoryPages} story pages, ${seenArt.size} unique artworks (0 duplicates), 0 lab/polity spoilers.`);
 
 // 4. Check zero circular imports in src/
 const tsFiles = [];
