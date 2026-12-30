@@ -1,4 +1,5 @@
 import type { Chapter } from '../../types';
+import { CH5_BRITAIN } from './era5_britain';
 
 export const ERA5_CHAPTERS: Chapter[] = [
   {
@@ -162,5 +163,6 @@ export const ERA5_CHAPTERS: Chapter[] = [
       'Marius B. Jansen, The Making of Modern Japan (2000)',
       '史景遷《追尋現代中國》（對照晚清與明治變局）'
     ]
-  }
+  },
+  CH5_BRITAIN
 ];

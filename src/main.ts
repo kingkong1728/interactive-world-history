@@ -5,6 +5,7 @@ import './styles/reader.css';
 import './styles/lab3d.css';
 
 import { attachDialogLightDismiss, store } from './state';
+import { initAppUpdater } from './engine/appUpdate';
 import { mountCoverView } from './components/CoverGlobe';
 import { mountAtlasView } from './components/EraAtlas';
 import { mountBookReader } from './components/BookReader';
@@ -20,12 +21,8 @@ store.applySettings();
 // Attach Safari <dialog> light-dismiss fallback to all modal dialogs
 document.querySelectorAll<HTMLDialogElement>('dialog.codex-dialog').forEach(attachDialogLightDismiss);
 
-// Register Offline-First Service Worker (when served over HTTP/HTTPS)
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
+// Initialize Service Worker & Pull-to-Refresh app updater
+initAppUpdater();
 
 const LEGACY_CHAPTER_REDIRECTS: Record<string, string> = {
   'ch1-bronze-1177': 'ch1-egypt-bronze',

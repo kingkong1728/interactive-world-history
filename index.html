@@ -18,6 +18,15 @@
     <!-- Subtle museum parchment grain overlay -->
     <div class="paper-grain" aria-hidden="true"></div>
 
+    <!-- Pull-to-Refresh App Update Indicator -->
+    <div id="ptr-indicator" class="ptr-pill" role="status" aria-live="polite" aria-hidden="true">
+      <span class="ptr-spinner" aria-hidden="true">↻</span>
+      <span class="ptr-label">下拉檢查並更新 App</span>
+    </div>
+    <button id="sw-update-banner" type="button" class="sw-update-banner hidden" aria-live="polite">
+      ✨ 發現新版本，撳一下即刻更新 ↻
+    </button>
+
     <!-- Main Dynamic View Mount -->
     <main id="view-root" class="view-root"></main>
 

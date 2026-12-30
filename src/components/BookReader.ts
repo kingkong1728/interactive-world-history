@@ -2,7 +2,7 @@ import { getArtifact, PLAYABLE_ARTIFACTS } from '../data/artifacts';
 import { CHAPTER_BY_POLITY, CHAPTER_MAP } from '../data/chapters';
 import { POLITY_MAP } from '../data/polities';
 import { mountArtifactLab3D } from '../engine/artifact3d';
-import { store } from '../state';
+import { showToast, store } from '../state';
 import type { ChapterPage, EraNum } from '../types';
 import { mountQuizPage } from './QuizPage';
 import { mountStoryPage } from './StoryPage';
@@ -227,11 +227,163 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
     else if (e.key === 'ArrowLeft') goPage(-1);
   };
 
+  // Horizontal touch swipe page-turning (attached once to root to avoid listener leaks)
+  let swActive = false;
+  let swSx = 0;
+  let swSy = 0;
+  let swSt = 0;
+  let swLastDx = 0;
+  let swAxis: 'none' | 'h' | 'v' = 'none';
+  let swStage: HTMLElement | null = null;
+  let swSnapTimer: number | null = null;
+
+  function hasHorizontalScrollParent(el: HTMLElement | null): boolean {
+    let cur: HTMLElement | null = el;
+    while (cur && cur !== root) {
+      if (cur.scrollWidth > cur.clientWidth + 4) {
+        const ox = getComputedStyle(cur).overflowX;
+        if (ox === 'auto' || ox === 'scroll') return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function clearSwipeVisual(stage: HTMLElement | null, animateBack: boolean): void {
+    if (swSnapTimer) {
+      window.clearTimeout(swSnapTimer);
+      swSnapTimer = null;
+    }
+    if (!stage) return;
+    if (animateBack) {
+      stage.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)';
+      stage.style.transform = 'translate3d(0, 0, 0)';
+      swSnapTimer = window.setTimeout(() => {
+        stage.style.transition = '';
+        stage.style.transform = '';
+        stage.classList.remove('is-swiping');
+        swSnapTimer = null;
+      }, 210);
+    } else {
+      stage.style.transition = '';
+      stage.style.transform = '';
+      stage.classList.remove('is-swiping');
+    }
+  }
+
+  const onTouchStart = (e: TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    if (document.querySelector('dialog[open]')) return;
+    const target = e.target instanceof Element ? (e.target as HTMLElement) : null;
+    if (!target) return;
+    if (target.closest('.lab3d-stage, .top-bar, .reader-seg-bar, .float-footer-wrap, input, textarea, select, a, [data-no-swipe]')) {
+      return;
+    }
+    if (hasHorizontalScrollParent(target)) return;
+
+    const touch = e.touches[0];
+    swActive = true;
+    swSx = touch.clientX;
+    swSy = touch.clientY;
+    swSt = performance.now();
+    swLastDx = 0;
+    swAxis = 'none';
+    swStage = null;
+  };
+
+  const onTouchMove = (e: TouchEvent) => {
+    if (!swActive || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - swSx;
+    const dy = touch.clientY - swSy;
+
+    if (swAxis === 'none') {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+        swAxis = 'h';
+        swStage = root.querySelector('#rd-stage') as HTMLElement | null;
+        if (swStage) {
+          if (swSnapTimer) {
+            window.clearTimeout(swSnapTimer);
+            swSnapTimer = null;
+          }
+          swStage.classList.remove('folio-next', 'folio-prev');
+          swStage.classList.add('is-swiping');
+        }
+      } else {
+        swAxis = 'v';
+        return;
+      }
+    }
+
+    if (swAxis !== 'h') return;
+    e.preventDefault();
+    swLastDx = dx;
+    if (swStage) {
+      const canTurn = (dx < 0 && pageIdx < ch.pages.length - 1) || (dx > 0 && pageIdx > 0);
+      const tx = canTurn
+        ? Math.max(-110, Math.min(110, dx * 0.45))
+        : Math.sign(dx) * Math.min(28, Math.abs(dx) * 0.16);
+      swStage.style.transition = 'none';
+      swStage.style.transform = `translate3d(${tx}px, 0, 0)`;
+    }
+  };
+
+  const finishSwipe = (isCancel: boolean) => {
+    if (!swActive) return;
+    const axis = swAxis;
+    const dx = swLastDx;
+    const dt = Math.max(1, performance.now() - swSt);
+    const stage = swStage;
+    swActive = false;
+    swAxis = 'none';
+    swLastDx = 0;
+    swStage = null;
+
+    if (axis !== 'h') return;
+    const vx = dx / dt;
+    const shouldTurn = !isCancel && (Math.abs(dx) >= 48 || (Math.abs(dx) >= 26 && Math.abs(vx) >= 0.35));
+    if (shouldTurn) {
+      if (dx < 0) {
+        if (pageIdx < ch.pages.length - 1) {
+          clearSwipeVisual(stage, false);
+          goPage(1);
+          return;
+        }
+        clearSwipeVisual(stage, true);
+        showToast('已經係本章最後一頁，撳右下角「完成返輿圖 ✓」');
+        return;
+      }
+      if (dx > 0) {
+        if (pageIdx > 0) {
+          clearSwipeVisual(stage, false);
+          goPage(-1);
+          return;
+        }
+        clearSwipeVisual(stage, true);
+        return;
+      }
+    }
+    clearSwipeVisual(stage, true);
+  };
+
+  const onTouchEnd = () => finishSwipe(false);
+  const onTouchCancel = () => finishSwipe(true);
+
   window.addEventListener('keydown', onKey);
+  root.addEventListener('touchstart', onTouchStart, { passive: true });
+  root.addEventListener('touchmove', onTouchMove, { passive: false });
+  root.addEventListener('touchend', onTouchEnd);
+  root.addEventListener('touchcancel', onTouchCancel);
   render();
 
   return () => {
+    if (swSnapTimer) window.clearTimeout(swSnapTimer);
     cleanupPage?.();
     window.removeEventListener('keydown', onKey);
+    root.removeEventListener('touchstart', onTouchStart);
+    root.removeEventListener('touchmove', onTouchMove);
+    root.removeEventListener('touchend', onTouchEnd);
+    root.removeEventListener('touchcancel', onTouchCancel);
   };
 }

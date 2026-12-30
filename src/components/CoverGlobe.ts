@@ -653,6 +653,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     globeLon: 72,
     dragging: false,
     lastX: 0,
+    startY: 0,
     t: 0,
     texFade: 0,
     texturesReady: false,
@@ -1078,6 +1079,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
   canvas.addEventListener('pointerdown', (e) => {
     st.dragging = true;
     st.lastX = e.clientX;
+    st.startY = e.clientY;
     st.fastForward = false;
     holdTimer = window.setTimeout(() => {
       st.holding = true;
@@ -1089,6 +1091,11 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
   canvas.addEventListener('pointermove', (e) => {
     if (!st.dragging) return;
     const dx = e.clientX - st.lastX;
+    const dy = e.clientY - st.startY;
+    if (Math.abs(dy) > 10 && holdTimer) {
+      window.clearTimeout(holdTimer);
+      holdTimer = null;
+    }
     if (Math.abs(dx) > 4) {
       if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = null; }
       st.globeLon -= dx * 0.55;

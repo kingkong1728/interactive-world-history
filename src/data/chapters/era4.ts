@@ -1,4 +1,5 @@
 import type { Chapter } from '../../types';
+import { CH4_OTTOMAN } from './era4_ottoman';
 
 export const ERA4_CHAPTERS: Chapter[] = [
   {
@@ -173,5 +174,6 @@ export const ERA4_CHAPTERS: Chapter[] = [
       'Edward L. Dreyer, Zheng He: China and the Oceans in the Early Ming Dynasty (2007)',
       'Roger Crowley, 1453: The Holy War for Constantinople (2005)'
     ]
-  }
+  },
+  CH4_OTTOMAN
 ];

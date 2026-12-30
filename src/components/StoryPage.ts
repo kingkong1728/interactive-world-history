@@ -21,7 +21,7 @@ export function mountStoryPage(container: HTMLElement, opts: StoryPageOpts): () 
     ${page.art ? `
       <div class="story-bleed">
         <div class="story-fade-top"></div>
-        <img src="${page.art}" alt="${page.artCaption ?? page.heading}" />
+        <img src="${page.art}" alt="${page.artCaption ?? page.heading}" draggable="false" />
         <div class="story-fade-bot"></div>
       </div>
       ${page.artCaption ? `<div class="story-caption">${page.artCaption}</div>` : ''}

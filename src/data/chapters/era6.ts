@@ -1,4 +1,5 @@
 import type { Chapter } from '../../types';
+import { CH6_INDIA } from './era6_india';
 
 export const ERA6_CHAPTERS: Chapter[] = [
   {
@@ -163,5 +164,6 @@ export const ERA6_CHAPTERS: Chapter[] = [
       'Odd Arne Westad, The Cold War: A World History (2017)',
       'Craig Nelson, Rocket Men: The Epic Story of the First Men on the Moon (2009)'
     ]
-  }
+  },
+  CH6_INDIA
 ];

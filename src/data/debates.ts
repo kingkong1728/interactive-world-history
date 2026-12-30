@@ -68,7 +68,7 @@ export const DEBATES: HistoricalDebate[] = [
     ],
     historianNote: '當代經濟史學界多採綜合觀點：制度、科學文化、煤礦地理與海外貿易四者互相催化，而非單一「歐洲天生優越」。',
     source: 'Kenneth Pomeranz《大分流》；Robert C. Allen《全球視角下的英國工業革命》',
-    relatedChapterId: 'ch5-meiji'
+    relatedChapterId: 'ch5-britain-industrial'
   },
   {
     id: 'deb-bronze',
@@ -115,5 +115,51 @@ export const DEBATES: HistoricalDebate[] = [
     historianNote: '歷史提醒我哋：科技與制度之外，關鍵時刻普通人嘅冷靜判斷同樣決定咗全人類嘅命運。',
     source: 'Odd Arne Westad《冷戰》(2017)',
     relatedChapterId: 'ch6-usa-space'
+  },
+  {
+    id: 'deb-athens',
+    era: 2,
+    title: '古雅典民主：劃時代自由奇蹟，定係排他嘅男性貴族俱樂部？',
+    context: '公元前五世紀雅典首次讓普通男公民直接投票決定法律與宣戰，卻同時排除婦女、外邦人並依賴奴隸制。',
+    sides: [
+      {
+        id: 'A',
+        label: '🏛️ 破冰起點派',
+        thesis: '佢打破了神權同世襲壟斷，係人類自治偉大躍進',
+        evidence: '以當時普遍係君主專制嘅古代世界比較，雅典容許窮人劃槳公民享有投票、抽籤做官同公開辯論權，已經極度革命性。'
+      },
+      {
+        id: 'B',
+        label: '⚖️ 制度批判派',
+        thesis: '自由係建築喺大多數人被排除同奴隸勞動之上',
+        evidence: '婦女冇投票權、外邦商人冇公民籍，公民有時間去廣場傾政治正正靠奴隸做農務同礦工——唔可以過度美化。'
+      }
+    ],
+    historianNote: 'Paul Cartledge 提醒讀者：同時睇見雅典嘅開創性同歷史局限，先係理解民主演變最誠實嘅態度。',
+    source: 'Paul Cartledge, Democracy: A Life (2016)',
+    relatedChapterId: 'ch2-greece-athens'
+  },
+  {
+    id: 'deb-partition',
+    era: 6,
+    title: '1947 年印巴分治：無可避免嘅出路，定係可以避免嘅世紀悲劇？',
+    context: '英國倉促撤出南亞之際決定將英屬印度一分為二，觸發超過一千萬人大遷徙同嚴重族群流血衝突。',
+    sides: [
+      {
+        id: 'A',
+        label: '🧭 現實止損派',
+        thesis: '當時教派衝突激化，強行統一只會引發全面內戰',
+        evidence: '1946 年後加爾各答等城市暴力驟增，政黨談判陷入死結，各方擔心冇分治方案會陷入長期無政府內戰。'
+      },
+      {
+        id: 'B',
+        label: '📜 倉促失誤派',
+        thesis: '英國匆忙劃線撤退，令原本共存嘅社區一夜撕裂',
+        evidence: '旁遮普同孟加拉村民幾百年嚟一直混居，分界律師五星期內草率畫線兼保密到獨立前夕，導致保安真空同空前人道災難。'
+      }
+    ],
+    historianNote: 'Ramachandra Guha 同 Yasmin Khan 均指出，殖民退場時機、政治領袖分歧與行政倉促三者疊加，造就了南亞最沉重嘅現代歷史創傷。',
+    source: 'Yasmin Khan, The Great Partition (2007)；Ramachandra Guha《甘地之後的印度》',
+    relatedChapterId: 'ch6-india-independence'
   }
 ];

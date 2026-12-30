@@ -1,4 +1,5 @@
 import type { Chapter } from '../../types';
+import { CH3_TANGSONG } from './era3_tangsong';
 
 export const ERA3_CHAPTERS: Chapter[] = [
   {
@@ -162,5 +163,6 @@ export const ERA3_CHAPTERS: Chapter[] = [
       'Dimitri Gutas, Greek Thought, Arabic Culture (1998)',
       'Jim Al-Khalili, The House of Wisdom (2010)'
     ]
-  }
+  },
+  CH3_TANGSONG
 ];

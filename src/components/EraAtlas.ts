@@ -375,12 +375,13 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     const eraPanel = root.querySelector('#at-panel-era') as HTMLElement;
     eraPanel.innerHTML = ([1, 2, 3, 4, 5, 6] as EraNum[]).map((eNum) => {
       const info = ERAS[eNum];
-      const pols = getEraPolities(eNum);
+      const pols = [...getEraPolities(eNum)].sort((a, b) => Number(b.live) - Number(a.live));
+      const liveCnt = pols.filter((p) => p.live).length;
       return `
         <div class="stack-sm" style="gap:7px;">
-          <div class="flex-between" style="padding:2px 4px;">
-            <span class="serif-title" style="font-size:15px;font-weight:700;color:var(--gold);">Era ${eNum} · ${info.name}（${pols.length} 國／帝國）</span>
-            <span class="font-mono" style="font-size:11.5px;color:var(--ink-muted);">${info.span}</span>
+          <div class="flex-between" style="padding:2px 4px;gap:8px;">
+            <span class="serif-title truncate" style="font-size:14.5px;font-weight:700;color:var(--gold);white-space:nowrap;">Era ${eNum} · ${info.name}（${liveCnt}/${pols.length} 可讀）</span>
+            <span class="font-mono" style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;flex-shrink:0;">${info.span}</span>
           </div>
           ${pols.map((pol) => {
             const s0 = pol.stories[0];
@@ -403,17 +404,20 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
     const civPanel = root.querySelector('#at-panel-civ') as HTMLElement;
     civPanel.innerHTML = Object.values(LAND_LINES).filter((ll) => !ll.hiddenInIndex).map((ll) => {
-      const first = POLITY_MAP[ll.chain[0]];
-      const last = POLITY_MAP[ll.chain[ll.chain.length - 1]];
+      const chainPols = ll.chain.map((id) => POLITY_MAP[id]).filter(Boolean);
+      const first = chainPols[0];
+      const last = chainPols[chainPols.length - 1];
       if (!first || !last) return '';
+      const hasLive = chainPols.some((p) => p.live);
+      const liveFirst = chainPols.find((p) => p.live) ?? first;
       return `
-        <button type="button" data-civ-pol="${first.id}" class="codex-card" style="text-align:left;padding:12px;display:flex;flex-direction:column;gap:6px;">
+        <button type="button" data-civ-pol="${liveFirst.id}" class="codex-card ${hasLive ? 'gold-bdr' : ''}" style="text-align:left;padding:12px;display:flex;flex-direction:column;gap:6px;">
           <div class="flex-between" style="gap:4px;">
-            <span class="truncate" style="font-size:13px;font-weight:700;">${first.icon}→${last.icon} ${last.short}</span>
+            <span class="truncate" style="font-size:13px;font-weight:700;">${first.icon}→${last.icon} ${last.short}${hasLive ? ' ★' : ''}</span>
             <span class="font-mono" style="font-size:11px;color:var(--gold);white-space:nowrap;">${ll.chain.length} 時代</span>
           </div>
           <div style="font-size:11.5px;line-height:1.45;color:var(--ink-muted);">
-            ${ll.chain.map((id) => POLITY_MAP[id]?.short).filter(Boolean).join(' → ')}
+            ${chainPols.map((p) => p.live ? `<strong style="color:var(--ink);">${p.short}</strong>` : p.short).join(' → ')}
           </div>
         </button>
       `;

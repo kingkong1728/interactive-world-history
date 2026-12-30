@@ -27,9 +27,9 @@ export const ERA_POLITIES: Polity[] = [
       { chapterId:'ch1-egypt-bronze', live:true, title:'古埃及王國與前 1177 青銅危機', hook:'海上民族來襲、銅錫航線斷裂，古埃及點樣喺青銅時代系統崩塌中死守倖存？（附神秘 3D 出土文物修復）' },
       { live:false, title:'尼羅河泛濫與象形文字密碼', hook:'法老點樣靠每年一次河水漲退，建立延續三千年嘅神權國家？' }
     ]},
-  { id:'sumer_e1', era:1, landLine:'mesopotamia', icon:'📜', name:'兩河蘇美與巴比倫', short:'蘇美巴比倫', reg:'西亞／兩河流域', subtitle:'楔形文字・漢摩拉比法典・伊什塔爾城門', blocks:['iq','sy'], lon:43.5, lat:33.5, tint:'amber', live:false,
+  { id:'sumer_e1', era:1, landLine:'mesopotamia', icon:'📜', name:'兩河蘇美與巴比倫', short:'蘇美巴比倫', reg:'西亞／兩河流域', subtitle:'楔形文字・漢摩拉比法典・伊什塔爾城門', blocks:['iq','sy'], lon:43.5, lat:33.5, tint:'amber', live:true,
     stories:[
-      { live:false, title:'烏加里特求救泥板與兩河楔形文字', hook:'人類第一批文字唔係詩歌，竟然係大麥配給同啤酒記帳泥板？' }
+      { chapterId:'ch1-sumer-babylon', live:true, title:'兩河泥板與巴比倫：文字、法典同 60 進制誕生', hook:'人類第一批文字唔係詩歌，竟然係大麥配給同啤酒記帳泥板？（附兩河出土文物修復）' }
     ]},
   { id:'indus_e1', era:1, landLine:'india', icon:'🧱', name:'印度河哈拉帕文明', short:'印度河文明', reg:'南亞', subtitle:'地下排水城邦・未解印章文字', blocks:['pk','in'], lon:71.5, lat:26.5, tint:'emerald', live:false,
     stories:[
@@ -66,9 +66,9 @@ export const ERA_POLITIES: Polity[] = [
     stories:[
       { live:false, title:'秦漢大一統與張騫出使西域', hook:'被匈奴囚禁十年嘅使節，點樣意外打通長安直達波斯同羅馬嘅絲綢之路？' }
     ]},
-  { id:'greece_e2', era:2, landLine:'greece', icon:'🏺', name:'古希臘與希臘化', short:'古希臘', reg:'東地中海／希臘世界', subtitle:'雅典民主・亞歷山大東征・哲學科學', blocks:['gr'], lon:22.5, lat:38.8, tint:'indigo', focal:true, live:false,
+  { id:'greece_e2', era:2, landLine:'greece', icon:'🏺', name:'古希臘與希臘化', short:'古希臘', reg:'東地中海／希臘世界', subtitle:'雅典民主・亞歷山大東征・哲學科學', blocks:['gr'], lon:22.5, lat:38.8, tint:'indigo', focal:true, live:true,
     stories:[
-      { live:false, title:'雅典民主實驗、帕德嫩神廟與希臘化時代', hook:'細小城邦點解打贏龐大波斯大軍，仲用文化同哲學反征服地中海？' }
+      { chapterId:'ch2-greece-athens', live:true, title:'古希臘與希臘化：民主投票、哲學與亞歷山大', hook:'細小城邦點解打贏龐大波斯大軍，仲用哲學同科學反征服地中海？（附希臘出土文物修復）' }
     ]},
   { id:'judea_e2', era:2, landLine:'levant', icon:'✡️', name:'猶大與耶路撒冷', short:'猶大／古以色列', reg:'黎凡特／羅馬行省', subtitle:'第二聖殿・猶太大流散・早期基督教', blocks:['il','ps'], lon:35.2, lat:31.8, tint:'teal', focal:true, live:false,
     stories:[
@@ -89,9 +89,9 @@ export const ERA_POLITIES: Polity[] = [
     stories:[
       { live:false, title:'蒙古西征與歐亞大陸大打通', hook:'草原騎兵橫掃歐亞，卻意外創造出由莫斯科直通北京嘅跨洲驛站與貿易通道！' }
     ]},
-  { id:'tangsong_e3', era:3, landLine:'china', icon:'🏮', name:'盛唐長安與宋代', short:'盛唐與宋代', reg:'東亞', subtitle:'百萬長安都會・紙幣交子・造紙術西傳', blocks:['cn'], lon:109.0, lat:34.0, tint:'crimson', live:false,
+  { id:'tangsong_e3', era:3, landLine:'china', icon:'🏮', name:'盛唐長安與宋代', short:'盛唐與宋代', reg:'東亞', subtitle:'百萬長安都會・紙幣交子・造紙術西傳', blocks:['cn'], lon:109.0, lat:34.0, tint:'crimson', live:true,
     stories:[
-      { live:false, title:'盛唐長安國際都會與宋代科技高峰', hook:'全球首座百萬人口多宗教都會點運作？紙幣、羅盤與活字點樣遠傳歐亞？' }
+      { chapterId:'ch3-tang-song', live:true, title:'盛唐長安與宋代：國際都會、紙幣同科技高峰', hook:'全球首座百萬人口多宗教都會點運作？紙幣、羅盤與活字點樣遠傳歐亞？（附宋代出土文物修復）' }
     ]},
   { id:'byzantium_e3', era:3, landLine:'anatolia', icon:'🦅', name:'拜占庭（東羅馬）', short:'拜占庭帝國', reg:'東地中海／巴爾幹', subtitle:'君士坦丁堡・查士丁尼法典・希臘抄本', blocks:['tr','gr'], lon:29.0, lat:40.2, tint:'indigo', focal:true, live:false,
     stories:[
@@ -107,9 +107,9 @@ export const ERA_POLITIES: Polity[] = [
     ]},
 
   // -------------------- ERA 4: 大航海與變革（1400 – 1750） --------------------
-  { id:'ottoman_e4', era:4, landLine:'anatolia', icon:'🌙', name:'鄂圖曼帝國', short:'鄂圖曼帝國', reg:'歐亞非交界', subtitle:'1453君士坦丁堡・橫跨三洲六百年', blocks:['tr','gr','sy','iq','il','ps','jo','eg','ly','tn','dz'], lon:32.0, lat:38.5, tint:'crimson', isEmpire:true, live:false,
+  { id:'ottoman_e4', era:4, landLine:'anatolia', icon:'🌙', name:'鄂圖曼帝國', short:'鄂圖曼帝國', reg:'歐亞非交界', subtitle:'1453君士坦丁堡・橫跨三洲六百年', blocks:['tr','gr','sy','iq','il','ps','jo','eg','ly','tn','dz'], lon:32.0, lat:38.5, tint:'crimson', isEmpire:true, live:true,
     stories:[
-      { live:false, title:'1453 巨砲攻陷君士坦丁堡與三洲帝國崛起', hook:'鄂圖曼點樣靠巨砲攻克千年名城，並改變歐亞舊商路格局？' }
+      { chapterId:'ch4-ottoman-1453', live:true, title:'鄂圖曼帝國：1453 巨砲、陸上拖船與三洲樞紐', hook:'鄂圖曼點樣用陸上拖船攻克千年名城，並塑造咖啡館與歐亞商路？（附地中海出土文物修復）' }
     ]},
   { id:'safavid_e4', era:4, landLine:'persia', icon:'🦁', name:'薩非波斯帝國', short:'薩非波斯', reg:'伊朗高原', subtitle:'伊斯法罕「半個天下」・火藥帝國', blocks:['ir'], lon:53.5, lat:32.5, tint:'teal', live:false,
     stories:[
@@ -150,9 +150,9 @@ export const ERA_POLITIES: Polity[] = [
     ]},
 
   // -------------------- ERA 5: 工業與革命（1750 – 1914） --------------------
-  { id:'britain_e5', era:5, landLine:'britain', icon:'⚙️', name:'大英帝國', short:'大英帝國', reg:'西歐／全球殖民網', subtitle:'蒸氣機工業革命・蘇彝士運河・日不落', blocks:['gb','in','pk','eg'], lon:-1.8, lat:53.5, tint:'crimson', isEmpire:true, live:false,
+  { id:'britain_e5', era:5, landLine:'britain', icon:'⚙️', name:'大英帝國', short:'大英帝國', reg:'西歐／全球殖民網', subtitle:'蒸氣機工業革命・蘇彝士運河・日不落', blocks:['gb','in','pk','eg'], lon:-1.8, lat:53.5, tint:'crimson', isEmpire:true, live:true,
     stories:[
-      { live:false, title:'煤鐵、蒸氣機與「大分流」稱霸全球', hook:'一個歐洲邊緣島國點樣憑紡織機、鐵路與海權，短短百年反超亞洲古帝國？（Pomeranz《大分流》）' }
+      { chapterId:'ch5-britain-industrial', live:true, title:'英國工業革命：蒸氣機、鐵路同「大分流」起點', hook:'歐洲邊緣島國點樣憑煤鐵、紡織機與鐵路反超亞洲古帝國？（Pomeranz《大分流》）' }
     ]},
   { id:'russia_e5', era:5, landLine:'russia', icon:'🐻', name:'俄羅斯帝國', short:'俄羅斯帝國', reg:'歐亞北部', subtitle:'西化改革・西伯利亞鐵路・歐亞大博弈', blocks:['ru'], lon:62.0, lat:58.5, tint:'emerald', isEmpire:true, live:false,
     stories:[
@@ -196,8 +196,8 @@ export const ERA_POLITIES: Polity[] = [
     stories:[{ live:false, title:'20 世紀拉美現代化與多元文化浪潮', hook:'由革命壁畫到現代供應鏈，拉丁美洲點樣尋找獨立發展道路？' }]},
   { id:'cn_e6', era:6, landLine:'china', icon:'🇨🇳', name:'中國', short:'中國', reg:'東亞', subtitle:'現代建國・改革開放・全球製造科技', blocks:['cn'], lon:108.0, lat:34.0, tint:'crimson', live:false,
     stories:[{ live:false, title:'戰後變遷、改革開放與東亞供應鏈崛起', hook:'短短幾十年間點樣由農業大國躍升為全球製造與數碼創新重心？' }]},
-  { id:'in_e6', era:6, landLine:'india', icon:'🇮🇳', name:'印度', short:'印度', reg:'南亞', subtitle:'非暴力獨立・印巴分治・數碼新興大國', blocks:['in'], lon:79.0, lat:22.0, tint:'teal', live:false,
-    stories:[{ live:false, title:'甘地非暴力不合作與 1947 獨立分治', hook:'冇靠武裝起義就令大英帝國退場，但分治邊界點解遺留至今未解嘅南亞難題？' }]},
+  { id:'in_e6', era:6, landLine:'india', icon:'🇮🇳', name:'印度', short:'印度', reg:'南亞', subtitle:'非暴力獨立・印巴分治・數碼新興大國', blocks:['in'], lon:79.0, lat:22.0, tint:'teal', live:true,
+    stories:[{ chapterId:'ch6-india-independence', live:true, title:'現代印度：非暴力食鹽進軍、分治創傷與科技崛起', hook:'唔靠武裝起義令大英帝國退場，又點樣走過分治創傷邁向數碼與太空強國？（Guha 核對）' }]},
   { id:'sa_e6', era:6, landLine:'mesopotamia', icon:'🇸🇦', name:'沙特阿拉伯', short:'沙特', reg:'中東／海灣', subtitle:'石油世紀・能源轉型', blocks:['sa'], lon:44.5, lat:24.0, tint:'gold', live:false,
     stories:[{ live:false, title:'沙漠黑金：石油點樣改寫全球經濟命脈？', hook:'1973 石油危機一聲令下，點樣令歐美經濟即時急煞車？' }]},
   { id:'ir_e6', era:6, landLine:'persia', icon:'🇮🇷', name:'伊朗', short:'伊朗', reg:'中東', subtitle:'石油國有化・1979變局・中東棋局', blocks:['ir'], lon:53.5, lat:32.5, tint:'emerald', live:false,
@@ -288,9 +288,9 @@ export const THREADS: Record<string, CrossThread> = {
   },
   modern_world: {
     id: 'modern_world', era: 6, name: '🚀 兩戰秩序、冷戰與中東格局',
-    summary: '歐陸戰火催生歐盟、中東邊界與以色列建國牽動全球地緣，美蘇太空與東亞科技浪潮塑造今日世界。',
-    nodes: ['us_e6', 'de_e6', 'ru_e6', 'il_e6', 'eg_e6', 'iq_e6', 'ir_e6', 'cn_e6', 'kr_e6', 'jp_e6'],
-    arcs: [['us_e6','de_e6'],['de_e6','ru_e6'],['il_e6','eg_e6'],['il_e6','ir_e6'],['iq_e6','ir_e6'],['us_e6','jp_e6'],['cn_e6','kr_e6'],['kr_e6','jp_e6']]
+    summary: '歐陸戰火催生歐盟、中東邊界與南亞獨立牽動全球地緣，美蘇太空與東亞印度科技浪潮塑造今日世界。',
+    nodes: ['us_e6', 'de_e6', 'ru_e6', 'il_e6', 'eg_e6', 'iq_e6', 'ir_e6', 'in_e6', 'cn_e6', 'kr_e6', 'jp_e6'],
+    arcs: [['us_e6','de_e6'],['de_e6','ru_e6'],['il_e6','eg_e6'],['il_e6','ir_e6'],['iq_e6','ir_e6'],['eg_e6','in_e6'],['in_e6','cn_e6'],['us_e6','jp_e6'],['cn_e6','kr_e6'],['kr_e6','jp_e6']]
   }
 };
 

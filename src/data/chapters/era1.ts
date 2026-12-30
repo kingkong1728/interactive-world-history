@@ -1,4 +1,5 @@
 import type { Chapter } from '../../types';
+import { CH1_SUMER } from './era1_sumer';
 
 export const ERA1_CHAPTERS: Chapter[] = [
   {
@@ -173,5 +174,6 @@ export const ERA1_CHAPTERS: Chapter[] = [
       'Toby Wilkinson, The Rise and Fall of Ancient Egypt (2010)',
       'Cambridge World History, Vol. 3 (2015)'
     ]
-  }
+  },
+  CH1_SUMER
 ];

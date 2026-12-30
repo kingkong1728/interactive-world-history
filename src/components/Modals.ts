@@ -1,3 +1,4 @@
+import { APP_VERSION, checkAndUpdateApp } from '../engine/appUpdate';
 import { POLITY_MAP, THREADS } from '../data/polities';
 import { showToast, store } from '../state';
 import type { FontScale, ThemeMode } from '../types';
@@ -15,7 +16,7 @@ export function openThreadsModal(onJump: (tid: string, polityId?: string) => voi
       <div class="dialog-header">
         <div>
           <div class="font-mono" style="font-size:11px;color:var(--gold);letter-spacing:0.14em;">CROSS-CIVILIZATION CHAINS</div>
-          <h3 id="dlg-threads-title" class="serif-title" style="margin:3px 0 0;font-size:18px;font-weight:700;">🔗 五大跨地區貫穿脈絡</h3>
+          <h3 id="dlg-threads-title" class="serif-title" style="margin:3px 0 0;font-size:18px;font-weight:700;">🔗 六大跨地區貫穿脈絡</h3>
         </div>
         <button type="button" id="mth-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;">✕</button>
       </div>
@@ -413,6 +414,20 @@ export function openSettingsModal(onChange?: () => void): void {
             </div>
             <textarea id="ms-backup-box" rows="2" placeholder="備份碼會顯示喺呢度，或者貼上舊備份碼再撳「貼上還原」⋯" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-soft);background:var(--bg);font-family:var(--font-mono);font-size:11.5px;resize:none;">${backupCode}</textarea>
           </div>
+
+          <!-- App Version & Update (WCAG 2.5.1 Accessible Fallback for Pull-to-Refresh) -->
+          <div class="codex-card stack-sm">
+            <div class="flex-between" style="gap:8px;">
+              <div style="font-size:13.5px;font-weight:700;">↻ 版本與更新</div>
+              <span class="font-mono pill-chip" style="padding:3px 9px;font-size:11.5px;color:var(--gold);border-color:var(--border);">${APP_VERSION}</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-muted);line-height:1.55;">
+              喺任何畫面頂端輕輕下拉即可檢查更新；亦可以直接撳下面掣手動檢查並套用最新版本（閱讀進度同 3D 收藏唔會遺失）。
+            </div>
+            <div>
+              <button type="button" id="ms-check-update" class="icon-btn gold-edge" style="min-height:38px;padding:8px 14px;">↻ 檢查並更新 App</button>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -448,6 +463,10 @@ export function openSettingsModal(onChange?: () => void): void {
       const res = store.importBackupCode(val);
       showToast(res.msg);
       if (res.ok) { render(); onChange?.(); }
+    });
+    dlg!.querySelector('#ms-check-update')!.addEventListener('click', () => {
+      dlg!.close();
+      void checkAndUpdateApp({ source: 'button' });
     });
   }
 

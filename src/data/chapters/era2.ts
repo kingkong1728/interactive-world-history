@@ -1,4 +1,5 @@
 import type { Chapter } from '../../types';
+import { CH2_GREECE } from './era2_greece';
 
 export const ERA2_CHAPTERS: Chapter[] = [
   {
@@ -163,5 +164,6 @@ export const ERA2_CHAPTERS: Chapter[] = [
       'Mary Beard, SPQR: A History of Ancient Rome (2015)',
       'Tom Holland, Rubicon: The Last Years of the Roman Republic (2003)'
     ]
-  }
+  },
+  CH2_GREECE
 ];

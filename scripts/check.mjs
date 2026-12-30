@@ -92,9 +92,9 @@ while ((fm = figRe.exec(figSrc)) !== null) figureIdsSet.add(fm[1]);
 if (figureIdsSet.size < 10) fail(`Expected >=10 figures in figures.ts, found ${figureIdsSet.size}`);
 else pass(`Loaded ${figureIdsSet.size} historical figures from src/data/figures.ts.`);
 
-// 3. Parse era1..era6 chapter files: check 1-to-1 polityId, >=5 story pages, unique art, valid figureIds, zero lab spoilers, 5 fun quiz hints
+// 3. Parse ALL eraN / eraN_* chapter files: check 1-to-1 polityId, >=5 story pages, unique art, valid figureIds, zero lab spoilers, >=5 fun quiz hints
 const eraDir = path.join(ROOT, 'src/data/chapters');
-const chapterFiles = fs.readdirSync(eraDir).filter((f) => /^era\d+\.ts$/.test(f)).sort();
+const chapterFiles = fs.readdirSync(eraDir).filter((f) => /^era\d+(_[a-z0-9_]+)?\.ts$/.test(f)).sort();
 const seenArt = new Map();
 const seenChapterIds = new Set();
 const artPublicDir = path.join(ROOT, 'public');
@@ -102,76 +102,107 @@ let totalStoryPages = 0;
 
 for (const file of chapterFiles) {
   const src = fs.readFileSync(path.join(eraDir, file), 'utf8');
-  const idMatch = src.match(/id:\s*'([^']+)'/);
-  const polMatch = src.match(/polityId:\s*'([^']+)'/);
-  if (!idMatch || !polMatch) continue;
-  const chId = idMatch[1];
-  const chPol = polMatch[1];
-  seenChapterIds.add(chId);
-
-  if (!politiesMap.has(chPol)) fail(`${file}: unknown polityId "${chPol}"`);
-  else if (chapterOwnersInPolities.get(chId) !== chPol) {
-    fail(`${file}: chapter "${chId}" has polityId="${chPol}", but polities.ts links it to "${chapterOwnersInPolities.get(chId)}"!`);
+  const chStartRe = /^\s*id:\s*'([^']+)',\s*\n\s*era:\s*(\d+),\s*\n\s*polityId:\s*'([^']+)',/gm;
+  const starts = [];
+  let sm;
+  while ((sm = chStartRe.exec(src)) !== null) {
+    starts.push({ index: sm.index, id: sm[1], era: Number(sm[2]), polityId: sm[3] });
   }
+  if (starts.length === 0) continue;
 
-  // Require >= 5 story pages per chapter for expanded storytelling
-  const storyCount = (src.match(/kind:\s*'story'/g) || []).length;
-  totalStoryPages += storyCount;
-  if (storyCount < 5) {
-    fail(`${file}: expected >=5 story pages, found ${storyCount}`);
-  }
+  for (let i = 0; i < starts.length; i++) {
+    const ch = starts[i];
+    const slice = src.slice(ch.index, i + 1 < starts.length ? starts[i + 1].index : src.length);
+    const chId = ch.id;
+    const chPol = ch.polityId;
+    if (seenChapterIds.has(chId)) {
+      fail(`${file}: duplicate chapter id "${chId}"!`);
+      continue;
+    }
+    seenChapterIds.add(chId);
 
-  // Check zero spoiler strings in lab page heading/sublabel
-  const labBlockRe = /kind:\s*'lab'([\s\S]*?)\}/g;
-  let lb;
-  while ((lb = labBlockRe.exec(src)) !== null) {
-    for (const term of SPOILER_TERMS) {
-      if (lb[1].includes(term)) {
-        fail(`${file}: lab page leaks spoiler term "${term}"!`);
+    if (!politiesMap.has(chPol)) fail(`${file} (${chId}): unknown polityId "${chPol}"`);
+    else if (chapterOwnersInPolities.get(chId) !== chPol) {
+      fail(`${file}: chapter "${chId}" has polityId="${chPol}", but polities.ts links it to "${chapterOwnersInPolities.get(chId)}"!`);
+    }
+
+    // Require >= 5 story pages per chapter for expanded storytelling
+    const storyCount = (slice.match(/kind:\s*'story'/g) || []).length;
+    totalStoryPages += storyCount;
+    if (storyCount < 5) {
+      fail(`${file} (${chId}): expected >=5 story pages, found ${storyCount}`);
+    }
+
+    // Check zero spoiler strings in lab page heading/sublabel
+    const labBlockRe = /kind:\s*'lab'([\s\S]*?)\}/g;
+    let lb;
+    while ((lb = labBlockRe.exec(slice)) !== null) {
+      for (const term of SPOILER_TERMS) {
+        if (lb[1].includes(term)) {
+          fail(`${file} (${chId}): lab page leaks spoiler term "${term}"!`);
+        }
       }
     }
-  }
 
-  // Check figureIds references exist in figures.ts
-  const figRefRe = /figureIds:\s*\[([^\]]+)\]/g;
-  let fr;
-  while ((fr = figRefRe.exec(src)) !== null) {
-    const idRe = /'([^']+)'/g;
-    let idm;
-    while ((idm = idRe.exec(fr[1])) !== null) {
-      if (!figureIdsSet.has(idm[1])) {
-        fail(`${file}: unknown figureId "${idm[1]}" (missing from src/data/figures.ts)`);
+    // Check figureIds references exist in figures.ts
+    const figRefRe = /figureIds:\s*\[([^\]]+)\]/g;
+    let fr;
+    while ((fr = figRefRe.exec(slice)) !== null) {
+      const idRe = /'([^']+)'/g;
+      let idm;
+      while ((idm = idRe.exec(fr[1])) !== null) {
+        if (!figureIdsSet.has(idm[1])) {
+          fail(`${file} (${chId}): unknown figureId "${idm[1]}" (missing from src/data/figures.ts)`);
+        }
       }
     }
-  }
 
-  // Check story page artworks are unique and exist on disk
-  const artRe = /art:\s*'(\.\/art\/[^']+)'/g;
-  let am;
-  while ((am = artRe.exec(src)) !== null) {
-    const rel = am[1].replace(/^\.\//, '');
-    if (!fs.existsSync(path.join(artPublicDir, rel))) {
-      fail(`${file}: missing artwork file public/${rel}`);
+    // Check story page artworks are unique and exist on disk
+    const artRe = /art:\s*'(\.\/art\/[^']+)'/g;
+    let am;
+    while ((am = artRe.exec(slice)) !== null) {
+      const rel = am[1].replace(/^\.\//, '');
+      if (!fs.existsSync(path.join(artPublicDir, rel))) {
+        fail(`${file} (${chId}): missing artwork file public/${rel}`);
+      }
+      if (seenArt.has(rel)) {
+        fail(`Duplicate story artwork "${rel}" reused across ${seenArt.get(rel)} and ${file} (${chId})!`);
+      } else {
+        seenArt.set(rel, `${file}/${chId}`);
+      }
     }
-    if (seenArt.has(rel)) {
-      fail(`Duplicate story artwork "${rel}" reused across ${seenArt.get(rel)} and ${file}!`);
-    } else {
-      seenArt.set(rel, file);
-    }
-  }
 
-  // Verify every quiz question has a hint
-  const qCount = (src.match(/\bq:\s*'/g) || []).length;
-  const hintCount = (src.match(/\bhint:\s*'/g) || []).length;
-  if (qCount < 5 || qCount !== hintCount) {
-    fail(`${file}: expected >=5 fun quiz questions each with hint (found q=${qCount}, hint=${hintCount})`);
+    // Verify every quiz question has a hint
+    const qCount = (slice.match(/\bq:\s*'/g) || []).length;
+    const hintCount = (slice.match(/\bhint:\s*'/g) || []).length;
+    if (qCount < 5 || qCount !== hintCount) {
+      fail(`${file} (${chId}): expected >=5 fun quiz questions each with hint (found q=${qCount}, hint=${hintCount})`);
+    }
   }
 }
 
 for (const [cid, pid] of chapterOwnersInPolities.entries()) {
   if (!seenChapterIds.has(cid)) fail(`polities.ts (${pid}) references missing chapterId "${cid}"!`);
 }
-pass(`Verified ${seenChapterIds.size} independent chapters, ${totalStoryPages} story pages, ${seenArt.size} unique artworks (0 duplicates), 0 lab/polity spoilers.`);
+if (seenChapterIds.size < 12) fail(`Expected >=12 independent chapters, found ${seenChapterIds.size}`);
+else pass(`Verified ${seenChapterIds.size} independent chapters, ${totalStoryPages} story pages, ${seenArt.size} unique artworks (0 duplicates), 0 lab/polity spoilers.`);
+
+// 3b. Check APP_VERSION <-> public/sw.js CACHE_NAME parity
+const appUpdatePath = path.join(ROOT, 'src/engine/appUpdate.ts');
+const swPath = path.join(ROOT, 'public/sw.js');
+if (!fs.existsSync(appUpdatePath)) {
+  fail('Missing src/engine/appUpdate.ts');
+} else {
+  const updSrc = fs.readFileSync(appUpdatePath, 'utf8');
+  const swSrc = fs.readFileSync(swPath, 'utf8');
+  const appVer = updSrc.match(/export const APP_VERSION = '([^']+)';/)?.[1];
+  const swCache = swSrc.match(/const CACHE_NAME = '([^']+)';/)?.[1];
+  if (!appVer || !swCache || swCache !== `iwh-codex-${appVer}`) {
+    fail(`Version mismatch: APP_VERSION="${appVer}" vs sw.js CACHE_NAME="${swCache}" (expected "iwh-codex-${appVer}")`);
+  } else {
+    pass(`Verified APP_VERSION (${appVer}) <-> sw.js CACHE_NAME (${swCache}) lockstep parity.`);
+  }
+}
 
 // 4. Check zero circular imports in src/
 const tsFiles = [];
