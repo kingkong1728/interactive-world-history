@@ -26,6 +26,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'hero',
         sublabel: 'ERA 1 · 遠古文明危機',
+        art: './art/ch1_bronze_1177.jpg',
+        artCaption: '前 1177 年東地中海港口：埃及神廟火盆戒備，海上民族戰船迫近',
         heading: '喺荷馬史詩之前，地中海已經有一個高度互聯嘅「青銅全球網」',
         paragraphs: [
           '好多人以為古代文明係各自孤立、老死不相往來。但如果你穿越返去公元前十三世紀嘅東地中海，你會見到一個令人咋舌嘅「超級全球化俱樂部」：古埃及、赫梯帝國、巴比倫、亞述、愛琴海邁錫尼同迦南港口烏加里特，各國國王寫楔形文字外交信時，竟然互相稱兄道弟。',
@@ -36,6 +38,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'story',
         sublabel: '現場還原 · 窯爐中烤乾嘅求救信',
+        art: './art/ch1_p2_ugarit_kiln.jpg',
+        artCaption: '敘利亞古城烏加里特：泥板窯爐尚有餘溫，遠方港口已在火光與濃煙中陷落',
         heading: '「敵艦已到，我城無人防守！」——點解只有古埃及撐得住？',
         paragraphs: [
           '考古學家喺敘利亞港口古城烏加里特嘅泥板窯爐入面，發現一塊連寄都未嚟得及寄出嘅求救信。國王阿穆拉比向塞浦路斯哭訴：「我嘅軍隊調去咗赫梯，艦隊遠在呂基亞，而家敵船正燒毀我嘅村莊！」泥板仲喺爐火入面，成座城已經喺濃煙中化為廢墟。',
@@ -53,11 +57,15 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'lab',
         sublabel: '互動實驗室 · 文物證據破案',
+        art: './art/ch1_p3_copper_tin_trade.jpg',
+        artCaption: '青銅時代跨區命脈：塞浦路斯牛皮銅錠與中亞錫礦商隊匯聚地中海貿易航線',
         heading: '親手解讀青銅時代崩潰嘅四重線索'
       },
       {
         kind: 'quiz',
         sublabel: '隨堂思辨 · 歷史彩蛋與書目',
+        art: './art/ch1_p4_iron_age_dawn.jpg',
+        artCaption: '舊霸權瓦解後迎來鐵器時代：愛琴海廢墟旁的鍛鐵爐火與腓尼基紫帆商船啟航',
         heading: '你睇穿前 1177 文明崩潰嘅真正教訓未？'
       }
     ],
@@ -129,6 +137,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'hero',
         sublabel: 'ERA 2 · 古典帝國轉折',
+        art: './art/ch2_rubicon_49bc.jpg',
+        artCaption: '前 49 年冬夜，凱撒率第十三軍團踏過盧比孔淺溪，羅馬共和從此踏上不歸路',
         heading: '如果羅馬已經實行咗五百年共和制，點解一條淺溪就足以將佢推翻？',
         paragraphs: [
           '羅馬人原本最憎恨嘅詞就係「國王」（Rex）。由前 509 年趕走最後一位國王開始，羅馬建立咗一套精巧嘅分權制度：兩位任期只有一年、互相擁有否決權嘅執政官，加上元老院與公民大會。呢套制度原本係為一座中型城邦而設。',
@@ -139,6 +149,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'story',
         sublabel: '文化與地緣交匯 · 羅馬、希臘與猶大',
+        art: './art/ch2_p2_greco_roman_med.jpg',
+        artCaption: '希臘哲學柱廊與書卷文化，經由羅馬石造大道與輸水道傳遍整個地中海世界',
         heading: '「被征服嘅希臘，反而征服咗佢兇猛嘅征服者」',
         paragraphs: [
           '前 49 年 1 月，元老院勒令凱撒交出兵權以平民身份返羅馬受審。面對政治自殺定係發動內戰，凱撒用希臘劇作家嘅名言講出一句「骰子已擲下」（Alea iacta est），率兵渡河。四年內戰後凱撒成為終身獨裁官，即使前 44 年喺元老院被布魯圖斯等人刺殺，共和制亦再返唔到轉頭——佢嘅養子屋大維（奧古斯都）最終建立羅馬帝國。',
@@ -157,11 +169,15 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'lab',
         sublabel: '互動實驗室 · 抉擇沙盒',
+        art: './art/ch2_p3_senate_warroom.jpg',
+        artCaption: '燭火映照嘅羅馬軍事參謀室：金鷹軍旗、意大利地圖捲軸與尚未落定嘅骰子',
         heading: '前 49 年冬夜：盧比孔河政治博弈'
       },
       {
         kind: 'quiz',
         sublabel: '隨堂思辨 · 歷史彩蛋與書目',
+        art: './art/ch2_p4_pax_romana_forum.jpg',
+        artCaption: '黃昏下化作大理石帝都嘅羅馬廣場：凱旋門與神廟開啟兩百年羅馬和平時代',
         heading: '共和制度為何會在帝國擴張中失衡？'
       }
     ],
@@ -234,6 +250,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'hero',
         sublabel: 'ERA 3 · 中古跨文明黃金時代',
+        art: './art/ch3_baghdad_830.jpg',
+        artCaption: '九世紀阿拔斯帝國首都巴格達：集結波斯、阿拉伯、基督徒與猶太學者嘅跨文明知識樞紐',
         heading: '「Algorithm（演算法）」同「Algebra（代數）」，原來全部源自巴格達！',
         paragraphs: [
           '今日電腦科學最核心嘅兩個字——「代數」（Algebra）同「演算法」（Algorithm）——其實都嚟自公元九世紀一位喺巴格達工作嘅中亞數學家花拉子米（Al-Khwarizmi）。佢本書名入面嘅 al-jabr 變咗 Algebra，而佢個名拉丁化之後就係 Algorithm。',
@@ -244,6 +262,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'story',
         sublabel: '技術與文明互動 · 紙張、數字與回流',
+        art: './art/ch3_p2_samarkand_paper.jpg',
+        artCaption: '底格里斯河畔嘅巴格達書市：絲路傳入嘅中國造紙術令抄書成本驟降、典籍百花齊放',
         heading: '冇盛唐造紙術同印度數字，歐洲文藝復興可能會推遲幾百年',
         paragraphs: [
           '翻譯運動能夠規模化，靠嘅係一場低調嘅「材料革命」：造紙術由唐朝中國經絲路傳到中亞撒馬爾罕，再喺巴格達建起官營造紙廠。相比昂貴嘅歐洲羊皮紙同易脆嘅埃及莎草紙，平價耐用嘅紙張令巴格達出現超過一百間書店街，知識由修道院貴族壟斷變成都市學者可以負擔嘅公器。',
@@ -262,11 +282,15 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'lab',
         sublabel: '互動實驗室 · 知識流向動態圖',
+        art: './art/ch3_p3_astrolabe_optics.jpg',
+        artCaption: '巴格達學者書桌：鎏金黃銅星盤、棱鏡光學暗箱實驗與匯聚四方文明嘅手抄卷軸',
         heading: '點亮四大文明匯流巴格達嘅知識脈絡'
       },
       {
         kind: 'quiz',
         sublabel: '隨堂思辨 · 歷史彩蛋與書目',
+        art: './art/ch3_p4_toledo_renaissance.jpg',
+        artCaption: '中世紀西班牙托萊多石橋與譯經塔樓：多元學者將阿拉伯科學典籍譯返拉丁歐洲',
         heading: '中古時代真係一片「黑暗」咩？'
       }
     ],
@@ -335,6 +359,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'hero',
         sublabel: 'ERA 4 · 大航海前夕嘅關鍵分岔',
+        art: './art/ch4_zhenghe_1433.jpg',
+        artCaption: '1433 年鄭和第七次下西洋：過洋牽星術導航、夜航燈籠編隊橫渡印度洋',
         heading: '手握世界最強遠洋艦隊，明朝點解自己拆船封海？',
         paragraphs: [
           '公元 1405 至 1433 年間，明成祖朱棣同宣德帝先後七次派鄭和率領龐大艦隊下西洋，足跡遍及東南亞、印度古里、波斯灣霍爾木茲、紅海麥加港口以至東非馬林迪。當艦隊滿載東非進貢嘅長頸鹿（「麒麟」）返到南京時，震撼成個東亞。',
@@ -345,6 +371,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'story',
         sublabel: '1453 全球骨牌效應 · 由君士坦丁堡到美洲白銀',
+        art: './art/ch4_p2_1453_constantinople.jpg',
+        artCaption: '1453 年金角灣風雲：鄂圖曼巨砲轟向君士坦丁堡，金色海圖航線被迫轉向大西洋',
         heading: '中國退回陸地二十年後，鄂圖曼巨砲轟開咗大航海時代！',
         paragraphs: [
           '單睇中國自己，收縮海權專心防範北方遊牧民族，喺當時係一套理性嘅陸權選擇。但放返去全球大棋盤，骨牌就喺歐亞另一端倒下：1453 年，鄂圖曼帝國蘇丹穆罕默德二世用巨砲攻陷君士坦丁堡，封鎖並重稅歐洲通往亞洲香料與絲綢嘅傳統陸海樞紐。',
@@ -364,11 +392,15 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'lab',
         sublabel: '互動實驗室 · 1433 朝堂沙盒',
+        art: './art/ch4_p3_ming_court_wall.jpg',
+        artCaption: '大明朝堂嘅陸海抉擇：一邊係雪嶺長城烽火台，一邊係靜泊南港嘅遠洋寶船隊',
         heading: '模擬明宣宗御前會議：海權 vs 陸防'
       },
       {
         kind: 'quiz',
         sublabel: '隨堂思辨 · 歷史彩蛋與書目',
+        art: './art/ch4_p4_manila_galleon_qilin.jpg',
+        artCaption: '跨洋驚奇時代：東非「麒麟」長頸鹿登陸大明石埠，遠方馬尼拉大帆船滿載白銀破浪',
         heading: '理解 1433 與 1453 點樣聯手改寫世界'
       }
     ],
@@ -441,6 +473,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'hero',
         sublabel: 'ERA 5 · 工業時代東西大碰撞',
+        art: './art/ch5_blackships_1853.jpg',
+        artCaption: '1853 年江戶灣黑船震撼：工業蒸氣艦隊闖入鎖國二百年嘅海港，引爆東亞百年劇變',
         heading: '蒸氣機改寫遊戲規則：一場無法拒絕嘅現代化考試',
         paragraphs: [
           '1840 年鴉片戰爭，英國蒸氣鐵殼淺水艦「復仇女神號」（Nemesis）無視風向直衝珠江口，擊碎大清「天朝上國」幻夢；十三年後嘅 1853 年，美國培里准將率領四艘冒住黑煙嘅軍艦闖入江戶灣，同樣震醒鎖國二百年嘅德川幕府。',
@@ -451,6 +485,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'story',
         sublabel: '制度解剖 · 「中體西用」vs「全面制度重塑」',
+        art: './art/ch5_p2_iwakura_steam.jpg',
+        artCaption: '明治橫濱港畔：身穿和服與西式禮服嘅維新官員迎接蒸氣火車，象徵全面制度轉型',
         heading: '買得起最先進鐵甲艦，點解仲要革新背後嘅銀行、稅制同義務教育？',
         paragraphs: [
           '晚清洋務運動其實並唔係完全冇成績——江南製造局、福州船政局同北洋水師嘅噸位一度排名亞洲第一。但大清係一個四億人口、省督權力分散嘅龐大帝國，改革主要停留在「中體西用」（買船買砲，但保留科舉八股、落後財政同宮廷保守派掣肘），令各省水師竟然連統一指揮都做唔到。',
@@ -469,11 +505,15 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'lab',
         sublabel: '互動實驗室 · 東西平行對照',
+        art: './art/ch5_p3_meiji_qing_shipyard.jpg',
+        artCaption: '晚清船廠飛簷下嘅鐵甲艦與對岸紅磚工業鐘樓，映射 1880 年代東亞現代化雙軌競賽',
         heading: '1853 – 1895：中日現代化四維度實時對比'
       },
       {
         kind: 'quiz',
         sublabel: '隨堂思辨 · 歷史彩蛋與書目',
+        art: './art/ch5_p4_east_asia_books.jpg',
+        artCaption: '明治書齋夜燈：蘭學天文與解剖譯著、鑄鐵印刷機與黃銅地球儀見證知識譯詞革命',
         heading: '現代化點解唔只係買武器咁簡單？'
       }
     ],
@@ -546,6 +586,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'hero',
         sublabel: 'ERA 6 · 現代世界秩序重塑',
+        art: './art/ch6_space_1969.jpg',
+        artCaption: '冷戰太空競賽與全球通訊黎明：由地緣核威懾走入覆蓋全地球嘅數碼時代',
         heading: '如果唔係驚核彈炸爛電話線，你部手機可能根本唔會有互聯網！',
         paragraphs: [
           '二戰廢墟上，原本聯手打敗納粹嘅美國同蘇聯好快因為意識形態與安全猜忌徹底決裂，展開長達四十幾年嘅「冷戰」。歐洲被一條由波羅的海伸延到亞得里亞海嘅「鐵幕」一分為二，柏林更喺 1961 年一夜之間豎起高牆，將無數家庭活生生拆散。',
@@ -556,6 +598,8 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'story',
         sublabel: '全球連鎖 · 中東邊界、東亞起飛與 1989 破牆',
+        art: './art/ch6_p2_berlin_wall_1989.jpg',
+        artCaption: '1989 年 11 月柏林圍牆之夜：布蘭登堡門前市民爬上高牆揮舞燈火與鐵錘見證破牆',
         heading: '冷戰唔只係美蘇兩個巨人嘅事——佢重塑咗今日每一個角落',
         paragraphs: [
           '喺東亞，冷戰前沿陣線同戰後美國市場開放，推動日本、韓國、台灣同香港相繼迎來經濟與半導體科技騰飛；喺中東，一戰後英法劃下嘅直線邊界、1948 年以色列建國、1956 蘇彝士危機同 1973 石油震盪，令西亞成為冷戰至今最牽動全球神經嘅地緣棋盤。',
@@ -575,11 +619,15 @@ export const CHAPTERS: Chapter[] = [
       {
         kind: 'lab',
         sublabel: '互動實驗室 · 勢力關係網時間切片',
+        art: './art/ch6_p3_arpanet_satellites.jpg',
+        artCaption: '1969 年大學電腦實驗室：磁帶主機與示波器窗外，去中心封包網絡正連起全球節點',
         heading: '1949 → 1969 → 1989：全球陣營與科技演變'
       },
       {
         kind: 'quiz',
         sublabel: '隨堂思辨 · 歷史彩蛋與書目',
+        art: './art/ch6_p4_global_web_dawn.jpg',
+        artCaption: '1991 年萬維網黎明：光纖金線跨越歐亞美大陸上空，將地球織成一張互聯星網',
         heading: '冷戰留低俾今日世界最重要嘅遺產係咩？'
       }
     ],

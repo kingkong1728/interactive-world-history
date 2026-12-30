@@ -1,38 +1,31 @@
-import { WORLD_POLYS } from '../data/geoWorld';
 import { store } from '../state';
 import type { EraNum } from '../types';
 
-// Dense Clustered "萬家燈火" Megacity Light Galaxies
+// Dense Clustered "萬家燈火" Megacity Twinkle Accents (layered over 4K Black Marble city-light web)
 const CITY_HUBS = [
-  { lon:114.2, lat:22.3, n:14, sp:2.8, eraMin:1850 },
-  { lon:121.2, lat:31.2, n:16, sp:3.4, eraMin:1800 },
-  { lon:116.4, lat:39.6, n:13, sp:3.2, eraMin:1750 },
-  { lon:127.0, lat:37.2, n:10, sp:2.0, eraMin:1920 },
-  { lon:138.8, lat:35.5, n:16, sp:3.0, eraMin:1860 },
-  { lon:104.0, lat:30.6, n:8,  sp:2.6, eraMin:1930 },
-  { lon:103.8, lat:1.5,  n:9,  sp:2.4, eraMin:1910 },
-  { lon:106.8, lat:-6.2, n:9,  sp:2.4, eraMin:1940 },
-  { lon:77.8,  lat:27.8, n:16, sp:4.5, eraMin:1880 },
-  { lon:73.2,  lat:18.8, n:11, sp:3.0, eraMin:1900 },
-  { lon:80.0,  lat:13.0, n:8,  sp:2.8, eraMin:1930 },
-  { lon:31.2,  lat:30.0, n:14, sp:2.2, eraMin:1820 },
-  { lon:35.4,  lat:32.8, n:8,  sp:2.0, eraMin:1920 },
-  { lon:52.0,  lat:25.8, n:12, sp:3.6, eraMin:1950 },
-  { lon:51.4,  lat:35.7, n:9,  sp:2.4, eraMin:1930 },
-  { lon:29.5,  lat:40.8, n:11, sp:2.8, eraMin:1850 },
-  { lon:-0.2,  lat:51.8, n:13, sp:2.5, eraMin:1760 },
-  { lon:3.5,   lat:49.0, n:14, sp:3.2, eraMin:1780 },
-  { lon:10.0,  lat:50.2, n:15, sp:3.4, eraMin:1820 },
-  { lon:12.2,  lat:43.8, n:12, sp:2.8, eraMin:1800 },
-  { lon:-3.7,  lat:40.4, n:8,  sp:2.5, eraMin:1890 },
-  { lon:37.6,  lat:55.7, n:11, sp:3.4, eraMin:1880 },
-  { lon:-75.0, lat:40.2, n:16, sp:4.0, eraMin:1830 },
-  { lon:-87.6, lat:41.5, n:10, sp:3.4, eraMin:1890 },
-  { lon:-118.2,lat:34.5, n:12, sp:3.2, eraMin:1920 },
-  { lon:-99.1, lat:19.4, n:9,  sp:2.6, eraMin:1930 },
-  { lon:-46.6, lat:-23.5,n:10, sp:3.0, eraMin:1940 },
-  { lon:151.0, lat:-33.8,n:7,  sp:2.4, eraMin:1920 },
-  { lon:28.0,  lat:-26.2,n:7,  sp:2.4, eraMin:1940 }
+  { lon: 114.2, lat: 22.3, n: 6, sp: 1.8, eraMin: 1850 },
+  { lon: 121.4, lat: 31.2, n: 7, sp: 2.2, eraMin: 1800 },
+  { lon: 116.4, lat: 39.8, n: 6, sp: 2.1, eraMin: 1750 },
+  { lon: 127.0, lat: 37.5, n: 4, sp: 1.4, eraMin: 1920 },
+  { lon: 139.2, lat: 35.6, n: 7, sp: 2.0, eraMin: 1860 },
+  { lon: 103.8, lat: 1.4,  n: 4, sp: 1.5, eraMin: 1910 },
+  { lon: 106.8, lat: -6.2, n: 4, sp: 1.5, eraMin: 1940 },
+  { lon: 77.6,  lat: 28.4, n: 7, sp: 2.8, eraMin: 1880 },
+  { lon: 73.0,  lat: 19.0, n: 5, sp: 2.0, eraMin: 1900 },
+  { lon: 31.2,  lat: 30.0, n: 6, sp: 1.4, eraMin: 1820 },
+  { lon: 35.0,  lat: 32.1, n: 4, sp: 1.2, eraMin: 1920 },
+  { lon: 55.2,  lat: 25.2, n: 5, sp: 2.2, eraMin: 1950 },
+  { lon: 29.0,  lat: 41.0, n: 5, sp: 1.8, eraMin: 1850 },
+  { lon: -0.1,  lat: 51.5, n: 6, sp: 1.8, eraMin: 1760 },
+  { lon: 2.4,   lat: 48.9, n: 6, sp: 2.0, eraMin: 1780 },
+  { lon: 8.6,   lat: 50.1, n: 6, sp: 2.2, eraMin: 1820 },
+  { lon: 12.2,  lat: 43.2, n: 5, sp: 1.8, eraMin: 1800 },
+  { lon: 37.6,  lat: 55.7, n: 5, sp: 2.2, eraMin: 1880 },
+  { lon: -74.2, lat: 40.6, n: 7, sp: 2.6, eraMin: 1830 },
+  { lon: -87.6, lat: 41.8, n: 5, sp: 2.2, eraMin: 1890 },
+  { lon: -118.2,lat: 34.1, n: 5, sp: 2.0, eraMin: 1920 },
+  { lon: -46.6, lat: -23.5,n: 4, sp: 2.0, eraMin: 1940 },
+  { lon: 151.2, lat: -33.8,n: 4, sp: 1.5, eraMin: 1920 },
 ];
 
 let _seed = 1433;
@@ -43,17 +36,17 @@ function srand(): number {
 
 const CITY_SPARKS: { lon: number; lat: number; r: number; core: boolean; eraMin: number; ph: number }[] = [];
 CITY_HUBS.forEach((h) => {
-  CITY_SPARKS.push({ lon: h.lon, lat: h.lat, r: 2.3, core: true, eraMin: h.eraMin - 60, ph: srand() * 6.28 });
+  CITY_SPARKS.push({ lon: h.lon, lat: h.lat, r: 1.45, core: true, eraMin: h.eraMin - 60, ph: srand() * 6.28 });
   for (let i = 0; i < h.n; i++) {
     const ang = srand() * Math.PI * 2;
-    const rad = Math.pow(srand(), 0.7) * h.sp;
+    const rad = Math.pow(srand(), 0.75) * h.sp;
     CITY_SPARKS.push({
       lon: h.lon + Math.cos(ang) * rad * 1.15,
       lat: h.lat + Math.sin(ang) * rad * 0.78,
-      r: 0.75 + srand() * 1.15,
+      r: 0.55 + srand() * 0.7,
       core: false,
       eraMin: h.eraMin + srand() * 90,
-      ph: srand() * 6.28
+      ph: srand() * 6.28,
     });
   }
 });
@@ -63,140 +56,463 @@ const SATELLITES = [
   { tilt: -0.58, rx: 1.28, ry: 0.46, speed: -0.68, phase: 2.1, yearMin: 1978 },
   { tilt: 1.05,  rx: 1.24, ry: 0.30, speed: 1.05,  phase: 3.9, yearMin: 1995 },
   { tilt: -1.18, rx: 1.36, ry: 0.26, speed: 0.62,  phase: 5.1, yearMin: 2008 },
-  { tilt: 0.14,  rx: 1.40, ry: 0.42, speed: -0.52, phase: 1.2, yearMin: 2018 }
+  { tilt: 0.14,  rx: 1.40, ry: 0.42, speed: -0.52, phase: 1.2, yearMin: 2018 },
 ];
 
 const ANCIENT_HEARTHS: [number, number][] = [
-  [44.4, 32.5], [31.2, 29.8], [35.2, 31.8], [23.7, 38.0], [68.1, 27.3], [114.3, 36.1]
+  [44.4, 32.5], [31.2, 29.8], [35.2, 31.8], [23.7, 38.0], [68.1, 27.3], [114.3, 36.1],
 ];
 
-const STARS = Array.from({ length: 100 }, () => ({
-  x: srand(), y: srand(), r: 0.55 + srand() * 1.4, p: srand() * 6.28
+const STARS = Array.from({ length: 120 }, () => ({
+  x: srand(), y: srand(), r: 0.45 + srand() * 1.25, p: srand() * 6.28,
 }));
 
-// ---- 100% Artifact-Free Equirectangular Natural Earth Spherical LUT Shader ----
-const TEX_W = 1024;
-const TEX_H = 512;
-let globeTexData: Uint8ClampedArray | null = null;
-let globeBufCanvas: HTMLCanvasElement | null = null;
-let globeBufCtx: CanvasRenderingContext2D | null = null;
-let globeImgData: ImageData | null = null;
-let globeLutSize = 0;
-let lutCount = 0;
-let lutPixIdx: Int32Array | null = null;
-let lutRowOff: Int32Array | null = null;
-let lutDLon: Int32Array | null = null;
-let lutShade: Float32Array | null = null;
-let lutAlpha: Uint8Array | null = null;
-
-function initGlobeTexture(): void {
-  if (globeTexData) return;
-  const tc = document.createElement('canvas');
-  tc.width = TEX_W;
-  tc.height = TEX_H;
-  const tctx = tc.getContext('2d')!;
-  tctx.fillStyle = '#000000';
-  tctx.fillRect(0, 0, TEX_W, TEX_H);
-  tctx.globalCompositeOperation = 'lighter';
-
-  tctx.strokeStyle = '#0000ff';
-  tctx.lineWidth = 1.3;
-  for (let lon = -180; lon <= 180; lon += 30) {
-    const x = ((lon + 180) / 360) * TEX_W;
-    tctx.beginPath(); tctx.moveTo(x, 0); tctx.lineTo(x, TEX_H); tctx.stroke();
-  }
-  for (let lat = -60; lat <= 60; lat += 30) {
-    const y = ((90 - lat) / 180) * TEX_H;
-    tctx.beginPath(); tctx.moveTo(0, y); tctx.lineTo(TEX_W, y); tctx.stroke();
-  }
-
-  tctx.fillStyle = '#00ff00';
-  for (const poly of WORLD_POLYS) {
-    tctx.beginPath();
-    for (let i = 0; i < poly.length; i += 2) {
-      const x = ((poly[i] + 180) / 360) * TEX_W;
-      const y = ((90 - poly[i + 1]) / 180) * TEX_H;
-      if (i === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
-    }
-    tctx.closePath();
-    tctx.fill();
-  }
-
-  tctx.strokeStyle = '#ff0000';
-  tctx.lineWidth = 2.4;
-  tctx.lineJoin = 'round';
-  for (const poly of WORLD_POLYS) {
-    tctx.beginPath();
-    for (let i = 0; i < poly.length; i += 2) {
-      const x = ((poly[i] + 180) / 360) * TEX_W;
-      const y = ((90 - poly[i + 1]) / 180) * TEX_H;
-      if (i === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
-    }
-    tctx.closePath();
-    tctx.stroke();
-  }
-
-  globeTexData = tctx.getImageData(0, 0, TEX_W, TEX_H).data;
+// ---- Ultra-HD 4096×2048 Natural Earth 1:10m Asset Loader (Shared across cover remounts) ----
+interface GlobeAssets {
+  modern: HTMLImageElement;
+  ancient: HTMLImageElement;
+  mask: HTMLImageElement;
+  ready: boolean;
 }
 
-function buildGlobeLUT(D: number): void {
-  if (globeLutSize === D && lutPixIdx) return;
-  globeLutSize = D;
-  globeBufCanvas = document.createElement('canvas');
-  globeBufCanvas.width = D;
-  globeBufCanvas.height = D;
-  globeBufCtx = globeBufCanvas.getContext('2d')!;
-  globeImgData = globeBufCtx.createImageData(D, D);
+let cachedAssetsPromise: Promise<GlobeAssets> | null = null;
+let loadedAssets: GlobeAssets | null = null;
 
-  const rad = D * 0.5;
-  const lat0 = (21 * Math.PI) / 180;
-  const sinL0 = Math.sin(lat0);
-  const cosL0 = Math.cos(lat0);
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = (e) => reject(e);
+    img.src = src;
+  });
+}
 
-  const maxN = D * D;
-  const pIdx = new Int32Array(maxN);
-  const rOff = new Int32Array(maxN);
-  const dLonA = new Int32Array(maxN);
-  const shA = new Float32Array(maxN);
-  const alA = new Uint8Array(maxN);
-  let n = 0;
+function ensureGlobeAssets(): Promise<GlobeAssets> {
+  if (loadedAssets?.ready) return Promise.resolve(loadedAssets);
+  if (cachedAssetsPromise) return cachedAssetsPromise;
+  cachedAssetsPromise = Promise.all([
+    loadImage('./art/globe_modern.webp'),
+    loadImage('./art/globe_ancient.webp'),
+    loadImage('./art/globe_mask.webp'),
+  ]).then(([modern, ancient, mask]) => {
+    loadedAssets = { modern, ancient, mask, ready: true };
+    return loadedAssets;
+  });
+  return cachedAssetsPromise;
+}
 
-  for (let py = 0; py < D; py++) {
-    const ny = -(py + 0.5 - rad) / rad;
-    const ny2 = ny * ny;
-    for (let px = 0; px < D; px++) {
-      const nx = (px + 0.5 - rad) / rad;
-      const r2 = nx * nx + ny2;
-      if (r2 > 1.0) continue;
-      const nz = Math.sqrt(Math.max(0, 1.0 - r2));
+// ---- WebGL Spherical Raycast Shader (4-tap RGSS anti-aliased, ZERO antimeridian mip seam) ----
+const VERT_SRC = `
+attribute vec2 aPos;
+varying vec2 vUv;
+void main() {
+  vUv = aPos;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}
+`;
 
-      const sinLat = Math.max(-1, Math.min(1, cosL0 * ny + sinL0 * nz));
-      const latDeg = Math.asin(sinLat) * (180 / Math.PI);
-      const cz = -sinL0 * ny + cosL0 * nz;
-      const dLonDeg = Math.atan2(nx, cz) * (180 / Math.PI);
+const FRAG_SRC = `
+precision highp float;
+varying vec2 vUv;
 
-      const ty = Math.max(0, Math.min(TEX_H - 1, Math.floor(((90 - latDeg) / 180) * TEX_H)));
-      const dLonIdx = Math.round(((dLonDeg + 180) / 360) * TEX_W) & (TEX_W - 1);
+uniform sampler2D uModern;
+uniform sampler2D uAncient;
+uniform sampler2D uMask;
+uniform float uLonRad;
+uniform float uLatRad;
+uniform float uRewindP;
+uniform float uCityFactor;
+uniform float uCloudFactor;
+uniform float uTime;
+uniform float uIsDark;
+uniform float uSize;
 
-      const diff = Math.max(0, nx * -0.34 + ny * 0.34 + nz * 0.87);
-      const shade = 0.42 + 0.66 * Math.pow(diff, 0.85);
-      const edgeDist = (1.0 - Math.sqrt(r2)) * rad;
-      const alpha = edgeDist >= 1.2 ? 255 : Math.max(0, Math.min(255, Math.round((edgeDist / 1.2) * 255)));
+const float PI = 3.14159265359;
+const float INV_2PI = 0.15915494309;
+const float INV_PI = 0.31830988618;
 
-      pIdx[n] = (py * D + px) * 4;
-      rOff[n] = ty * TEX_W;
-      dLonA[n] = dLonIdx;
-      shA[n] = shade;
-      alA[n] = alpha;
-      n++;
-    }
+vec3 sampleGlobe(vec2 uv2, float cosL0, float sinL0) {
+  float r2 = dot(uv2, uv2);
+  if (r2 > 1.0) r2 = 1.0;
+  float nz = sqrt(max(0.0, 1.0 - r2));
+  float sinLat = clamp(cosL0 * uv2.y + sinL0 * nz, -1.0, 1.0);
+  float lat = asin(sinLat);
+  float cz = -sinL0 * uv2.y + cosL0 * nz;
+  float dLon = atan(uv2.x, cz);
+  float u = (dLon + uLonRad + PI) * INV_2PI;
+  float v = (0.5 * PI - lat) * INV_PI;
+  vec2 texUv = vec2(u, v);
+
+  vec3 modCol = texture2D(uModern, texUv).rgb;
+  vec3 ancCol = texture2D(uAncient, texUv).rgb;
+  vec3 msk = texture2D(uMask, texUv).rgb; // R=land, G=city, B=cloud
+
+  // Drifting clouds in modern era
+  vec2 cUv = vec2(u + uTime * 0.0042, v);
+  float cloud = texture2D(uMask, cUv).b * uCloudFactor;
+
+  float morph = smoothstep(0.18, 0.74, uRewindP);
+  vec3 base = mix(modCol, ancCol, morph);
+
+  // Subtle brightening for Warm Parchment light mode
+  if (uIsDark < 0.5) {
+    vec3 lightMod = mix(modCol, vec3(0.76, 0.85, 0.90), 0.30 * (1.0 - msk.r))
+                  + vec3(0.10, 0.11, 0.08) * msk.r;
+    vec3 lightAnc = ancCol * 1.24 + vec3(0.09, 0.07, 0.03);
+    base = mix(lightMod, lightAnc, morph);
   }
-  lutCount = n;
-  lutPixIdx = pIdx;
-  lutRowOff = rOff;
-  lutDLon = dLonA;
-  lutShade = shA;
-  lutAlpha = alA;
+
+  // Soft wisps of cloud cover
+  vec3 cloudTint = mix(vec3(0.86, 0.94, 1.0), vec3(0.98, 0.97, 0.95), 1.0 - uIsDark);
+  base = mix(base, cloudTint, cloud * 0.34 * (1.0 - morph));
+
+  // Crisp directional sunlight + ambient hemisphere fill
+  vec3 n = vec3(uv2.x, uv2.y, nz);
+  vec3 lightDir = normalize(vec3(-0.38, 0.34, 0.86));
+  float diff = max(0.0, dot(n, lightDir));
+  float ambient = uIsDark > 0.5 ? 0.50 : 0.70;
+  float shade = ambient + (1.0 - ambient + 0.16) * pow(diff, 0.82);
+
+  // Ocean specular sun glint (modern era only)
+  vec3 halfV = normalize(lightDir + vec3(0.0, 0.0, 1.0));
+  float spec = pow(max(0.0, dot(n, halfV)), 28.0) * (1.0 - msk.r) * (1.0 - cloud * 0.7);
+  float specAmt = (uIsDark > 0.5 ? 0.28 : 0.18) * (1.0 - morph);
+
+  vec3 col = base * shade + vec3(0.68, 0.90, 1.0) * spec * specAmt;
+
+  // 4K Black Marble "萬家燈火" city-light webs (fades gently in daylight/parchment)
+  float cityBoost = mix(1.0, 0.62, 1.0 - diff) * uCityFactor * (uIsDark > 0.5 ? 1.05 : 0.45);
+  float cityInt = msk.g * cityBoost;
+  vec3 cityGlow = mix(vec3(1.0, 0.68, 0.22), vec3(1.0, 0.96, 0.78), smoothstep(0.25, 0.9, msk.g));
+  col += cityGlow * cityInt * 0.92;
+
+  return col;
+}
+
+void main() {
+  float r = length(vUv);
+  float aa = 2.6 / uSize;
+  float alpha = 1.0 - smoothstep(1.0 - aa, 1.0, r);
+  if (alpha <= 0.002) discard;
+
+  float cosL0 = cos(uLatRad);
+  float sinL0 = sin(uLatRad);
+
+  // 4-tap Rotated-Grid Supersampling (RGSS) for razor-sharp coastlines during rotation
+  vec2 d = vec2(0.75 / uSize, 0.25 / uSize);
+  vec3 c = sampleGlobe(vUv + vec2( d.x,  d.y), cosL0, sinL0)
+         + sampleGlobe(vUv + vec2(-d.x, -d.y), cosL0, sinL0)
+         + sampleGlobe(vUv + vec2(-d.y,  d.x), cosL0, sinL0)
+         + sampleGlobe(vUv + vec2( d.y, -d.x), cosL0, sinL0);
+  c *= 0.25;
+
+  // Fresnel Rayleigh atmospheric limb glow
+  float nz = sqrt(max(0.0, 1.0 - min(1.0, r * r)));
+  float fresnel = pow(1.0 - nz, 3.0);
+  float morph = smoothstep(0.18, 0.74, uRewindP);
+  vec3 rimCol = mix(vec3(0.32, 0.88, 0.95), vec3(0.90, 0.72, 0.36), morph);
+  c += rimCol * fresnel * (uIsDark > 0.5 ? 0.58 : 0.34);
+
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), alpha);
+}
+`;
+
+interface WebGLSphereRenderer {
+  canvas: HTMLCanvasElement;
+  render: (
+    sizePx: number,
+    lonRad: number,
+    latRad: number,
+    rewindP: number,
+    cityFactor: number,
+    cloudFactor: number,
+    time: number,
+    isDark: boolean,
+  ) => void;
+  uploadTextures: (assets: GlobeAssets) => void;
+  dispose: () => void;
+}
+
+function createWebGLRenderer(): WebGLSphereRenderer | null {
+  const glCanvas = document.createElement('canvas');
+  const gl = glCanvas.getContext('webgl', {
+    alpha: true,
+    antialias: false,
+    premultipliedAlpha: false,
+    preserveDrawingBuffer: false,
+  }) as WebGLRenderingContext | null;
+  if (!gl) return null;
+
+  const compile = (type: number, src: string): WebGLShader | null => {
+    const sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  };
+
+  const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+  const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+  if (!vs || !fs) return null;
+
+  const prog = gl.createProgram();
+  if (!prog) return null;
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    gl.deleteProgram(prog);
+    return null;
+  }
+
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+    gl.STATIC_DRAW,
+  );
+  const posLoc = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+  const makeTex = (unit: number): WebGLTexture | null => {
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    // 1x1 sapphire placeholder
+    gl.texImage2D(
+      gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE,
+      new Uint8Array([10, 28, 56]),
+    );
+    return tex;
+  };
+
+  const tModern = makeTex(0);
+  const tAncient = makeTex(1);
+  const tMask = makeTex(2);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
+
+  const loc = {
+    uModern: gl.getUniformLocation(prog, 'uModern'),
+    uAncient: gl.getUniformLocation(prog, 'uAncient'),
+    uMask: gl.getUniformLocation(prog, 'uMask'),
+    uLonRad: gl.getUniformLocation(prog, 'uLonRad'),
+    uLatRad: gl.getUniformLocation(prog, 'uLatRad'),
+    uRewindP: gl.getUniformLocation(prog, 'uRewindP'),
+    uCityFactor: gl.getUniformLocation(prog, 'uCityFactor'),
+    uCloudFactor: gl.getUniformLocation(prog, 'uCloudFactor'),
+    uTime: gl.getUniformLocation(prog, 'uTime'),
+    uIsDark: gl.getUniformLocation(prog, 'uIsDark'),
+    uSize: gl.getUniformLocation(prog, 'uSize'),
+  };
+
+  gl.uniform1i(loc.uModern, 0);
+  gl.uniform1i(loc.uAncient, 1);
+  gl.uniform1i(loc.uMask, 2);
+
+  let curSize = 0;
+
+  return {
+    canvas: glCanvas,
+    uploadTextures(assets: GlobeAssets) {
+      const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+      const uploadOne = (unit: number, tex: WebGLTexture | null, img: HTMLImageElement) => {
+        if (!tex) return;
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        if (img.width <= maxTex && img.height <= maxTex) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+        } else {
+          // Graceful downscale on older mobile GPUs with 2048px texture limit
+          const sc = Math.min(maxTex / img.width, maxTex / img.height);
+          const tmp = document.createElement('canvas');
+          tmp.width = Math.floor(img.width * sc);
+          tmp.height = Math.floor(img.height * sc);
+          tmp.getContext('2d')!.drawImage(img, 0, 0, tmp.width, tmp.height);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, tmp);
+        }
+      };
+      uploadOne(0, tModern, assets.modern);
+      uploadOne(1, tAncient, assets.ancient);
+      uploadOne(2, tMask, assets.mask);
+    },
+    render(sizePx, lonRad, latRad, rewindP, cityFactor, cloudFactor, time, isDark) {
+      const S = Math.max(256, Math.min(1080, sizePx));
+      if (curSize !== S) {
+        curSize = S;
+        glCanvas.width = S;
+        glCanvas.height = S;
+        gl.viewport(0, 0, S, S);
+      }
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(prog);
+      gl.uniform1f(loc.uLonRad, lonRad);
+      gl.uniform1f(loc.uLatRad, latRad);
+      gl.uniform1f(loc.uRewindP, rewindP);
+      gl.uniform1f(loc.uCityFactor, cityFactor);
+      gl.uniform1f(loc.uCloudFactor, cloudFactor);
+      gl.uniform1f(loc.uTime, time);
+      gl.uniform1f(loc.uIsDark, isDark ? 1.0 : 0.0);
+      gl.uniform1f(loc.uSize, S);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    },
+    dispose() {
+      gl.deleteTexture(tModern);
+      gl.deleteTexture(tAncient);
+      gl.deleteTexture(tMask);
+      gl.deleteBuffer(buf);
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+    },
+  };
+}
+
+// ---- HiDPI Bilinear Canvas2D Fallback (used only if WebGL is unavailable) ----
+interface FallbackSphere {
+  ready: boolean;
+  setAssets: (assets: GlobeAssets) => void;
+  drawTo: (
+    ctx: CanvasRenderingContext2D,
+    cx: number, cy: number, R: number, sizePx: number,
+    lonRad: number, latRad: number, rewindP: number, cityFactor: number, isDark: boolean,
+  ) => void;
+}
+
+function createCanvas2DFallback(): FallbackSphere {
+  let tw = 0, th = 0;
+  let modD: Uint8ClampedArray | null = null;
+  let ancD: Uint8ClampedArray | null = null;
+  let mskD: Uint8ClampedArray | null = null;
+  let bufC: HTMLCanvasElement | null = null;
+  let bufCtx: CanvasRenderingContext2D | null = null;
+  let imgData: ImageData | null = null;
+  let lutD = 0;
+  let pIdx = new Int32Array(0);
+  let latArr = new Float32Array(0);
+  let dLonArr = new Float32Array(0);
+  let shadeArr = new Float32Array(0);
+  let alphaArr = new Uint8Array(0);
+  let lutN = 0;
+
+  function sampleBilin(data: Uint8ClampedArray, w: number, h: number, fx: number, fy: number, ch: number): number {
+    const x0 = Math.floor(fx) % w;
+    const x0w = x0 < 0 ? x0 + w : x0;
+    const x1w = (x0w + 1) % w;
+    const y0 = Math.max(0, Math.min(h - 1, Math.floor(fy)));
+    const y1 = Math.min(h - 1, y0 + 1);
+    const tx = fx - Math.floor(fx);
+    const ty = fy - y0;
+    const i00 = (y0 * w + x0w) * 4 + ch;
+    const i10 = (y0 * w + x1w) * 4 + ch;
+    const i01 = (y1 * w + x0w) * 4 + ch;
+    const i11 = (y1 * w + x1w) * 4 + ch;
+    const top = data[i00] + (data[i10] - data[i00]) * tx;
+    const bot = data[i01] + (data[i11] - data[i01]) * tx;
+    return top + (bot - top) * ty;
+  }
+
+  function buildLUT(D: number, latRad: number) {
+    if (lutD === D) return;
+    lutD = D;
+    bufC = document.createElement('canvas');
+    bufC.width = D;
+    bufC.height = D;
+    bufCtx = bufC.getContext('2d')!;
+    imgData = bufCtx.createImageData(D, D);
+    const rad = D * 0.5;
+    const cosL0 = Math.cos(latRad);
+    const sinL0 = Math.sin(latRad);
+    const maxN = D * D;
+    pIdx = new Int32Array(maxN);
+    latArr = new Float32Array(maxN);
+    dLonArr = new Float32Array(maxN);
+    shadeArr = new Float32Array(maxN);
+    alphaArr = new Uint8Array(maxN);
+    let n = 0;
+    for (let py = 0; py < D; py++) {
+      const ny = -(py + 0.5 - rad) / rad;
+      for (let px = 0; px < D; px++) {
+        const nx = (px + 0.5 - rad) / rad;
+        const r2 = nx * nx + ny * ny;
+        if (r2 > 1.0) continue;
+        const nz = Math.sqrt(Math.max(0, 1.0 - r2));
+        const lat = Math.asin(Math.max(-1, Math.min(1, cosL0 * ny + sinL0 * nz)));
+        const cz = -sinL0 * ny + cosL0 * nz;
+        const dLon = Math.atan2(nx, cz);
+        const diff = Math.max(0, nx * -0.38 + ny * 0.34 + nz * 0.86);
+        const edge = (1.0 - Math.sqrt(r2)) * rad;
+        pIdx[n] = (py * D + px) * 4;
+        latArr[n] = (Math.PI * 0.5 - lat) / Math.PI;
+        dLonArr[n] = dLon;
+        shadeArr[n] = 0.50 + 0.66 * Math.pow(diff, 0.82);
+        alphaArr[n] = edge >= 1.3 ? 255 : Math.max(0, Math.round((edge / 1.3) * 255));
+        n++;
+      }
+    }
+    lutN = n;
+  }
+
+  return {
+    ready: false,
+    setAssets(assets: GlobeAssets) {
+      tw = 2048;
+      th = 1024;
+      const pull = (im: HTMLImageElement) => {
+        const c = document.createElement('canvas');
+        c.width = tw; c.height = th;
+        const x = c.getContext('2d')!;
+        x.drawImage(im, 0, 0, tw, th);
+        return x.getImageData(0, 0, tw, th).data;
+      };
+      modD = pull(assets.modern);
+      ancD = pull(assets.ancient);
+      mskD = pull(assets.mask);
+      this.ready = true;
+    },
+    drawTo(ctx, cx, cy, R, sizePx, lonRad, latRad, rewindP, cityFactor, isDark) {
+      if (!modD || !ancD || !mskD) return;
+      const D = Math.max(240, Math.min(640, Math.round(sizePx)));
+      buildLUT(D, latRad);
+      const dst = imgData!.data;
+      const morph = Math.max(0, Math.min(1, (rewindP - 0.18) / 0.56));
+      for (let i = 0; i < lutN; i++) {
+        const u = ((dLonArr[i] + lonRad + Math.PI) / (Math.PI * 2)) * tw;
+        const v = latArr[i] * (th - 1);
+        const mr = sampleBilin(modD, tw, th, u, v, 0);
+        const mg = sampleBilin(modD, tw, th, u, v, 1);
+        const mb = sampleBilin(modD, tw, th, u, v, 2);
+        const ar = sampleBilin(ancD, tw, th, u, v, 0);
+        const ag = sampleBilin(ancD, tw, th, u, v, 1);
+        const ab = sampleBilin(ancD, tw, th, u, v, 2);
+        const ci = sampleBilin(mskD, tw, th, u, v, 1) * (1 / 255) * cityFactor * (isDark ? 1.0 : 0.45);
+        const sh = shadeArr[i];
+        const di = pIdx[i];
+        const r = (mr + (ar - mr) * morph) * sh + ci * 245;
+        const g = (mg + (ag - mg) * morph) * sh + ci * 195;
+        const b = (mb + (ab - mb) * morph) * sh + ci * 105;
+        dst[di]     = r > 255 ? 255 : r;
+        dst[di + 1] = g > 255 ? 255 : g;
+        dst[di + 2] = b > 255 ? 255 : b;
+        dst[di + 3] = alphaArr[i];
+      }
+      bufCtx!.putImageData(imgData!, 0, 0);
+      ctx.drawImage(bufC!, cx - R, cy - R, R * 2, R * 2);
+    },
+  };
 }
 
 function mix3(a: number[], b: number[], k: number): [number, number, number] {
@@ -235,7 +551,7 @@ export function getTimelineSnapshot(p: number): TimelineSnap {
     { p: 0.54, yr: 1433, era: 4, tag: 'ERA 4 · 大航海古銅海圖', msg: '⛵ 萬家燈火消退，化作 32 方位古海圖與鄂圖曼／大明／西葡時代' },
     { p: 0.72, yr: 830,  era: 3, tag: 'ERA 3 · 絲路與巴格達金脈', msg: '🐪 巴格達智慧宮、拜占庭、耶路撒冷與盛唐長安東西輝映' },
     { p: 0.87, yr: -49,  era: 2, tag: 'ERA 2 · 古典帝國星圖', msg: '🏛️ 古羅馬、古希臘、猶大耶路撒冷、古波斯與秦漢並立' },
-    { p: 1.00, yr: -3200,era: 1, tag: 'ERA 1 · 遠古文明篝火', msg: '🔥 大地重回漆黑，只餘兩河、埃及、古以色列、愛琴海與華夏篝火' }
+    { p: 1.00, yr: -3200,era: 1, tag: 'ERA 1 · 遠古文明篝火', msg: '🔥 大地重回漆黑，只餘兩河、埃及、古以色列、愛琴海與華夏篝火' },
   ];
   let idx = 0;
   for (let i = 0; i < stops.length - 1; i++) {
@@ -264,16 +580,16 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
       <canvas id="cover-canvas" class="cover-canvas"></canvas>
 
       <div class="cover-hud-top">
-        <div>
-          <div id="cover-era-tag" style="font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--cyan);">
+        <div style="min-width:0;flex:1;">
+          <div id="cover-era-tag" class="truncate" style="font-size:11.5px;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--cyan);">
             MODERN EARTH · 太空站與萬家燈火
           </div>
           <div id="cover-year-big" class="font-mono" style="font-size:32px;font-weight:700;line-height:1.15;margin-top:2px;">
             2026 CE
           </div>
         </div>
-        <div class="flex-row" style="gap:8px;">
-          <button id="btn-reset-2026" type="button" class="icon-btn gold-edge hidden">↺ 回到 2026</button>
+        <div class="flex-row" style="gap:6px;flex-shrink:0;">
+          <button id="btn-reset-2026" type="button" class="icon-btn gold-edge hidden">↺ 2026</button>
           <button id="btn-cover-settings" type="button" class="icon-btn" aria-label="設定">⚙️ 設定</button>
         </div>
       </div>
@@ -337,8 +653,25 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     globeLon: 72,
     dragging: false,
     lastX: 0,
-    t: 0
+    t: 0,
+    texFade: 0,
+    texturesReady: false,
   };
+
+  let alive = true;
+  const glRenderer = createWebGLRenderer();
+  const fallback = glRenderer ? null : createCanvas2DFallback();
+
+  ensureGlobeAssets()
+    .then((assets) => {
+      if (!alive) return;
+      if (glRenderer) glRenderer.uploadTextures(assets);
+      else fallback?.setAssets(assets);
+      st.texturesReady = true;
+    })
+    .catch(() => {
+      // Keep atmospheric placeholder gracefully if offline before first cache
+    });
 
   function tok(name: string): string {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -469,73 +802,17 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     }
   }
 
-  function renderSphere(ctx: CanvasRenderingContext2D, cx: number, cy: number, R: number, p: number, isDark: boolean): void {
-    initGlobeTexture();
-    const D = Math.max(160, Math.min(340, Math.round(R * 2)));
-    buildGlobeLUT(D);
-
-    const ocCol = p < 0.5
-      ? mix3(isDark ? [12, 34, 68] : [182, 212, 234], isDark ? [14, 48, 58] : [206, 224, 218], p / 0.5)
-      : mix3(isDark ? [14, 48, 58] : [206, 224, 218], isDark ? [38, 28, 19] : [228, 215, 188], (p - 0.5) / 0.5);
-    const lnCol = p < 0.5
-      ? mix3(isDark ? [24, 54, 72] : [156, 186, 164], isDark ? [86, 72, 46] : [208, 186, 142], p / 0.5)
-      : mix3(isDark ? [86, 72, 46] : [208, 186, 142], isDark ? [104, 78, 46] : [198, 170, 126], (p - 0.5) / 0.5);
-    const csCol = p < 0.35
-      ? mix3(isDark ? [92, 225, 230] : [64, 130, 162], isDark ? [228, 183, 96] : [156, 108, 32], p / 0.35)
-      : (isDark ? [228, 183, 96] : [156, 108, 32]);
-    const grCol = p < 0.3 ? (isDark ? [92, 225, 230] : [80, 140, 175]) : (isDark ? [228, 183, 96] : [169, 119, 38]);
-    const grStrength = 0.16 + p * 0.12;
-    const csStrength = 0.68;
-
-    const lonShift = Math.round(((((st.globeLon % 360) + 360) % 360) / 360) * TEX_W) & (TEX_W - 1);
-    const dst = globeImgData!.data;
-    const tex = globeTexData!;
-
-    for (let i = 0; i < lutCount; i++) {
-      const u = (lutDLon![i] + lonShift) & (TEX_W - 1);
-      const ti = (lutRowOff![i] + u) * 4;
-      const coast = tex[ti] * (1 / 255);
-      const land = tex[ti + 1] * (1 / 255);
-      const grid = tex[ti + 2] * (1 / 255);
-
-      let r = ocCol[0] + (lnCol[0] - ocCol[0]) * land;
-      let g = ocCol[1] + (lnCol[1] - ocCol[1]) * land;
-      let b = ocCol[2] + (lnCol[2] - ocCol[2]) * land;
-
-      if (grid > 0.02) {
-        const ga = grid * grStrength;
-        r += (grCol[0] - r) * ga;
-        g += (grCol[1] - g) * ga;
-        b += (grCol[2] - b) * ga;
-      }
-      if (coast > 0.02) {
-        const ca = coast * csStrength;
-        r += (csCol[0] - r) * ca;
-        g += (csCol[1] - g) * ca;
-        b += (csCol[2] - b) * ca;
-      }
-
-      const sh = lutShade![i];
-      const di = lutPixIdx![i];
-      dst[di]     = r * sh > 255 ? 255 : r * sh;
-      dst[di + 1] = g * sh > 255 ? 255 : g * sh;
-      dst[di + 2] = b * sh > 255 ? 255 : b * sh;
-      dst[di + 3] = lutAlpha![i];
-    }
-
-    globeBufCtx!.putImageData(globeImgData!, 0, 0);
-    ctx.drawImage(globeBufCanvas!, cx - R, cy - R, R * 2, R * 2);
-  }
-
   let rafId = 0;
   function draw(): void {
     st.t += 0.016;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+    const pw = Math.round(w * dpr);
+    const ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
     }
     const ctx = canvas.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -558,31 +835,35 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
       st.globeLon += 0.14;
     }
 
+    if (st.texturesReady && st.texFade < 1) {
+      st.texFade = Math.min(1, st.texFade + 0.08);
+    }
+
     ctx.fillStyle = tok('--bg');
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.5;
-    const cy = Math.min(h * 0.37, Math.max(195, h * 0.36));
-    const R = Math.min(w * 0.36, h * 0.21, 175);
+    const cy = Math.min(h * 0.37, Math.max(198, h * 0.36));
+    const R = Math.min(w * 0.40, h * 0.23, 192);
 
-    // Ambient halo
-    const halo = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.9);
+    // Ambient cosmic halo
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.62, cx, cy, R * 1.95);
     if (p < 0.35) {
       const k = 1 - p / 0.35;
-      halo.addColorStop(0, `rgba(92,225,230,${(isDark ? 0.24 : 0.14) * k})`);
+      halo.addColorStop(0, `rgba(92,225,230,${(isDark ? 0.28 : 0.14) * k})`);
       halo.addColorStop(0.55, `rgba(228,183,96,${(isDark ? 0.12 : 0.08) * (1 - k)})`);
     } else {
-      halo.addColorStop(0, isDark ? 'rgba(228,183,96,0.24)' : 'rgba(169,119,38,0.18)');
+      halo.addColorStop(0, isDark ? 'rgba(228,183,96,0.26)' : 'rgba(169,119,38,0.18)');
       halo.addColorStop(0.65, isDark ? 'rgba(217,88,67,0.08)' : 'rgba(179,57,42,0.05)');
     }
     halo.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, w, h);
 
-    // Stars
+    // Twinkling stars
     STARS.forEach((s) => {
       ctx.fillStyle = p < 0.3 ? '#D4F8FF' : '#FFEEC0';
-      ctx.globalAlpha = (isDark ? 0.55 : 0.18) * (0.45 + 0.55 * Math.sin(st.t * 1.5 + s.p));
+      ctx.globalAlpha = (isDark ? 0.60 : 0.18) * (0.45 + 0.55 * Math.sin(st.t * 1.5 + s.p));
       ctx.beginPath(); ctx.arc(s.x * w, s.y * h * 0.72, s.r, 0, Math.PI * 2); ctx.fill();
     });
     ctx.globalAlpha = 1;
@@ -607,48 +888,73 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
 
     const lon0 = (st.globeLon * Math.PI) / 180;
     const lat0 = (21 * Math.PI) / 180;
+    const cityFactor = Math.max(0, Math.min(1, (curYear - 1750) / 260));
+    const cloudFactor = Math.max(0, Math.min(1, (1 - p / 0.42)));
 
+    // Atmospheric sapphire placeholder base sphere (prevents flash during texture decode)
+    const baseGrad = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.28, R * 0.1, cx, cy, R);
+    if (p < 0.45) {
+      baseGrad.addColorStop(0, isDark ? '#18446E' : '#B8D4E6');
+      baseGrad.addColorStop(1, isDark ? '#07172D' : '#6A94B2');
+    } else {
+      baseGrad.addColorStop(0, isDark ? '#3B2C1B' : '#DFC798');
+      baseGrad.addColorStop(1, isDark ? '#161009' : '#B59662');
+    }
+    ctx.fillStyle = baseGrad;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+    // Render Ultra-HD 4K 1:10m Earth Globe (WebGL RGSS shader or HiDPI bilinear Canvas2D fallback)
+    const sizePx = Math.ceil(R * 2 * dpr) + 4;
+    if (st.texFade > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = st.texFade;
+      if (glRenderer) {
+        glRenderer.render(sizePx, lon0, lat0, p, cityFactor, cloudFactor, st.t, isDark);
+        ctx.drawImage(glRenderer.canvas, cx - R, cy - R, R * 2, R * 2);
+      } else if (fallback?.ready) {
+        fallback.drawTo(ctx, cx, cy, R, sizePx, lon0, lat0, p, cityFactor, isDark);
+      }
+      ctx.restore();
+    }
+
+    // Clipped subtle animated overlay layers on the sphere surface
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
 
-    renderSphere(ctx, cx, cy, R, p, isDark);
-
-    // Modern 萬家燈火 city lights
-    if (curYear > 1680) {
+    // Crisp twinkling micro-beacons over major hubs (complements 4K Black Marble city-light webs)
+    if (curYear > 1740) {
       CITY_SPARKS.forEach((sp) => {
         if (curYear < sp.eraMin) return;
         const pt = projectOrtho(sp.lon, sp.lat, lon0, lat0, cx, cy, R);
-        if (!pt.vis || pt.z < 0.06) return;
+        if (!pt.vis || pt.z < 0.08) return;
         const fadeIn = Math.min(1, (curYear - sp.eraMin) / 70);
-        const twinkle = 0.78 + 0.22 * Math.sin(st.t * 3.8 + sp.ph);
-        const intensity = fadeIn * Math.min(1, pt.z * 2.2) * twinkle;
-
+        const twinkle = 0.65 + 0.35 * Math.sin(st.t * 3.6 + sp.ph);
+        const intensity = fadeIn * Math.min(1, pt.z * 2.0) * twinkle * (isDark ? 0.92 : 0.45);
         if (sp.core) {
-          const cg = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, 11);
-          cg.addColorStop(0, `rgba(255,232,145,${0.62 * intensity})`);
-          cg.addColorStop(0.5, `rgba(255,176,72,${0.24 * intensity})`);
-          cg.addColorStop(1, 'rgba(255,150,40,0)');
+          const cg = ctx.createRadialGradient(pt.x, pt.y, 0.2, pt.x, pt.y, 7);
+          cg.addColorStop(0, `rgba(255,244,185,${0.55 * intensity})`);
+          cg.addColorStop(1, 'rgba(255,170,60,0)');
           ctx.fillStyle = cg;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = sp.core ? '#FFF8D6' : '#FFD478';
-        ctx.globalAlpha = (sp.core ? 0.96 : 0.76) * intensity;
+        ctx.fillStyle = sp.core ? '#FFFCE6' : '#FFE099';
+        ctx.globalAlpha = (sp.core ? 0.88 : 0.56) * intensity;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, sp.r, 0, Math.PI * 2); ctx.fill();
       });
       ctx.globalAlpha = 1;
     }
 
-    // Modern flight/network arcs
+    // Modern flight / data network arcs
     if (curYear > 1955) {
       const netA = Math.min(1, (curYear - 1955) / 45);
       const flightArcs: [number, number][][] = [
-        [[114.2,22.3],[55.3,25.2],[-0.1,51.5]],
-        [[139.7,35.7],[114.2,22.3],[103.8,1.3]],
-        [[55.3,25.2],[31.2,30.0],[2.3,48.8]]
+        [[114.2, 22.3], [55.3, 25.2], [-0.1, 51.5]],
+        [[139.7, 35.7], [114.2, 22.3], [103.8, 1.3]],
+        [[55.3, 25.2], [31.2, 30.0], [2.3, 48.8]],
       ];
       ctx.strokeStyle = '#7AF3FA';
-      ctx.globalAlpha = netA * 0.36;
-      ctx.lineWidth = 1.0;
+      ctx.globalAlpha = netA * (isDark ? 0.34 : 0.26);
+      ctx.lineWidth = 0.95;
       flightArcs.forEach((line) => {
         ctx.beginPath();
         let started = false;
@@ -665,12 +971,12 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     const routeAlpha = Math.max(0, Math.sin(Math.min(1, Math.max(0, (p - 0.30) / 0.62)) * Math.PI));
     if (routeAlpha > 0.04) {
       const arcs: [number, number][][] = [
-        [[118.8,32],[103.8,1.3],[75.8,11.2],[44,12.8]],
-        [[108.9,34.3],[68,38],[44.4,33.3],[12.5,41.9]]
+        [[118.8, 32], [103.8, 1.3], [75.8, 11.2], [44, 12.8]],
+        [[108.9, 34.3], [68, 38], [44.4, 33.3], [12.5, 41.9]],
       ];
       ctx.strokeStyle = tok('--gold-hi');
-      ctx.globalAlpha = routeAlpha * 0.85;
-      ctx.lineWidth = 1.8;
+      ctx.globalAlpha = routeAlpha * 0.88;
+      ctx.lineWidth = 1.75;
       ctx.setLineDash([4, 4]);
       ctx.lineDashOffset = st.t * 20;
       arcs.forEach((line) => {
@@ -700,7 +1006,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
           ctx.beginPath(); ctx.arc(pt.x, pt.y, 17 * flick, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#FFF0B8';
           ctx.globalAlpha = ancientAlpha;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.0, 0, Math.PI * 2); ctx.fill();
         }
       });
       ctx.globalAlpha = 1;
@@ -708,18 +1014,20 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
 
     ctx.restore();
 
-    // Atmospheric Rim Stroke
-    ctx.strokeStyle = p < 0.35 ? mixRGBStr([92,225,230], [228,183,96], p / 0.35) : tok('--gold');
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(cx, cy, R + 1, 0, Math.PI * 2); ctx.stroke();
+    // Subtle crisp atmospheric rim ring
+    ctx.strokeStyle = p < 0.35 ? mixRGBStr([92, 225, 230], [228, 183, 96], p / 0.35) : tok('--gold');
+    ctx.globalAlpha = isDark ? 0.72 : 0.60;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, R + 0.8, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
 
     // Rewind progress ring
     if (p > 0.005) {
       ctx.strokeStyle = tok('--gold-hi');
-      ctx.lineWidth = st.holding ? 3.4 : 2.2;
+      ctx.lineWidth = st.holding ? 3.2 : 2.1;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(cx, cy, R * 1.13, -Math.PI / 2, -Math.PI / 2 - p * Math.PI * 2, true);
+      ctx.arc(cx, cy, R * 1.12, -Math.PI / 2, -Math.PI / 2 - p * Math.PI * 2, true);
       ctx.stroke();
     }
 
@@ -730,12 +1038,12 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     if (armAlpha > 0.04) {
       ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha = armAlpha * 0.65;
       ctx.strokeStyle = tok('--gold'); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(0, 0, R * 1.22, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, R * 1.21, 0, Math.PI * 2); ctx.stroke();
       for (let i = 0; i < 48; i++) {
         const a = (i / 48) * Math.PI * 2 - p * 2.4;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * R * 1.18, Math.sin(a) * R * 1.18);
-        ctx.lineTo(Math.cos(a) * R * (i % 4 === 0 ? 1.26 : 1.22), Math.sin(a) * R * (i % 4 === 0 ? 1.26 : 1.22));
+        ctx.moveTo(Math.cos(a) * R * 1.17, Math.sin(a) * R * 1.17);
+        ctx.lineTo(Math.cos(a) * R * (i % 4 === 0 ? 1.25 : 1.21), Math.sin(a) * R * (i % 4 === 0 ? 1.25 : 1.21));
         ctx.stroke();
       }
       ctx.restore();
@@ -813,8 +1121,10 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
   rafId = requestAnimationFrame(draw);
 
   return () => {
+    alive = false;
     cancelAnimationFrame(rafId);
     window.removeEventListener('pointerup', onWinUp);
     window.removeEventListener('pointercancel', onWinUp);
+    glRenderer?.dispose();
   };
 }

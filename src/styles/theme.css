@@ -473,38 +473,36 @@ input[type="range"].codex-slider {
   .book-stage.spread-grid .hero-wrap { border-radius: 16px; border: 1px solid var(--border); }
 }
 .hero-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hs-pin {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 30px; height: 30px;
-  border-radius: 999px;
-  border: 2px solid #FFF7DF;
-  background: rgba(217, 88, 67, 0.94);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 800;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
-  z-index: 10;
-  transition: transform 0.2s ease, background 0.2s ease;
+.page-art-figure {
+  margin: 0;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
 }
-.hs-pin::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 224, 150, 0.75);
-  animation: hsPulse 2.2s ease-out infinite;
-  pointer-events: none;
+.page-art-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #08101C;
 }
-.hs-pin.is-active {
-  background: var(--gold);
-  color: #08101C;
-  transform: translate(-50%, -50%) scale(1.14);
+.page-art-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
-@keyframes hsPulse {
-  0%   { transform: scale(0.95); opacity: 0.85; }
-  100% { transform: scale(1.6); opacity: 0; }
+.page-art-caption {
+  padding: 9px 13px 10px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-elev);
+}
+.exhibit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 /* Cards & Pills */

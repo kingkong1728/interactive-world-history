@@ -64,6 +64,8 @@ export interface ChapterPage {
   kind: 'hero' | 'story' | 'lab' | 'quiz';
   heading: string;
   sublabel: string;
+  art: string;
+  artCaption: string;
   paragraphs?: string[];
   callout?: { title: string; body: string; tone?: 'gold' | 'accent' | 'ok' };
   figureIds?: string[];

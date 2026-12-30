@@ -52,36 +52,42 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
         <div id="rd-scroll" class="reader-scroll thin-scroll">
           <div class="book-stage spread-grid ${turnDir === 'next' ? 'folio-next' : 'folio-prev'}">
 
-            <!-- LEFT PAGE OF SPREAD (Hero Artwork + Hotspots on Page 0; Contextual Exhibit on Pages 1–3) -->
+            <!-- LEFT PAGE OF SPREAD (Independent Unobstructed Artwork per Page — Museum Detail Tabs Below) -->
             <div class="spread-left">
               ${page.kind === 'hero' ? `
                 <div class="hero-wrap">
-                  <img src="${ch.heroArt}" alt="${ch.heroCaption}" />
-                  <div style="position:absolute;inset:auto 0 0 0;height:42px;background:linear-gradient(180deg,transparent,var(--bg));pointer-events:none;"></div>
-                  ${ch.hotspots.map((h, i) => `
-                    <button type="button" data-hs="${i}" class="hs-pin ${i === activeHs ? 'is-active' : ''}" style="left:${h.x}%;top:${h.y}%;" aria-label="${h.title}">
-                      ${h.n}
-                    </button>
-                  `).join('')}
+                  <img src="${page.art}" alt="${page.artCaption}" />
+                  <div style="position:absolute;inset:auto 0 0 0;height:36px;background:linear-gradient(180deg,transparent,var(--bg));pointer-events:none;"></div>
                 </div>
-                <div style="padding:0 16px;margin-top:-8px;position:relative;z-index:12;">
-                  <div class="codex-card gold-bdr" style="padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,0.28);">
-                    <div class="flex-between" style="gap:8px;margin-bottom:3px;">
-                      <span style="font-size:12.5px;font-weight:700;color:var(--gold);">${ch.hotspots[activeHs].n} ${ch.hotspots[activeHs].title}</span>
-                      <span class="font-mono" style="font-size:11px;color:var(--ink-muted);">點擊 ①②③</span>
+                <div style="padding:0 16px;margin-top:-6px;position:relative;z-index:12;">
+                  <div class="codex-card gold-bdr stack-sm" style="padding:11px 13px;box-shadow:0 8px 24px rgba(0,0,0,0.26);gap:8px;">
+                    <div class="flex-between" style="gap:8px;">
+                      <span style="font-size:11.5px;font-weight:700;color:var(--gold);letter-spacing:0.06em;">🖼️ 畫作細節考據</span>
+                      <span style="font-size:11px;color:var(--ink-muted);">點擊切換解讀</span>
                     </div>
-                    <div style="font-size:12.5px;line-height:1.58;">${ch.hotspots[activeHs].desc}</div>
+                    <div class="exhibit-tabs">
+                      ${ch.hotspots.map((h, i) => `
+                        <button type="button" data-hs="${i}" class="pill-chip ${i === activeHs ? 'is-active' : ''}" style="font-size:11.5px;padding:4px 10px;">
+                          ${h.title.replace(/（[^）]*）/g, '')}
+                        </button>
+                      `).join('')}
+                    </div>
+                    <div style="font-size:12.5px;line-height:1.6;">
+                      <strong style="color:var(--gold);">${ch.hotspots[activeHs].title}</strong>：${ch.hotspots[activeHs].desc}
+                    </div>
                   </div>
                 </div>
               ` : `
                 <div style="padding:16px 16px 0;" class="stack-md">
-                  <div style="border-radius:14px;overflow:hidden;border:1px solid var(--border);position:relative;aspect-ratio:16/9;">
-                    <img src="${ch.heroArt}" alt="${ch.title}" style="width:100%;height:100%;object-fit:cover;display:block;filter:brightness(0.86);" />
-                    <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(8,16,28,0.88) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:12px;">
-                      <div class="font-mono" style="font-size:11px;color:#E4B760;">${page.sublabel}</div>
-                      <div class="serif-title" style="font-size:16px;font-weight:700;color:#F5EFE2;margin-top:2px;">${ch.title}</div>
+                  <figure class="page-art-figure">
+                    <div class="page-art-wrap">
+                      <img src="${page.art}" alt="${page.artCaption}" />
                     </div>
-                  </div>
+                    <figcaption class="page-art-caption">
+                      <div class="font-mono" style="font-size:11px;color:var(--gold);letter-spacing:0.06em;">${page.sublabel}</div>
+                      <div style="font-size:12.5px;line-height:1.52;color:var(--ink-muted);margin-top:3px;">${page.artCaption}</div>
+                    </figcaption>
+                  </figure>
                   ${page.kind === 'lab' ? `
                     <div class="codex-card" style="font-size:12.5px;line-height:1.6;color:var(--ink-muted);">
                       <strong style="color:var(--gold);">🔬 實驗室玩法</strong>：${ch.labSubtitle}
@@ -172,6 +178,13 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
     if (page.kind === 'lab') {
       const labEl = root.querySelector('#lab-mount') as HTMLElement;
       mountInteractiveLab(labEl, ch.labType);
+    }
+
+    // Silently preload next page's independent artwork for instant page flips
+    const nextPg = ch.pages[pageIdx + 1];
+    if (nextPg?.art) {
+      const pre = new Image();
+      pre.src = nextPg.art;
     }
 
     // Wire Hotspot Pins
