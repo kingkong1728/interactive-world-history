@@ -92,7 +92,7 @@ button { cursor: pointer; }
   -webkit-backdrop-filter: blur(14px);
   flex-shrink: 0;
 }
-.top-bar.has-border { border-bottom: 1px solid var(--border-soft); }
+.top-bar.has-border { border-bottom: none; }
 
 .icon-btn {
   display: inline-flex;
@@ -101,16 +101,16 @@ button { cursor: pointer; }
   gap: 5px;
   padding: 6px 11px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-soft);
+  border: none;
   background: var(--bg-2);
   color: var(--ink);
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
-  transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
 }
 .icon-btn:active { transform: scale(0.95); }
-.icon-btn.gold-edge { border-color: var(--gold); color: var(--gold); }
+.icon-btn.gold-edge { background: var(--gold-soft); color: var(--gold); }
 .icon-btn.primary { background: var(--accent-2); border-color: transparent; color: #071222; }
 
 /* Floating Bottom Pill Footer (《互動物理學》 Borderless Pill) */
@@ -136,8 +136,8 @@ button { cursor: pointer; }
   background: var(--bg-glass);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-soft);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34);
+  border: none;
+  box-shadow: var(--elev-shadow);
 }
 .foot-pill button {
   padding: 9px 15px;
@@ -165,8 +165,8 @@ button { cursor: pointer; }
   gap: 6px;
   padding: 7px 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: var(--bg-2);
+  border: none;
+  background: var(--gold-soft);
   color: var(--gold);
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -176,11 +176,11 @@ button { cursor: pointer; }
 /* Cards & Chips */
 .codex-card {
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-soft);
+  border: none;
   background: var(--bg-2);
   padding: 14px;
 }
-.codex-card.gold-bdr { border-color: var(--border); }
+.codex-card.gold-bdr { border: none; background: color-mix(in srgb, var(--gold) 7%, var(--bg-2)); }
 
 .pill-chip {
   display: inline-flex;
@@ -188,17 +188,85 @@ button { cursor: pointer; }
   gap: 4px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border-soft);
+  border: none;
   background: var(--bg-2);
-  color: var(--ink);
+  color: var(--ink-muted);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
-  transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 .pill-chip:active { transform: scale(0.95); }
-.pill-chip.is-active { background: var(--accent-2); border-color: transparent; color: #071222; }
-.pill-chip.is-gold { border-color: var(--gold); color: var(--gold); }
+.pill-chip.is-live { color: var(--ink); }
+.pill-chip.is-gold { background: var(--gold-soft); color: var(--gold); }
+.pill-chip.is-active,
+.pill-chip[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-weight: 800;
+  box-shadow: var(--gold-glow);
+}
+
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: none;
+  background: var(--bg-3);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+.toggle-pill:active { transform: scale(0.95); }
+.toggle-pill.is-on,
+.toggle-pill[aria-pressed="true"] {
+  background: var(--ok);
+  color: var(--ok-ink);
+}
+
+.select-row {
+  position: relative;
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  background: var(--bg-2);
+  color: var(--ink);
+  text-align: left;
+  overflow: hidden;
+  transition: background-color 0.18s ease, transform 0.12s ease;
+}
+.select-row:active { transform: scale(0.99); }
+.select-row.is-active {
+  background: var(--gold-soft);
+  padding-left: 16px !important;
+}
+.select-row.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--gold);
+}
+
+.sel-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
 .fig-chip {
   display: inline-flex;
@@ -219,7 +287,7 @@ button { cursor: pointer; }
   height: 22px;
   border-radius: 999px;
   object-fit: cover;
-  border: 1px solid var(--border);
+  border: none;
   flex-shrink: 0;
 }
 
@@ -235,16 +303,16 @@ button { cursor: pointer; }
   gap: 12px;
   padding: 12px;
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.2s ease;
+  transition: transform 0.14s ease, background-color 0.2s ease;
 }
 .fig-list-card:active { transform: scale(0.99); }
-.fig-list-card:hover { border-color: var(--gold); }
+.fig-list-card:hover { background: var(--bg-3); }
 .fig-list-thumb {
   width: 88px;
   height: 88px;
   border-radius: 14px;
   object-fit: cover;
-  border: 1px solid var(--border);
+  border: none;
   flex-shrink: 0;
   background: var(--bg-3);
 }
@@ -274,7 +342,7 @@ button { cursor: pointer; }
   height: 220px;
   border-radius: 20px;
   object-fit: cover;
-  border: 1px solid var(--border);
+  border: none;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
   background: var(--bg-3);
 }
@@ -282,8 +350,9 @@ button { cursor: pointer; }
 .seg-tabs {
   display: grid;
   padding: 4px;
+  gap: 2px;
   border-radius: 999px;
-  border: 1px solid var(--border-soft);
+  border: none;
   background: var(--bg-2);
 }
 .seg-tabs button {
@@ -294,9 +363,16 @@ button { cursor: pointer; }
   color: var(--ink-muted);
   font-size: 12.5px;
   font-weight: 700;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
-.seg-tabs button.is-active { background: var(--bg-elev); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+.seg-tabs button.is-active,
+.seg-tabs button[aria-selected="true"],
+.seg-tabs button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-weight: 800;
+  box-shadow: var(--gold-glow);
+}
 
 .enter-btn {
   padding: 12px 15px;
@@ -336,7 +412,7 @@ dialog.codex-dialog::backdrop {
 }
 .dialog-surface {
   border-radius: 22px;
-  border: 1px solid var(--border);
+  border: none;
   background: var(--bg-2);
   color: var(--ink);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
@@ -351,8 +427,8 @@ dialog.codex-dialog::backdrop {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 18px 12px;
-  border-bottom: 1px solid var(--border-soft);
+  padding: 16px 18px 8px;
+  border-bottom: none;
   flex-shrink: 0;
 }
 .dialog-body {
@@ -373,11 +449,11 @@ dialog.codex-dialog::backdrop {
   padding: 9px 16px;
   border-radius: 999px;
   background: var(--bg-elev);
-  border: 1px solid var(--gold);
+  border: none;
   color: var(--ink);
   font-size: 12.5px;
   font-weight: 700;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--elev-shadow);
   opacity: 0;
   pointer-events: none;
   z-index: 60;
@@ -411,28 +487,26 @@ dialog.codex-dialog::backdrop {
   gap: 7px;
   padding: 8px 15px;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: none;
   background: var(--bg-elev);
   color: var(--ink);
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  box-shadow: var(--elev-shadow);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   opacity: 0;
   pointer-events: none;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, border-color 180ms ease, color 180ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, color 180ms ease;
 }
 .ptr-pill.is-visible {
   opacity: 1;
 }
 .ptr-pill.is-ready {
-  border-color: var(--ok);
   color: var(--ok);
 }
 .ptr-pill.is-loading {
-  border-color: var(--gold);
   color: var(--gold);
   opacity: 1;
 }
@@ -466,13 +540,13 @@ dialog.codex-dialog::backdrop {
   padding: 8px 16px;
   min-height: 36px;
   border-radius: 999px;
-  border: 1.5px solid var(--gold);
+  border: none;
   background: var(--bg-elev);
   color: var(--gold);
   font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--elev-shadow);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }

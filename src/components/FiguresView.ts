@@ -12,21 +12,30 @@ export interface FiguresViewOpts {
 export function mountFiguresView(root: HTMLElement, opts: FiguresViewOpts): () => void {
   let filterEra: number = 0;
 
+  const ERA_SHORT: Record<EraNum, string> = {
+    1: '遠古',
+    2: '古典',
+    3: '中古',
+    4: '大航海',
+    5: '工業',
+    6: '現代',
+  };
+
   function render(): void {
     const list = filterEra === 0 ? FIGURES : FIGURES.filter((f) => f.era === filterEra);
     root.innerHTML = `
       <div class="atlas-shell folio-next">
-        <header class="top-bar has-border">
-          <button id="fig-back" type="button" class="icon-btn">← 返輿圖</button>
-          <div class="serif-title" style="font-weight:700;font-size:16px;letter-spacing:0.12em;">👤 歷史人物圖鑑</div>
+        <header class="top-bar">
+          <button id="fig-back" type="button" class="icon-btn">← 輿圖</button>
+          <div class="serif-title" style="font-weight:700;font-size:16px;letter-spacing:0.12em;">人物圖鑑</div>
           <span class="font-mono" style="font-size:12px;color:var(--gold);">${list.length} 位</span>
         </header>
 
         <div class="atlas-content thin-scroll">
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button type="button" data-fe="0" class="pill-chip ${filterEra === 0 ? 'is-active' : ''}">全部時代</button>
+            <button type="button" data-fe="0" class="pill-chip is-live ${filterEra === 0 ? 'is-active' : ''}" aria-pressed="${filterEra === 0}">全部</button>
             ${([1, 2, 3, 4, 5, 6] as EraNum[]).map((e) => `
-              <button type="button" data-fe="${e}" class="pill-chip ${filterEra === e ? 'is-active' : ''}">E${e} ${ERAS[e].name}</button>
+              <button type="button" data-fe="${e}" class="pill-chip is-live ${filterEra === e ? 'is-active' : ''}" aria-pressed="${filterEra === e}">${ERA_SHORT[e]}</button>
             `).join('')}
           </div>
 
@@ -37,10 +46,9 @@ export function mountFiguresView(root: HTMLElement, opts: FiguresViewOpts): () =
                 <div class="fig-list-body">
                   <div class="flex-between" style="gap:6px;">
                     <div class="serif-title truncate" style="font-size:15.5px;font-weight:800;">${f.name}</div>
-                    <span class="pill-chip" style="font-size:11px;padding:2px 8px;flex-shrink:0;color:var(--gold);">E${f.era}</span>
+                    <span class="pill-chip is-gold" style="font-size:11px;padding:2px 8px;flex-shrink:0;">E${f.era}</span>
                   </div>
                   <div class="font-mono truncate" style="font-size:11.5px;color:var(--gold);">${f.lifespan} · ${f.origin}</div>
-                  <p class="fig-list-tagline">${f.tagline}</p>
                 </div>
               </article>
             `).join('')}
@@ -87,7 +95,7 @@ export function openFigureModal(
     <div class="dialog-surface">
       <div class="dialog-header">
         <div style="min-width:0;">
-          <div class="font-mono" style="font-size:11.5px;color:var(--gold);">ERA ${f.era} · ${f.lifespan} · ${f.origin}</div>
+          <div class="font-mono" style="font-size:11.5px;color:var(--gold);">E${f.era} · ${f.lifespan} · ${f.origin}</div>
           <h3 id="dlg-figure-title" class="serif-title" style="margin:3px 0 0;font-size:19.5px;font-weight:700;">${f.name}（${f.enName}）</h3>
         </div>
         <button type="button" id="mf-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;flex-shrink:0;" aria-label="關閉">✕</button>
@@ -99,15 +107,15 @@ export function openFigureModal(
         <div style="font-size:13px;font-weight:700;color:var(--gold);line-height:1.5;">${f.role} — ${f.tagline}</div>
         <p style="margin:0;font-size:14px;line-height:1.72;">${f.bio}</p>
         <div class="codex-card" style="background:var(--bg);font-size:13px;line-height:1.65;">
-          <strong style="color:var(--accent);">⚡ 歷史轉折點</strong>：${f.turningPoint}
+          <strong style="color:var(--accent);">歷史轉折點</strong>：${f.turningPoint}
         </div>
         <div class="stack-sm">
           <button type="button" id="mf-roleplay" class="enter-btn" style="width:100%;">
-            🎭 開啟伴讀導師：同 ${f.name} 穿越對話 →
+            🎭 同 ${f.name} 對話 →
           </button>
           ${f.relatedChapterId && onOpenChapter ? `
             <button type="button" id="mf-chapter" class="icon-btn gold-edge" style="width:100%;padding:10px 14px;border-radius:12px;">
-              📖 閱讀相關章節 →
+              📖 閱讀章節 →
             </button>
           ` : ''}
         </div>

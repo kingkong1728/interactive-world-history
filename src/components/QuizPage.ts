@@ -48,7 +48,7 @@ export function mountQuizPage(container: HTMLElement, opts: QuizPageOpts): () =>
       <div class="quiz-wrap">
         <div class="quiz-top-row">
           <div class="quiz-title-badge">🎲 趣味測驗</div>
-          <span class="quiz-mastered">累計已掌握 ${mastered.size} / ${order.length}</span>
+          <span class="quiz-mastered">${mastered.size} / ${order.length}</span>
         </div>
 
         <div class="quiz-dots-row">
@@ -59,7 +59,7 @@ export function mountQuizPage(container: HTMLElement, opts: QuizPageOpts): () =>
             const cls = isCur ? 'is-cur' : isOk ? 'is-ok' : isBad ? 'is-bad' : '';
             return `<button type="button" data-qdot="${i}" class="quiz-dot ${cls}">${i + 1}</button>`;
           }).join('')}
-          <button id="q-redraw" type="button" class="quiz-redraw-btn">🔄 重抽 ${order.length} 題</button>
+          <button id="q-redraw" type="button" class="quiz-redraw-btn">🔄 重抽</button>
         </div>
 
         <div class="quiz-question">${q.q}</div>
@@ -90,13 +90,13 @@ export function mountQuizPage(container: HTMLElement, opts: QuizPageOpts): () =>
         </div>
 
         ${hintOpen && !isChecked ? `
-          <div class="quiz-feedback is-hint">💡 提示：${q.hint}</div>
+          <div class="quiz-feedback is-hint">💡 ${q.hint}</div>
         ` : ''}
 
         ${isChecked ? `
           <div class="quiz-feedback ${sel === q.answer ? 'is-ok' : 'is-bad'}">
             <strong style="color:${sel === q.answer ? 'var(--ok)' : 'var(--accent)'};">
-              ${sel === q.answer ? '✓ 答啱喇！' : '✕ 差少少！'}
+              ${sel === q.answer ? '答啱喇！' : '差少少！'}
             </strong> ${q.explain}
           </div>
         ` : ''}
@@ -109,7 +109,7 @@ export function mountQuizPage(container: HTMLElement, opts: QuizPageOpts): () =>
         ` : ''}
 
         <details style="margin-top:4px;background:var(--bg-2);border-radius:14px;padding:10px 13px;">
-          <summary style="font-size:12px;font-weight:700;color:var(--ink-muted);cursor:pointer;">📚 本章參考書目核對（點擊展開）</summary>
+          <summary style="font-size:12px;font-weight:700;color:var(--ink-muted);cursor:pointer;">📚 參考書目</summary>
           <ul style="margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.65;color:var(--ink-muted);">
             ${chapter.bibliography.map((b) => `<li>${b}</li>`).join('')}
           </ul>

@@ -15,21 +15,17 @@ export function openThreadsModal(onJump: (tid: string, polityId?: string) => voi
   dlg.innerHTML = `
     <div class="dialog-surface">
       <div class="dialog-header">
-        <div>
-          <div class="font-mono" style="font-size:11px;color:var(--gold);letter-spacing:0.14em;">CROSS-CIVILIZATION CHAINS</div>
-          <h3 id="dlg-threads-title" class="serif-title" style="margin:3px 0 0;font-size:18px;font-weight:700;">🔗 六大跨地區貫穿脈絡</h3>
-        </div>
-        <button type="button" id="mth-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;">✕</button>
+        <h3 id="dlg-threads-title" class="serif-title" style="margin:0;font-size:18px;font-weight:700;">貫穿脈絡</h3>
+        <button type="button" id="mth-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;" aria-label="關閉">✕</button>
       </div>
       <div class="dialog-body stack-sm">
         ${Object.values(THREADS).map((th) => `
-          <button type="button" data-mth="${th.id}" class="codex-card gold-bdr" style="text-align:left;width:100%;display:flex;flex-direction:column;gap:5px;">
-            <div class="flex-between">
+          <button type="button" data-mth="${th.id}" class="select-row" style="padding:12px 13px;display:flex;flex-direction:column;gap:5px;">
+            <div class="flex-between" style="width:100%;gap:8px;">
               <span style="font-size:14.5px;font-weight:700;color:var(--gold);">${th.name}</span>
-              <span class="font-mono" style="font-size:11.5px;color:var(--ink-muted);">Era ${th.era}</span>
+              <span class="font-mono" style="font-size:11.5px;color:var(--ink-muted);">E${th.era}</span>
             </div>
-            <div style="font-size:12.5px;line-height:1.58;color:var(--ink-muted);">${th.summary}</div>
-            <div style="font-size:11.5px;font-weight:700;color:var(--accent);">
+            <div style="font-size:11.5px;font-weight:700;color:var(--ink-muted);">
               ${th.nodes.map((id) => POLITY_MAP[id] ? POLITY_MAP[id].icon + POLITY_MAP[id].short : '').filter(Boolean).join(' · ')} →
             </div>
           </button>
@@ -98,48 +94,46 @@ export function openToolboxModal(): void {
     dlg!.innerHTML = `
       <div class="dialog-surface">
         <div class="dialog-header">
-          <div>
-            <div class="font-mono" style="font-size:11px;color:var(--gold);letter-spacing:0.14em;">HISTORICAL TOOLBOX</div>
-            <h3 id="dlg-toolbox-title" class="serif-title" style="margin:3px 0 0;font-size:18px;font-weight:700;">🧭 中西紀年與平行工具箱</h3>
-          </div>
-          <button type="button" id="mtb-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;">✕</button>
+          <h3 id="dlg-toolbox-title" class="serif-title" style="margin:0;font-size:18px;font-weight:700;">歷史工具箱</h3>
+          <button type="button" id="mtb-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;" aria-label="關閉">✕</button>
         </div>
 
         <div class="dialog-body stack-md">
-          <div class="seg-tabs" style="grid-template-columns:1fr 1fr;">
-            <button type="button" id="tb-t1" class="${tab === 'sync' ? 'is-active' : ''}">🕰️ 中西紀年轉換器</button>
-            <button type="button" id="tb-t2" class="${tab === 'parallel' ? 'is-active' : ''}">📜 東西平行大事記</button>
+          <div class="seg-tabs" role="tablist" style="grid-template-columns:1fr 1fr;">
+            <button type="button" role="tab" id="tb-t1" aria-selected="${tab === 'sync'}" class="${tab === 'sync' ? 'is-active' : ''}">紀年轉換</button>
+            <button type="button" role="tab" id="tb-t2" aria-selected="${tab === 'parallel'}" class="${tab === 'parallel' ? 'is-active' : ''}">東西平行</button>
           </div>
 
           ${tab === 'sync' ? `
             <div class="stack-md">
-              <div class="codex-card stack-sm">
+              <div class="codex-card stack-sm" style="background:var(--bg);">
                 <div class="flex-between">
-                  <span style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">輸入或拖動任何年份（負數＝公元前）</span>
+                  <span style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">年份</span>
                   <span class="font-mono" style="font-size:14px;font-weight:700;color:var(--gold);">${yrLabel}</span>
                 </div>
                 <div class="flex-row" style="gap:8px;">
-                  <input id="tb-yr-input" type="number" min="-3200" max="2026" value="${yearVal}" style="width:110px;padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-family:var(--font-mono);font-weight:700;" />
-                  <input id="tb-yr-slider" type="range" min="-3200" max="2026" value="${yearVal}" class="codex-slider" style="flex:1;" />
+                  <input id="tb-yr-input" type="number" min="-3200" max="2026" value="${yearVal}" style="width:104px;padding:7px 10px;border-radius:10px;border:none;background:var(--bg-2);font-family:var(--font-mono);font-weight:700;" />
+                  <input id="tb-yr-slider" type="range" min="-3200" max="2026" value="${yearVal}" class="codex-slider" style="flex:1;" aria-label="選擇年份" />
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:5px;">
-                  ${[-1177, -49, 830, 1433, 1453, 1853, 1969].map((y) => `
-                    <button type="button" data-qyr="${y}" class="pill-chip" style="font-size:11px;padding:3px 9px;">${y < 0 ? '前' + Math.abs(y) : y}</button>
-                  `).join('')}
+                  ${[-1177, -49, 830, 1433, 1453, 1853, 1969].map((y) => {
+                    const active = yearVal === y;
+                    return `<button type="button" data-qyr="${y}" class="pill-chip is-live ${active ? 'is-active' : ''}" aria-pressed="${active}" style="font-size:11.5px;padding:4px 10px;">${y < 0 ? '前' + Math.abs(y) : y}</button>`;
+                  }).join('')}
                 </div>
               </div>
 
               <div class="stack-sm">
-                <div class="codex-card gold-bdr" style="border-left:3.5px solid var(--accent);">
-                  <div style="font-size:11.5px;font-weight:700;color:var(--accent);">🐉 東亞／中國同期</div>
+                <div class="codex-card" style="background:var(--bg);">
+                  <div style="font-size:11.5px;font-weight:700;color:var(--accent);">東亞／中國</div>
                   <div style="font-size:14.5px;font-weight:700;margin-top:3px;">${match.china}</div>
                 </div>
-                <div class="codex-card" style="border-left:3.5px solid var(--gold);">
-                  <div style="font-size:11.5px;font-weight:700;color:var(--gold);">🌙 中東／地中海東岸同期</div>
+                <div class="codex-card" style="background:var(--bg);">
+                  <div style="font-size:11.5px;font-weight:700;color:var(--gold);">中東／地中海</div>
                   <div style="font-size:14.5px;font-weight:700;margin-top:3px;">${match.mideast}</div>
                 </div>
-                <div class="codex-card" style="border-left:3.5px solid var(--accent-2);">
-                  <div style="font-size:11.5px;font-weight:700;color:var(--accent-2);">🏛️ 歐洲／西方同期</div>
+                <div class="codex-card" style="background:var(--bg);">
+                  <div style="font-size:11.5px;font-weight:700;color:var(--accent-2);">歐洲／西方</div>
                   <div style="font-size:14.5px;font-weight:700;margin-top:3px;">${match.west}</div>
                 </div>
               </div>
@@ -147,11 +141,11 @@ export function openToolboxModal(): void {
           ` : `
             <div class="stack-sm">
               ${PARALLEL_MILESTONES.map((m) => `
-                <div class="codex-card" style="padding:11px 12px;">
+                <div class="codex-card" style="padding:11px 12px;background:var(--bg);">
                   <div class="font-mono" style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:5px;">${m.yr}</div>
                   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;line-height:1.55;">
-                    <div style="padding:7px 9px;border-radius:9px;background:var(--bg);"><strong style="color:var(--accent);">東亞</strong><br/>${m.east}</div>
-                    <div style="padding:7px 9px;border-radius:9px;background:var(--bg);"><strong style="color:var(--accent-2);">歐亞西端</strong><br/>${m.west}</div>
+                    <div style="padding:7px 9px;border-radius:9px;background:var(--bg-2);"><strong style="color:var(--accent);">東亞</strong><br/>${m.east}</div>
+                    <div style="padding:7px 9px;border-radius:9px;background:var(--bg-2);"><strong style="color:var(--accent-2);">歐亞西端</strong><br/>${m.west}</div>
                   </div>
                 </div>
               `).join('')}
@@ -187,7 +181,7 @@ export function openToolboxModal(): void {
 // =========================================================================
 interface ChatMsg { role: 'user' | 'assistant'; text: string; }
 const tutorHistory: ChatMsg[] = [
-  { role: 'assistant', text: '你好！我係你嘅《互動世界史》伴讀導師。無論你想追問任何國家嘅歷史轉折、核對史料爭議，定係撳下面膠囊同「凱撒／鄭和／花拉子米」穿越對話，隨時問我！' }
+  { role: 'assistant', text: '你好！想問任何歷史問題、核對史料，或者揀下面膠囊同歷史人物對話都可以。' }
 ];
 
 export function openTutorModal(contextHint?: string, prefillPrompt?: string): void {
@@ -221,7 +215,7 @@ export function openTutorModal(contextHint?: string, prefillPrompt?: string): vo
       await new Promise((r) => setTimeout(r, 320));
       tutorHistory.push({
         role: 'assistant',
-        text: `（離線示範回覆）你問到「${q.slice(0, 28)}⋯」——本 App 支援自備 Gemini 或 OpenAI API Key 進行即時深度對話同歷史人物穿越扮演！你可以撳右上角「🔑 設定 Key」輸入自己嘅密鑰（只會儲存在你本機瀏覽器，絕唔會包含喺備份碼或傳去任何第三方伺服器）。`
+        text: `（離線示範）你問到「${q.slice(0, 28)}⋯」。撳右上角「🔑 設定 Key」輸入 Gemini 或 OpenAI Key 即可即時對話。`
       });
       sending = false;
       render();
@@ -274,25 +268,22 @@ export function openTutorModal(contextHint?: string, prefillPrompt?: string): vo
     dlg!.innerHTML = `
       <div class="dialog-surface" style="height:82dvh;">
         <div class="dialog-header">
-          <div>
-            <div class="font-mono" style="font-size:11px;color:var(--gold);">HISTORY AI COMPANION</div>
-            <h3 id="dlg-tutor-title" class="serif-title" style="margin:3px 0 0;font-size:18px;font-weight:700;">✨ 歷史伴讀導師（支援穿越對話）</h3>
-          </div>
+          <h3 id="dlg-tutor-title" class="serif-title" style="margin:0;font-size:18px;font-weight:700;">✦ AI 伴讀</h3>
           <div class="flex-row" style="gap:6px;">
-            <button type="button" id="ai-toggle-key" class="icon-btn ${hasKey ? 'gold-edge' : ''}" style="font-size:11.5px;">🔑 ${hasKey ? '已設 Key' : '設定 Key'}</button>
-            <button type="button" id="ai-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;">✕</button>
+            <button type="button" id="ai-toggle-key" class="icon-btn ${hasKey ? 'gold-edge' : ''}" style="font-size:11.5px;">🔑 ${hasKey ? '已設 Key' : 'Key'}</button>
+            <button type="button" id="ai-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;" aria-label="關閉">✕</button>
           </div>
         </div>
 
         ${showKeyBox ? `
-          <div style="padding:12px 16px;border-bottom:1px solid var(--border-soft);background:var(--bg);" class="stack-sm">
-            <div style="font-size:12px;color:var(--ink-muted);">自備密鑰只儲存在本機瀏覽器（備份匯出時絕對隔離唔會外洩）：</div>
+          <div style="padding:10px 16px;background:var(--bg);" class="stack-sm">
+            <div style="font-size:12px;color:var(--ink-muted);">僅儲存在本機</div>
             <div class="flex-row" style="gap:6px;">
-              <select id="ai-prov" style="padding:6px 8px;border-radius:9px;border:1px solid var(--border-soft);background:var(--bg-2);font-size:12px;">
+              <select id="ai-prov" style="padding:7px 8px;border-radius:10px;border:none;background:var(--bg-2);font-size:12px;">
                 <option value="gemini" ${store.ai.provider === 'gemini' ? 'selected' : ''}>Gemini</option>
                 <option value="openai" ${store.ai.provider === 'openai' ? 'selected' : ''}>OpenAI</option>
               </select>
-              <input id="ai-key" type="password" value="${store.ai.apiKey}" placeholder="貼上 API Key⋯" style="flex:1;padding:6px 10px;border-radius:9px;border:1px solid var(--border-soft);background:var(--bg-2);font-size:12px;" />
+              <input id="ai-key" type="password" value="${store.ai.apiKey}" placeholder="API Key⋯" style="flex:1;padding:7px 10px;border-radius:10px;border:none;background:var(--bg-2);font-size:12px;" />
               <button type="button" id="ai-save-key" class="icon-btn primary">儲存</button>
             </div>
           </div>
@@ -300,21 +291,21 @@ export function openTutorModal(contextHint?: string, prefillPrompt?: string): vo
 
         <div id="ai-chat-log" class="dialog-body thin-scroll stack-sm" style="flex:1;">
           ${tutorHistory.map((m) => `
-            <div style="max-width:88%;align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};padding:10px 13px;border-radius:15px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;background:${m.role === 'user' ? 'var(--accent)' : 'var(--bg)'};color:${m.role === 'user' ? '#fff' : 'var(--ink)'};border:1px solid ${m.role === 'user' ? 'transparent' : 'var(--border-soft)'};">
+            <div style="max-width:88%;align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};padding:10px 13px;border-radius:15px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;background:${m.role === 'user' ? 'var(--accent)' : 'var(--bg)'};color:${m.role === 'user' ? '#fff' : 'var(--ink)'};">
               ${m.text}
             </div>
           `).join('')}
-          ${sending ? `<div style="font-size:12.5px;color:var(--gold);padding:4px;">⏳ 正在翻查史冊思考回覆⋯</div>` : ''}
+          ${sending ? `<div style="font-size:12.5px;color:var(--gold);padding:4px;">思考中⋯</div>` : ''}
         </div>
 
-        <div style="padding:10px 14px 14px;border-top:1px solid var(--border-soft);background:var(--bg);" class="stack-sm">
+        <div style="padding:10px 14px 14px;background:var(--bg);" class="stack-sm">
           <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;" class="thin-scroll">
             ${quickPrompts.map((qp, i) => `
-              <button type="button" data-qp="${i}" class="pill-chip" style="font-size:11.5px;">${qp.label}</button>
+              <button type="button" data-qp="${i}" class="pill-chip is-live" style="font-size:11.5px;">${qp.label}</button>
             `).join('')}
           </div>
           <form id="ai-form" class="flex-row" style="gap:8px;">
-            <input id="ai-input" type="text" value="${inputVal.replace(/"/g, '&quot;')}" placeholder="問任何歷史問題，或者叫導師扮演歷史人物⋯" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-2);font-size:13.5px;" />
+            <input id="ai-input" type="text" value="${inputVal.replace(/"/g, '&quot;')}" placeholder="輸入問題⋯" style="flex:1;padding:10px 12px;border-radius:12px;border:none;background:var(--bg-2);font-size:13.5px;" />
             <button type="submit" class="enter-btn" style="padding:10px 16px;" ${sending ? 'disabled' : ''}>送出</button>
           </form>
         </div>
@@ -328,7 +319,7 @@ export function openTutorModal(contextHint?: string, prefillPrompt?: string): vo
       const key = (dlg!.querySelector('#ai-key') as HTMLInputElement).value;
       store.saveAiConfig({ provider: prov, apiKey: key, model: prov === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini' });
       showKeyBox = false;
-      showToast('已安全儲存 API Key 於本機！');
+      showToast('已儲存 API Key');
       render();
     });
     dlg!.querySelectorAll<HTMLButtonElement>('[data-qp]').forEach((b) => {
@@ -366,68 +357,51 @@ export function openSettingsModal(onChange?: () => void): void {
     dlg!.innerHTML = `
       <div class="dialog-surface">
         <div class="dialog-header">
-          <div>
-            <div class="font-mono" style="font-size:11px;color:var(--gold);letter-spacing:0.14em;">READER PREFERENCES</div>
-            <h3 id="dlg-settings-title" class="serif-title" style="margin:3px 0 0;font-size:18px;font-weight:700;">⚙️ 閱讀設定與進度備份</h3>
-          </div>
-          <button type="button" id="ms-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;">✕</button>
+          <h3 id="dlg-settings-title" class="serif-title" style="margin:0;font-size:18px;font-weight:700;">設定</h3>
+          <button type="button" id="ms-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;" aria-label="關閉">✕</button>
         </div>
 
         <div class="dialog-body stack-md">
           <!-- Theme Toggle -->
           <div class="stack-sm">
-            <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">紙張與夜間主題</div>
-            <div class="seg-tabs" style="grid-template-columns:1fr 1fr;">
-              <button type="button" data-th="dark" class="${s.theme === 'dark' ? 'is-active' : ''}">🌙 深夜檔案館</button>
-              <button type="button" data-th="light" class="${s.theme === 'light' ? 'is-active' : ''}">☀️ 日間暖紙</button>
+            <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">主題</div>
+            <div class="seg-tabs" role="group" aria-label="主題" style="grid-template-columns:1fr 1fr;background:var(--bg);">
+              <button type="button" data-th="dark" aria-pressed="${s.theme === 'dark'}" class="${s.theme === 'dark' ? 'is-active' : ''}">🌙 深夜</button>
+              <button type="button" data-th="light" aria-pressed="${s.theme === 'light'}" class="${s.theme === 'light' ? 'is-active' : ''}">☀️ 暖紙</button>
             </div>
           </div>
 
           <!-- 4-Level Font Scale -->
           <div class="stack-sm">
-            <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">內文字體大小（4 級無痛閱讀）</div>
-            <div class="seg-tabs" style="grid-template-columns:repeat(4,1fr);">
+            <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">字體大小</div>
+            <div class="seg-tabs" role="group" aria-label="字體大小" style="grid-template-columns:repeat(4,1fr);background:var(--bg);">
               ${(['sm','md','lg','xl'] as FontScale[]).map((sc) => {
                 const lbl = sc === 'sm' ? '小' : sc === 'md' ? '標準' : sc === 'lg' ? '大' : '特大';
-                return `<button type="button" data-fs="${sc}" class="${s.fontScale === sc ? 'is-active' : ''}">${lbl}</button>`;
+                return `<button type="button" data-fs="${sc}" aria-pressed="${s.fontScale === sc}" class="${s.fontScale === sc ? 'is-active' : ''}">${lbl}</button>`;
               }).join('')}
             </div>
           </div>
 
           <!-- Haptics Toggle -->
-          <div class="codex-card flex-between">
-            <div>
-              <div style="font-size:13.5px;font-weight:700;">📳 觸感微震動回饋</div>
-              <div style="font-size:12px;color:var(--ink-muted);">翻頁、拖動時代滑桿與解鎖泥板時提供輕微震動</div>
-            </div>
-            <button type="button" id="ms-haptics" class="pill-chip ${s.haptics ? 'is-active' : ''}">${s.haptics ? '已開啟' : '已關閉'}</button>
+          <div class="codex-card flex-between" style="background:var(--bg);">
+            <span style="font-size:13.5px;font-weight:700;">觸感震動</span>
+            <button type="button" id="ms-haptics" class="toggle-pill ${s.haptics ? 'is-on' : ''}" aria-pressed="${s.haptics}">${s.haptics ? '● 開' : '○ 關'}</button>
           </div>
 
           <!-- Pure Offline Export/Import Progress Backup Code -->
-          <div class="codex-card gold-bdr stack-sm">
-            <div style="font-size:13.5px;font-weight:700;color:var(--gold);">💾 離線閱讀進度備份碼（換機無憂）</div>
-            <div style="font-size:12px;color:var(--ink-muted);line-height:1.55;">
-              所有進度都儲存在本機瀏覽器。匯出備份碼即可喺另一部手機／iPad 還原（<strong>安全隔離：絕唔會包含你嘅 AI API Key</strong>）。
-            </div>
+          <div class="codex-card stack-sm" style="background:var(--bg);">
+            <div style="font-size:13.5px;font-weight:700;color:var(--gold);">進度備份</div>
             <div class="flex-row" style="gap:8px;">
-              <button type="button" id="ms-export" class="icon-btn gold-edge">📤 產生並複製備份碼</button>
-              <button type="button" id="ms-import" class="icon-btn">📥 貼上還原</button>
+              <button type="button" id="ms-export" class="icon-btn gold-edge">📤 匯出</button>
+              <button type="button" id="ms-import" class="icon-btn">📥 還原</button>
             </div>
-            <textarea id="ms-backup-box" rows="2" placeholder="備份碼會顯示喺呢度，或者貼上舊備份碼再撳「貼上還原」⋯" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-soft);background:var(--bg);font-family:var(--font-mono);font-size:11.5px;resize:none;">${backupCode}</textarea>
+            <textarea id="ms-backup-box" rows="2" placeholder="貼上備份碼⋯" style="width:100%;padding:8px 10px;border-radius:10px;border:none;background:var(--bg-2);font-family:var(--font-mono);font-size:11.5px;resize:none;">${backupCode}</textarea>
           </div>
 
-          <!-- App Version & Update (WCAG 2.5.1 Accessible Fallback for Pull-to-Refresh) -->
-          <div class="codex-card stack-sm">
-            <div class="flex-between" style="gap:8px;">
-              <div style="font-size:13.5px;font-weight:700;">↻ 版本與更新</div>
-              <span class="font-mono pill-chip" style="padding:3px 9px;font-size:11.5px;color:var(--gold);border-color:var(--border);">${APP_VERSION}</span>
-            </div>
-            <div style="font-size:12px;color:var(--ink-muted);line-height:1.55;">
-              喺任何畫面頂端輕輕下拉即可檢查更新；亦可以直接撳下面掣手動檢查並套用最新版本（閱讀進度同 3D 收藏唔會遺失）。
-            </div>
-            <div>
-              <button type="button" id="ms-check-update" class="icon-btn gold-edge" style="min-height:38px;padding:8px 14px;">↻ 檢查並更新 App</button>
-            </div>
+          <!-- App Version & Update -->
+          <div class="codex-card flex-between" style="background:var(--bg);gap:8px;">
+            <span style="font-size:13.5px;font-weight:700;">版本 <span class="font-mono" style="color:var(--gold);margin-left:4px;">${APP_VERSION}</span></span>
+            <button type="button" id="ms-check-update" class="icon-btn gold-edge" style="min-height:36px;padding:7px 14px;">↻ 檢查更新</button>
           </div>
         </div>
       </div>
@@ -456,8 +430,8 @@ export function openSettingsModal(onChange?: () => void): void {
     dlg!.querySelector('#ms-export')!.addEventListener('click', async () => {
       backupCode = store.exportBackupCode();
       render();
-      try { await navigator.clipboard.writeText(backupCode); showToast('✓ 已複製閱讀進度備份碼！'); }
-      catch { showToast('已產生備份碼，請手動複製！'); }
+      try { await navigator.clipboard.writeText(backupCode); showToast('已複製備份碼'); }
+      catch { showToast('已產生備份碼'); }
     });
     dlg!.querySelector('#ms-import')!.addEventListener('click', () => {
       const val = (dlg!.querySelector('#ms-backup-box') as HTMLTextAreaElement).value;
@@ -510,16 +484,12 @@ export function openReaderTocModal(opts: {
       const color = tocDotColor(p.kind, storyCounter);
       if (p.kind === 'story') storyCounter++;
       const isCur = idx === currentPageIdx;
-      const safeTitle = p.kind === 'lab' ? '🧩 神秘文物修復實驗室' : p.kind === 'quiz' ? `🎲 ${p.heading}` : p.heading;
-      const sub = p.kind === 'lab' ? '動手拼合出土殘片' : p.sublabel;
+      const safeTitle = p.kind === 'lab' ? '🧩 神秘文物修復' : p.kind === 'quiz' ? `🎲 ${p.heading}` : p.heading;
       return `
-        <button type="button" data-rtoc-pg="${idx}" class="codex-card ${isCur ? 'gold-bdr' : ''}" style="width:100%;text-align:left;background:${isCur ? 'var(--bg-3)' : 'var(--bg)'};padding:10px 12px;display:flex;align-items:center;gap:10px;">
-          <span style="width:10px;height:10px;border-radius:999px;background:${color};flex-shrink:0;"></span>
-          <div style="min-width:0;flex:1;">
-            <div class="truncate" style="font-size:13.5px;font-weight:700;color:${isCur ? 'var(--gold)' : 'var(--ink)'};">${idx + 1}. ${safeTitle}</div>
-            <div class="truncate" style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">${sub}</div>
-          </div>
-          ${isCur ? '<span class="pill-chip is-gold" style="font-size:11px;padding:2px 8px;">目前</span>' : ''}
+        <button type="button" data-rtoc-pg="${idx}" class="select-row ${isCur ? 'is-active' : ''}" style="background:${isCur ? 'var(--gold-soft)' : 'var(--bg)'};padding:11px 12px;display:flex;align-items:center;gap:10px;">
+          <span style="width:9px;height:9px;border-radius:999px;background:${color};flex-shrink:0;"></span>
+          <span class="truncate" style="min-width:0;flex:1;font-size:13.5px;font-weight:700;color:${isCur ? 'var(--gold)' : 'var(--ink)'};">${idx + 1}. ${safeTitle}</span>
+          ${isCur ? '<span class="sel-badge">目前</span>' : ''}
         </button>
       `;
     }).join('');
@@ -530,7 +500,7 @@ export function openReaderTocModal(opts: {
       return `
         <div class="stack-sm" style="gap:6px;">
           <div class="flex-between" style="padding:2px 4px;gap:8px;">
-            <span class="serif-title" style="font-size:13px;font-weight:700;color:var(--gold);">Era ${era} · ${ERAS[era].name}</span>
+            <span class="serif-title" style="font-size:13px;font-weight:700;color:var(--gold);">E${era} · ${ERAS[era].name}</span>
             <span class="font-mono" style="font-size:11px;color:var(--ink-muted);">${ERAS[era].span}</span>
           </div>
           ${eraChapters.map((c) => {
@@ -538,14 +508,11 @@ export function openReaderTocModal(opts: {
             const isCur = c.id === chapter.id;
             const isDone = completedSet.has(c.id);
             return `
-              <button type="button" data-rtoc-ch="${c.id}" class="codex-card ${isCur ? 'gold-bdr' : ''}" style="width:100%;text-align:left;background:${isCur ? 'var(--bg-3)' : 'var(--bg)'};padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <div style="min-width:0;flex:1;">
-                  <div class="truncate" style="font-size:13.5px;font-weight:700;color:${isCur ? 'var(--gold)' : 'var(--ink)'};">${pol?.icon ?? '📜'} ${c.title}</div>
-                  <div class="font-mono truncate" style="font-size:11px;color:var(--ink-muted);margin-top:2px;">${c.yearLabel} · ${c.regionLabel}</div>
-                </div>
-                <span style="font-size:11.5px;font-weight:700;white-space:nowrap;color:${isDone ? 'var(--ok)' : isCur ? 'var(--gold)' : 'var(--ink-muted)'};">
-                  ${isCur ? '閱讀中' : isDone ? '✓ 已完成' : '前往 →'}
-                </span>
+              <button type="button" data-rtoc-ch="${c.id}" class="select-row ${isCur ? 'is-active' : ''}" style="background:${isCur ? 'var(--gold-soft)' : 'var(--bg)'};padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="truncate" style="min-width:0;flex:1;font-size:13.5px;font-weight:700;color:${isCur ? 'var(--gold)' : 'var(--ink)'};">${pol?.icon ?? '📜'} ${c.title}</span>
+                ${isCur
+                  ? '<span class="sel-badge">閱讀中</span>'
+                  : `<span style="font-size:11.5px;font-weight:700;white-space:nowrap;color:${isDone ? 'var(--ok)' : 'var(--ink-muted)'};">${isDone ? '已讀' : '→'}</span>`}
               </button>
             `;
           }).join('')}
@@ -556,23 +523,19 @@ export function openReaderTocModal(opts: {
     dlg!.innerHTML = `
       <div class="dialog-surface">
         <div class="dialog-header">
-          <div style="min-width:0;">
-            <div class="font-mono" style="font-size:11px;color:var(--gold);letter-spacing:0.14em;">BOOK DIRECTORY & TOOLS</div>
-            <h3 id="dlg-rtoc-title" class="serif-title truncate" style="margin:3px 0 0;font-size:18px;font-weight:700;">📖 ${chapter.title}</h3>
-          </div>
+          <h3 id="dlg-rtoc-title" class="serif-title truncate" style="margin:0;font-size:18px;font-weight:700;min-width:0;">${chapter.title}</h3>
           <button type="button" id="rtoc-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;flex-shrink:0;" aria-label="關閉目錄">✕</button>
         </div>
 
         <div class="dialog-body stack-md">
-          <!-- Pinned Quick Actions (Atlas + Toolbox) -->
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" id="rtoc-back-atlas" class="icon-btn" style="padding:10px 10px;border-radius:12px;">🗺️ 返回時代輿圖</button>
-            <button type="button" id="rtoc-toolbox" class="icon-btn gold-edge" style="padding:10px 10px;border-radius:12px;">🧭 歷史工具箱</button>
+            <button type="button" id="rtoc-back-atlas" class="icon-btn" style="padding:10px;border-radius:12px;background:var(--bg);">🗺️ 時代輿圖</button>
+            <button type="button" id="rtoc-toolbox" class="icon-btn gold-edge" style="padding:10px;border-radius:12px;">🧭 工具箱</button>
           </div>
 
-          <div class="seg-tabs" style="grid-template-columns:1fr 1fr;">
-            <button type="button" id="rtoc-tab-pages" class="${tab === 'pages' ? 'is-active' : ''}" style="white-space:nowrap;">📄 本章頁數 (${chapter.pages.length})</button>
-            <button type="button" id="rtoc-tab-book" class="${tab === 'book' ? 'is-active' : ''}" style="white-space:nowrap;">📚 全書 (${completedCount}/${CHAPTERS.length})</button>
+          <div class="seg-tabs" role="tablist" style="grid-template-columns:1fr 1fr;background:var(--bg);">
+            <button type="button" role="tab" id="rtoc-tab-pages" aria-selected="${tab === 'pages'}" class="${tab === 'pages' ? 'is-active' : ''}" style="white-space:nowrap;">📄 本章 (${chapter.pages.length})</button>
+            <button type="button" role="tab" id="rtoc-tab-book" aria-selected="${tab === 'book'}" class="${tab === 'book' ? 'is-active' : ''}" style="white-space:nowrap;">📚 全書 (${completedCount}/${CHAPTERS.length})</button>
           </div>
 
           <div class="stack-sm">

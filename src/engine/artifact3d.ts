@@ -562,9 +562,9 @@ export function mountArtifactLab3D(
       <div id="iwh-lab-pill" class="lab3d-top-pill ${startAssembled ? 'is-done' : ''}"></div>
       <div id="iwh-lab-fb" class="lab3d-feedback"></div>
       <div class="lab3d-cam-bar">
-        <button id="iwh-cam-ccw" type="button" class="stage-cam-btn">↺ 轉底盤 90°</button>
-        <button id="iwh-cam-reset" type="button" class="stage-cam-btn" style="display:${startAssembled ? 'inline-flex' : 'none'};">🎯 回正面</button>
-        <button id="iwh-cam-cw" type="button" class="stage-cam-btn">↻ 轉底盤 90°</button>
+        <button id="iwh-cam-ccw" type="button" class="stage-cam-btn">↺ 90°</button>
+        <button id="iwh-cam-reset" type="button" class="stage-cam-btn" style="display:${startAssembled ? 'inline-flex' : 'none'};">🎯 正面</button>
+        <button id="iwh-cam-cw" type="button" class="stage-cam-btn">↻ 90°</button>
       </div>
     </div>
     <div id="iwh-lab-dock" class="lab3d-dock-wrap"></div>
@@ -596,8 +596,8 @@ export function mountArtifactLab3D(
     const allDone = done === total;
 
     pillEl.textContent = allDone
-      ? '👆 修復完成 · 用手指自由 360° 細賞'
-      : `已拼合：${done} / ${total} 件組件`;
+      ? '修復完成 · 360° 細賞'
+      : `已拼合 ${done} / ${total}`;
     pillEl.classList.toggle('is-done', allDone);
     resetViewBtn.style.display = allDone ? 'inline-flex' : 'none';
 
@@ -637,25 +637,19 @@ export function mountArtifactLab3D(
             const isSel = selectedPid === p.id && !ps.snapped;
             const al = !ps.snapped && isAligned(ps);
             const cls = ps.snapped ? 'is-done' : isSel ? (al ? 'is-aligned' : 'is-sel') : '';
-            return `<button type="button" class="piece-chip ${cls}" data-pid="${p.id}">${ps.snapped ? '✓ ' : ''}${mysteryLabel(idx)}</button>`;
+            return `<button type="button" class="piece-chip ${cls}" data-pid="${p.id}">${mysteryLabel(idx)}</button>`;
           }).join('')}
         </div>
         <div class="rot-bar">
-          <button id="iwh-rot-yaw" type="button" class="rot-btn">↔ 組件橫轉 90°</button>
-          <button id="iwh-rot-pitch" type="button" class="rot-btn">↕ 組件豎轉 90°</button>
+          <button id="iwh-rot-yaw" type="button" class="rot-btn">↔ 橫轉</button>
+          <button id="iwh-rot-pitch" type="button" class="rot-btn">↕ 豎轉</button>
           <button id="iwh-reset-dock" type="button" class="rot-btn is-icon" title="重新開始">↺</button>
         </div>
         <div style="font-size:11.5px;font-weight:700;color:${selAligned ? 'var(--ok)' : 'var(--gold)'};">
           ${selAligned
-            ? `✓ 「${selLabel}」方向啱位！按住右下組件拖向發光接駁位`
-            : `🔄 先將「${selLabel}」轉到同中央藍圖一致，再拖過去磁吸`}
+            ? `「${selLabel}」已對齊，拖去發光位`
+            : `先轉正「${selLabel}」再拖過去`}
         </div>
-      </div>
-      <div style="padding:2px 2px 0;">
-        <h2 style="margin:0;font-size:18px;font-weight:800;">🔍 神秘出土文物 · 碎片修復中</h2>
-        <p style="margin:5px 0 0;font-size:13px;line-height:1.58;color:var(--ink-muted);">
-          請從殘片輪廓同紋理推測佢嘅原本面貌：轉動底盤觀察藍圖，再將 ${total} 件碎片逐一對準扣合，完成修復即刻揭曉真身！
-        </p>
       </div>
     `;
 
@@ -681,7 +675,7 @@ export function mountArtifactLab3D(
     store.haptic(10);
     if (axis === 'yaw') ps.yawStep += 1;
     else ps.pitchStep += 1;
-    if (isAligned(ps)) showNote('✓ 方向已對齊底盤！直接拖向發光點磁吸');
+    if (isAligned(ps)) showNote('已對齊底盤，拖向發光點磁吸');
     renderDock();
   }
 

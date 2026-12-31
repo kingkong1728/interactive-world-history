@@ -12,22 +12,18 @@ export function mountDebatesView(root: HTMLElement, opts: DebatesViewOpts): () =
     root.innerHTML = `
       <div class="atlas-shell folio-next">
         <header class="top-bar">
-          <button id="deb-back" type="button" class="icon-btn">← 返輿圖</button>
-          <div class="serif-title" style="font-weight:700;font-size:16px;letter-spacing:0.12em;">⚖️ 歷史思辨廳</div>
-          <span class="font-mono" style="font-size:12px;color:var(--gold);">${Object.keys(store.progress.debateVotes).length}/${DEBATES.length} 已表態</span>
+          <button id="deb-back" type="button" class="icon-btn">← 輿圖</button>
+          <div class="serif-title" style="font-weight:700;font-size:16px;letter-spacing:0.12em;">思辨廳</div>
+          <span class="font-mono" style="font-size:12px;color:var(--gold);">${Object.keys(store.progress.debateVotes).length}/${DEBATES.length}</span>
         </header>
 
         <div class="atlas-content thin-scroll" style="max-width:860px;">
-          <div class="codex-card" style="font-size:13px;line-height:1.65;color:var(--ink-muted);">
-            歷史唔止背年份，更重要係睇清唔同史家點解會有唔同解讀！選出你最信服嘅立場，解鎖史學界點評與出處。
-          </div>
-
           ${DEBATES.map((d) => {
             const voted = store.progress.debateVotes[d.id];
             return `
               <article class="codex-card gold-bdr stack-md">
                 <div>
-                  <div class="font-mono" style="font-size:11.5px;color:var(--gold);">ERA ${d.era} · ${ERAS[d.era].name}</div>
+                  <div class="font-mono" style="font-size:11.5px;color:var(--gold);">E${d.era} · ${ERAS[d.era].name}</div>
                   <h2 class="serif-title" style="margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.4;">${d.title}</h2>
                   <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink-muted);">${d.context}</p>
                 </div>
@@ -37,10 +33,12 @@ export function mountDebatesView(root: HTMLElement, opts: DebatesViewOpts): () =
                     const isMine = voted === s.id;
                     return `
                       <button type="button" data-deb="${d.id}" data-side="${s.id}"
-                        style="text-align:left;padding:12px;border-radius:14px;border:1.5px solid ${isMine ? 'var(--gold)' : 'var(--border-soft)'};background:${isMine ? 'rgba(228,183,96,0.14)' : 'var(--bg-2)'};display:flex;flex-direction:column;gap:5px;">
-                        <div class="flex-between">
+                        class="select-row ${isMine ? 'is-active' : ''}"
+                        aria-pressed="${isMine}"
+                        style="padding:12px;background:${isMine ? 'var(--gold-soft)' : 'var(--bg)'};display:flex;flex-direction:column;gap:5px;">
+                        <div class="flex-between" style="width:100%;gap:8px;">
                           <span style="font-size:12.5px;font-weight:700;color:${isMine ? 'var(--gold)' : 'var(--ink)'};">${s.label}</span>
-                          ${isMine ? '<span style="font-size:11px;font-weight:700;color:var(--gold);">✓ 你嘅立場</span>' : '<span style="font-size:11px;color:var(--ink-muted);">點擊支持</span>'}
+                          ${isMine ? '<span class="sel-badge">已選</span>' : ''}
                         </div>
                         <div style="font-size:13.5px;font-weight:700;">${s.thesis}</div>
                         <div style="font-size:12px;line-height:1.58;color:var(--ink-muted);">${s.evidence}</div>
@@ -50,15 +48,15 @@ export function mountDebatesView(root: HTMLElement, opts: DebatesViewOpts): () =
                 </div>
 
                 ${voted ? `
-                  <div style="padding:11px 13px;border-radius:12px;background:var(--bg-2);border-left:3px solid var(--ok);font-size:12.5px;line-height:1.65;">
-                    <strong style="color:var(--ok);">📚 史學界綜合點評</strong>：${d.historianNote}
+                  <div style="padding:11px 13px;border-radius:12px;background:var(--ok-soft);font-size:12.5px;line-height:1.65;">
+                    <strong style="color:var(--ok);">史學界點評</strong>：${d.historianNote}
                     <div style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">參考書目：${d.source}</div>
                   </div>
                 ` : ''}
 
                 ${d.relatedChapterId ? `
                   <div class="flex-between">
-                    <button type="button" data-dch="${d.relatedChapterId}" class="pill-chip is-gold">📖 深入閱讀相關章節 →</button>
+                    <button type="button" data-dch="${d.relatedChapterId}" class="pill-chip is-gold">📖 閱讀相關章節 →</button>
                   </div>
                 ` : ''}
               </article>

@@ -100,7 +100,7 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
               <span>${pageIdx + 1} / ${total}</span>
             </button>
             <button id="rd-next" type="button" class="pill-next">
-              ${pageIdx === total - 1 ? '完成返輿圖 ✓' : '下一頁 →'}
+              ${pageIdx === total - 1 ? '完成返輿圖' : '下一頁 →'}
             </button>
           </div>
         </div>
@@ -140,26 +140,19 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
           </div>
           <div style="padding:10px 18px;" class="stack-md">
             <div class="codex-card gold-bdr stack-sm" style="padding:18px;background:linear-gradient(145deg,rgba(96,165,250,0.12),var(--bg-2));">
-              <div style="font-size:36px;">🔒</div>
-              <div style="font-size:18px;font-weight:800;">神秘文明文物 · 3D 精雕排期中</div>
-              <div style="font-size:12.5px;color:var(--gold);font-weight:700;">🔨 ${ch.regionLabel} 專屬 3D 紋理文物逐批度身訂造中</div>
-              <p style="margin:4px 0 0;font-size:13.5px;line-height:1.68;color:var(--ink-muted);">
-                完成精雕後即可喺度逐件拼合出土殘片、鑑定真身並永久收藏。
-              </p>
+              <div style="font-size:34px;">🔒</div>
+              <div style="font-size:17px;font-weight:800;">3D 文物精雕排期中</div>
             </div>
-            <div class="stack-sm">
-              <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">✨ 想即刻試玩已完成嘅 3D 紋理文物修復？</div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                ${PLAYABLE_ARTIFACTS.map((a) => {
-                  const targetCh = CHAPTER_BY_POLITY[a.polityId];
-                  if (!targetCh) return '';
-                  const polShort = POLITY_MAP[a.polityId]?.short ?? '神秘文明';
-                  const btnLabel = store.hasArtifact(a.id)
-                    ? `${a.icon} 重溫：${a.name} →`
-                    : `🧩 試玩：${polShort}出土文物修復 →`;
-                  return `<button type="button" data-try-ch="${targetCh.id}" class="pill-chip is-gold">${btnLabel}</button>`;
-                }).join('')}
-              </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${PLAYABLE_ARTIFACTS.map((a) => {
+                const targetCh = CHAPTER_BY_POLITY[a.polityId];
+                if (!targetCh) return '';
+                const polShort = POLITY_MAP[a.polityId]?.short ?? '神秘文明';
+                const btnLabel = store.hasArtifact(a.id)
+                  ? `${a.icon} ${a.name} →`
+                  : `${polShort}修復 →`;
+                return `<button type="button" data-try-ch="${targetCh.id}" class="pill-chip is-gold">${btnLabel}</button>`;
+              }).join('')}
             </div>
           </div>
         `;
@@ -353,7 +346,7 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
           return;
         }
         clearSwipeVisual(stage, true);
-        showToast('已經係本章最後一頁，撳右下角「完成返輿圖 ✓」');
+        showToast('已經係本章最後一頁，撳右下角「完成返輿圖」');
         return;
       }
       if (dx > 0) {

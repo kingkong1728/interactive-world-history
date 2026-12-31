@@ -14,7 +14,7 @@ export function mountStoryPage(container: HTMLElement, opts: StoryPageOpts): () 
 
   container.innerHTML = `
     <div class="story-head">
-      <div class="story-badge">📖 歷史故事 ${storyNumber}/${storyTotal}</div>
+      <div class="story-badge">故事 ${storyNumber}/${storyTotal}</div>
       <div class="story-meta">${page.sublabel}</div>
     </div>
 
@@ -24,7 +24,6 @@ export function mountStoryPage(container: HTMLElement, opts: StoryPageOpts): () 
         <img src="${page.art}" alt="${page.artCaption ?? page.heading}" draggable="false" />
         <div class="story-fade-bot"></div>
       </div>
-      ${page.artCaption ? `<div class="story-caption">${page.artCaption}</div>` : ''}
     ` : ''}
 
     <div class="story-copy">
@@ -47,7 +46,7 @@ export function mountStoryPage(container: HTMLElement, opts: StoryPageOpts): () 
           ${page.figureIds.map((fid) => {
             const f = FIGURE_MAP[fid];
             return f
-              ? `<button type="button" data-fig="${f.id}" class="fig-chip"><img src="${f.portrait}" alt="" class="fig-chip-avatar" loading="lazy" /><span>${f.name} · ${f.role}</span></button>`
+              ? `<button type="button" data-fig="${f.id}" class="fig-chip"><img src="${f.portrait}" alt="" class="fig-chip-avatar" loading="lazy" /><span>${f.name}</span></button>`
               : '';
           }).join('')}
         </div>

@@ -31,6 +31,12 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     ? opts.initialThreadId
     : (Object.values(THREADS).find((th) => th.era === startEra)?.id ?? null);
 
+  const MIN_ZOOM = 0.85;
+  const MAX_ZOOM = 5.5;
+  const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+  const clampLon = (lo: number) => Math.max(-135, Math.min(165, lo));
+  const clampLat = (la: number) => Math.max(-30, Math.min(62, la));
+
   const st = {
     tab: 'map' as 'map' | 'era' | 'civ',
     era: startEra,
@@ -45,8 +51,6 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     tgtLon: ERAS[startEra].cam.lon,
     tgtLat: ERAS[startEra].cam.lat,
     tgtZoom: ERAS[startEra].cam.zoom,
-    dragging: false,
-    dragStart: null as { x: number; y: number; lon: number; lat: number; moved: boolean } | null,
     t: 0
   };
 
@@ -54,19 +58,19 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
   root.innerHTML = `
     <div class="atlas-shell folio-next">
-      <!-- Slim Single-Row Top Bar (zero duplicate threads button) -->
-      <header class="top-bar has-border">
+      <!-- Slim Single-Row Top Bar -->
+      <header class="top-bar">
         <button id="at-back-cover" type="button" class="icon-btn">← 地球儀</button>
-        <div class="serif-title truncate" style="font-weight:700;font-size:15.5px;letter-spacing:0.12em;">時代輿圖 · 古今列國</div>
+        <div class="serif-title truncate" style="font-weight:700;font-size:15.5px;letter-spacing:0.12em;">時代輿圖</div>
         <button id="at-settings" type="button" class="icon-btn" aria-label="設定">⚙️</button>
       </header>
 
-      <!-- 3-Way Directory Switcher directly beneath top bar (ZERO horizontal scrollbars!) -->
-      <div style="padding:8px 14px 6px;max-width:1080px;width:100%;margin:0 auto;flex-shrink:0;">
-        <div class="seg-tabs" style="grid-template-columns:1fr 1fr 1fr;">
-          <button id="at-tab-map" type="button" class="is-active">🗺️ 時代輿圖</button>
-          <button id="at-tab-era" type="button">📜 6 大時代</button>
-          <button id="at-tab-civ" type="button">🏛️ 古今文明</button>
+      <!-- 3-Way Directory Switcher -->
+      <div style="padding:6px 14px 6px;max-width:1080px;width:100%;margin:0 auto;flex-shrink:0;">
+        <div class="seg-tabs" role="tablist" aria-label="輿圖檢視模式" style="grid-template-columns:1fr 1fr 1fr;">
+          <button id="at-tab-map" type="button" role="tab" aria-selected="true" class="is-active">🗺️ 輿圖</button>
+          <button id="at-tab-era" type="button" role="tab" aria-selected="false">📜 6 時代</button>
+          <button id="at-tab-civ" type="button" role="tab" aria-selected="false">🏛️ 文明</button>
         </div>
       </div>
 
@@ -76,26 +80,26 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
           <div class="atlas-map-box">
             <canvas id="atlas-canvas" class="atlas-canvas"></canvas>
 
-            <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:5px;z-index:10;">
-              <button id="at-zoom-in" type="button" class="icon-btn" style="width:30px;height:30px;padding:0;">+</button>
-              <button id="at-zoom-out" type="button" class="icon-btn" style="width:30px;height:30px;padding:0;">−</button>
-              <button id="at-zoom-reset" type="button" class="icon-btn gold-edge" style="width:30px;height:30px;padding:0;" title="重設視野">◎</button>
+            <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:5px;z-index:10;align-items:center;">
+              <button id="at-zoom-in" type="button" class="icon-btn" style="width:32px;height:32px;padding:0;" aria-label="放大">+</button>
+              <button id="at-zoom-out" type="button" class="icon-btn" style="width:32px;height:32px;padding:0;" aria-label="縮小">−</button>
+              <button id="at-zoom-reset" type="button" class="icon-btn gold-edge" style="width:32px;height:32px;padding:0;" title="重設視野" aria-label="重設視野">◎</button>
+              <span id="at-zoom-badge" class="atlas-zoom-badge font-mono"></span>
             </div>
           </div>
 
-          <!-- Anchored Top-Left Extending Thread Card (outside overflow-hidden map frame) -->
+          <!-- Anchored Top-Left Extending Thread Card -->
           <div id="at-hud-wrap" class="atlas-hud-wrap" data-open="false">
             <button id="at-hud-btn" type="button" class="atlas-hud-btn" aria-expanded="false" aria-controls="at-thread-panel">
               <div class="atlas-hud-head">
                 <span id="at-hud-title" class="serif-title truncate"></span>
                 <span class="atlas-hud-chevron" aria-hidden="true">▾</span>
               </div>
-              <div id="at-hud-sub" class="atlas-hud-sub truncate"></div>
             </button>
             <div id="at-thread-panel" class="atlas-hud-panel hidden">
               <div class="atlas-arc-row">
-                <span style="font-size:12.5px;font-weight:700;">地圖顯示脈絡連線</span>
-                <button id="at-arc-toggle" type="button" class="pill-chip is-active" style="padding:4px 11px;font-size:11.5px;">已開啟</button>
+                <span style="font-size:12.5px;font-weight:700;">脈絡連線</span>
+                <button id="at-arc-toggle" type="button" class="toggle-pill is-on" aria-pressed="true">● 開</button>
               </div>
               <div id="at-thread-list" class="atlas-thread-list thin-scroll"></div>
             </div>
@@ -104,21 +108,18 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
         <!-- Era Switcher Slider -->
         <div class="codex-card stack-sm" style="gap:6px;padding:11px 14px;">
-          <div class="flex-between" style="font-size:12px;font-weight:700;gap:8px;">
-            <span style="color:var(--ink-muted);white-space:nowrap;">時代版圖滑桿</span>
-            <span id="at-era-label" class="font-mono" style="color:var(--gold);white-space:nowrap;"></span>
+          <div class="flex-between" style="font-size:12.5px;font-weight:700;gap:8px;">
+            <span id="at-era-title" style="color:var(--gold);font-weight:800;white-space:nowrap;"></span>
+            <span id="at-era-span" class="font-mono" style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;"></span>
           </div>
-          <input id="at-era-slider" type="range" min="1" max="6" step="1" value="${startEra}" class="codex-slider" aria-label="切換六大時代版圖" />
+          <input id="at-era-slider" type="range" min="1" max="6" step="1" value="${startEra}" class="codex-slider" aria-label="切換時代" />
           <div style="display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:11.5px;color:var(--ink-muted);">
-            <span>遠古</span><span>古典</span><span>中古</span><span>大航海</span><span>工業</span><span>現代</span>
+            <span>遠古</span><span>古典</span><span>中古</span><span>航海</span><span>工業</span><span>現代</span>
           </div>
         </div>
 
         <!-- Quick Tap Strip for Active Era Polities -->
-        <div class="stack-sm" style="gap:6px;">
-          <div id="at-quick-label" style="font-size:12px;font-weight:700;color:var(--ink-muted);"></div>
-          <div id="at-quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-        </div>
+        <div id="at-quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
       </div>
 
       <!-- TAB B: 6 ERAS DIRECTORY -->
@@ -127,7 +128,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
       <!-- TAB C: ANCIENT-TO-MODERN CIVILIZATIONS INDEX -->
       <div id="at-panel-civ" class="atlas-content thin-scroll hidden" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));align-content:start;gap:9px;"></div>
 
-      <!-- Floating Bottom Pill Dock (matches BookReader footer pill) -->
+      <!-- Floating Bottom Pill Dock -->
       <div class="atlas-dock-wrap">
         <div class="atlas-dock-pill">
           <button id="at-dock-vault" type="button" class="is-gold">🏛️ 收藏館${vaultCount ? ` (${vaultCount})` : ''}</button>
@@ -138,14 +139,14 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
       <!-- SLIDE-UP POLITY CHRONICLE DRAWER -->
       <div id="polity-sheet" class="polity-sheet">
-        <div class="flex-between" style="padding:13px 16px 10px;border-bottom:1px solid var(--border-soft);gap:10px;flex-shrink:0;">
+        <div class="flex-between" style="padding:14px 16px 8px;gap:10px;flex-shrink:0;">
           <div style="min-width:0;">
             <div id="ps-region" style="font-size:11.5px;font-weight:700;color:var(--gold);"></div>
             <h2 id="ps-name" class="serif-title truncate" style="margin:2px 0 0;font-size:19px;font-weight:700;"></h2>
           </div>
           <button id="ps-close" type="button" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;" aria-label="關閉檔案">✕</button>
         </div>
-        <div id="ps-body" class="thin-scroll stack-md" style="padding:13px 16px calc(20px + var(--safe-bottom));overflow-y:auto;"></div>
+        <div id="ps-body" class="thin-scroll stack-md" style="padding:8px 16px calc(20px + var(--safe-bottom));overflow-y:auto;"></div>
       </div>
     </div>
   `;
@@ -153,24 +154,25 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
   const canvas = root.querySelector('#atlas-canvas') as HTMLCanvasElement;
   const slider = root.querySelector('#at-era-slider') as HTMLInputElement;
   const sheet = root.querySelector('#polity-sheet') as HTMLElement;
+  const zoomBadge = root.querySelector('#at-zoom-badge') as HTMLElement;
 
   function tok(name: string): string {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
 
-  function geoToAtlas(lon: number, lat: number, w: number, h: number) {
-    const scale = (w / 320) * st.camZoom;
+  function geoToAtlas(lon: number, lat: number, w: number, h: number, lonC = st.camLon, latC = st.camLat, z = st.camZoom) {
+    const scale = (w / 320) * z;
     return {
-      x: w * 0.5 + (lon - st.camLon) * scale,
-      y: h * 0.54 - (lat - st.camLat) * scale * 1.18
+      x: w * 0.5 + (lon - lonC) * scale,
+      y: h * 0.54 - (lat - latC) * scale * 1.18
     };
   }
 
-  function atlasToGeo(px: number, py: number, w: number, h: number) {
-    const scale = (w / 320) * st.camZoom;
+  function atlasToGeo(px: number, py: number, w: number, h: number, lonC = st.camLon, latC = st.camLat, z = st.camZoom) {
+    const scale = (w / 320) * z;
     return {
-      lon: st.camLon + (px - w * 0.5) / scale,
-      lat: st.camLat - (py - h * 0.54) / (scale * 1.18)
+      lon: lonC + (px - w * 0.5) / scale,
+      lat: latC - (py - h * 0.54) / (scale * 1.18)
     };
   }
 
@@ -245,9 +247,9 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     if (pol.era !== st.era) setEra(pol.era, true);
 
     st.selectedPolity = polityId;
-    st.tgtLon = pol.lon;
-    st.tgtLat = pol.lat - 5;
-    st.tgtZoom = pol.isEmpire ? 1.85 : 2.55;
+    st.tgtLon = clampLon(pol.lon);
+    st.tgtLat = clampLat(pol.lat - 5);
+    st.tgtZoom = clampZoom(pol.isEmpire ? 1.85 : 2.55);
 
     const relThreads = Object.values(THREADS).filter((th) => th.nodes.includes(polityId));
     if (relThreads.length > 0 && (!st.activeThread || !THREADS[st.activeThread]?.nodes.includes(polityId))) {
@@ -258,24 +260,19 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     const landLine = LAND_LINES[pol.landLine];
     const chainPols = landLine ? landLine.chain.map((id) => POLITY_MAP[id]).filter(Boolean) : [];
 
-    (root.querySelector('#ps-region') as HTMLElement).textContent =
-      `Era ${pol.era} · ${ERAS[pol.era].name}（${ERAS[pol.era].span}）· ${pol.reg}`;
+    (root.querySelector('#ps-region') as HTMLElement).textContent = `Era ${pol.era} · ${pol.reg}`;
     (root.querySelector('#ps-name') as HTMLElement).textContent = `${pol.icon} ${pol.name}`;
 
     const body = root.querySelector('#ps-body') as HTMLElement;
     body.innerHTML = `
-      <div style="font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:12px;border:1px solid var(--border-soft);background:var(--bg-2);color:var(--ink-muted);">
-        ✨ ${pol.subtitle}
-      </div>
-
       ${chainPols.length > 1 ? `
         <div class="stack-sm" style="gap:6px;">
-          <div style="font-size:12px;font-weight:700;color:var(--gold);">🕰️ 呢塊土地嘅古今演變（一撳穿越時代）</div>
+          <div style="font-size:12px;font-weight:700;color:var(--gold);">古今演變</div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
             ${chainPols.map((cp, idx) => `
-              <button type="button" data-jump-polity="${cp.id}" class="pill-chip ${cp.id === pol.id ? 'is-active' : ''}">
+              <button type="button" data-jump-polity="${cp.id}" class="pill-chip ${cp.live ? 'is-live' : ''} ${cp.id === pol.id ? 'is-active' : ''}" aria-pressed="${cp.id === pol.id}">
                 E${cp.era} ${cp.short}
-              </button>${idx < chainPols.length - 1 ? '<span style="font-size:11px;opacity:0.5;">→</span>' : ''}
+              </button>${idx < chainPols.length - 1 ? '<span style="font-size:11px;opacity:0.45;">→</span>' : ''}
             `).join('')}
           </div>
         </div>
@@ -283,10 +280,10 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
       ${relThreads.length ? `
         <div class="stack-sm" style="gap:6px;">
-          <div style="font-size:12px;font-weight:700;color:var(--gold);">🔗 跨地區貫穿脈絡（點擊高亮地圖連線）</div>
+          <div style="font-size:12px;font-weight:700;color:var(--gold);">跨區脈絡</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${relThreads.map((th) => `
-              <button type="button" data-jump-thread="${th.id}" class="pill-chip ${st.activeThread === th.id ? 'is-active' : ''}">
+              <button type="button" data-jump-thread="${th.id}" class="pill-chip is-live ${st.activeThread === th.id ? 'is-active' : ''}" aria-pressed="${st.activeThread === th.id}">
                 ${th.name}
               </button>
             `).join('')}
@@ -295,21 +292,17 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
       ` : ''}
 
       <div class="stack-sm" style="gap:8px;">
-        <div style="font-size:12px;font-weight:700;color:var(--ink-muted);">本時代故事章節</div>
+        <div style="font-size:12px;font-weight:700;color:var(--ink-muted);">章節</div>
         ${pol.stories.map((s) => {
           const isDone = s.chapterId ? store.progress.completedChapters.includes(s.chapterId) : false;
           return `
             <button type="button" ${s.chapterId ? `data-open-ch="${s.chapterId}"` : 'data-preview-only="1"'}
-              class="codex-card ${s.live ? 'gold-bdr' : ''}"
-              style="width:100%;text-align:left;background:var(--bg-2);display:flex;flex-direction:column;gap:5px;">
-              <div class="flex-between" style="gap:8px;">
-                <span class="font-mono" style="font-size:11.5px;font-weight:700;color:var(--gold);">Era ${pol.era} · ${pol.short}</span>
-                <span style="font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:${s.live ? 'rgba(217,88,67,0.2)' : 'rgba(128,128,128,0.16)'};color:${isDone ? 'var(--ok)' : s.live ? 'var(--accent)' : 'var(--ink-muted)'};">
-                  ${isDone ? '✓ 已完成・重溫 →' : s.live ? '立即閱讀 →' : '獨立章節籌備中'}
-                </span>
-              </div>
-              <div style="font-size:14.5px;font-weight:700;">${s.title}</div>
-              <div style="font-size:12.5px;line-height:1.6;color:var(--ink-muted);">${s.hook}</div>
+              class="select-row ${s.live ? 'is-active' : ''}"
+              style="padding:12px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span style="font-size:14px;font-weight:700;min-width:0;flex:1;">${s.title}</span>
+              <span class="${s.live ? 'sel-badge' : ''}" style="${s.live ? (isDone ? 'background:var(--ok);color:var(--ok-ink);' : '') : 'font-size:11.5px;font-weight:700;color:var(--ink-muted);white-space:nowrap;'}">
+                ${isDone ? '已讀' : s.live ? '立即閱讀 →' : '籌備中'}
+              </span>
             </button>
           `;
         }).join('')}
@@ -330,7 +323,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     });
     body.querySelectorAll<HTMLButtonElement>('[data-preview-only]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        showToast('此國家嘅獨立章節與專屬 3D 文物正逐批度身訂造中！');
+        showToast('此章節正逐批製作中');
       });
     });
 
@@ -353,8 +346,9 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
   function syncArcToggleUI(): void {
     const btn = root.querySelector('#at-arc-toggle') as HTMLButtonElement | null;
     if (!btn) return;
-    btn.textContent = st.showArcs ? '已開啟' : '已隱藏';
-    btn.classList.toggle('is-active', st.showArcs);
+    btn.textContent = st.showArcs ? '● 開' : '○ 關';
+    btn.classList.toggle('is-on', st.showArcs);
+    btn.setAttribute('aria-pressed', String(st.showArcs));
   }
 
   function renderThreadList(): void {
@@ -363,9 +357,11 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     wrap.innerHTML = Object.values(THREADS).map((th) => {
       const active = st.activeThread === th.id;
       return `
-        <button type="button" data-tid="${th.id}" class="atlas-thread-item ${active ? 'is-active' : ''}">
+        <button type="button" data-tid="${th.id}" class="atlas-thread-item ${active ? 'is-active' : ''}" aria-pressed="${active}">
           <span class="truncate">${th.name}</span>
-          <span class="font-mono" style="font-size:11px;color:${active ? 'var(--gold)' : 'var(--ink-muted)'};white-space:nowrap;">E${th.era}${active ? ' (目前)' : ''}</span>
+          ${active
+            ? `<span class="sel-badge font-mono">E${th.era}</span>`
+            : `<span class="font-mono" style="font-size:11px;color:var(--ink-muted);white-space:nowrap;">E${th.era}</span>`}
         </button>
       `;
     }).join('');
@@ -379,14 +375,15 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
   function renderQuickChips(): void {
     const pols = getEraPolities(st.era);
-    (root.querySelector('#at-quick-label') as HTMLElement).textContent =
-      `Era ${st.era}（${ERAS[st.era].name}）活躍政權／國家（共 ${pols.length} 個，點擊即睇）：`;
     const wrap = root.querySelector('#at-quick-chips') as HTMLElement;
-    wrap.innerHTML = pols.map((pol) => `
-      <button type="button" data-pid="${pol.id}" class="pill-chip ${st.selectedPolity === pol.id ? 'is-active' : ''}" style="${pol.live && st.selectedPolity !== pol.id ? 'border-color:var(--gold);' : ''}">
-        ${pol.icon} ${pol.short}${pol.live ? ' ★' : ''}
-      </button>
-    `).join('');
+    wrap.innerHTML = pols.map((pol) => {
+      const sel = st.selectedPolity === pol.id;
+      return `
+        <button type="button" data-pid="${pol.id}" class="pill-chip ${pol.live ? 'is-live' : ''} ${sel ? 'is-active' : ''}" aria-pressed="${sel}">
+          ${pol.icon} ${pol.short}${pol.live ? ' ★' : ''}
+        </button>
+      `;
+    }).join('');
     wrap.querySelectorAll<HTMLButtonElement>('[data-pid]').forEach((b) => {
       b.addEventListener('click', () => openPolitySheet(b.dataset.pid!));
     });
@@ -395,15 +392,10 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
   function updateHUD(): void {
     const th = st.activeThread && THREADS[st.activeThread]?.era === st.era ? THREADS[st.activeThread] : null;
     const eInfo = ERAS[st.era];
-    const cnt = getEraPolities(st.era).length;
     (root.querySelector('#at-hud-title') as HTMLElement).textContent =
       th ? th.name : `Era ${st.era} · ${eInfo.name}`;
-    (root.querySelector('#at-hud-sub') as HTMLElement).textContent = st.threadMenuOpen
-      ? '點擊脈絡即時切換・撳外面收起'
-      : th
-        ? `${st.showArcs ? '' : '（連線已隱藏）'}${th.summary}`
-        : `撳一下切換 6 條脈絡或開關連線（${cnt} 國）`;
-    (root.querySelector('#at-era-label') as HTMLElement).textContent = `ERA ${st.era} · ${eInfo.span}（${cnt} 國）`;
+    (root.querySelector('#at-era-title') as HTMLElement).textContent = `ERA ${st.era} · ${eInfo.name}`;
+    (root.querySelector('#at-era-span') as HTMLElement).textContent = eInfo.span;
   }
 
   function renderDirectoryTabs(): void {
@@ -411,25 +403,18 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     eraPanel.innerHTML = ([1, 2, 3, 4, 5, 6] as EraNum[]).map((eNum) => {
       const info = ERAS[eNum];
       const pols = [...getEraPolities(eNum)].sort((a, b) => Number(b.live) - Number(a.live));
-      const liveCnt = pols.filter((p) => p.live).length;
       return `
         <div class="stack-sm" style="gap:7px;">
           <div class="flex-between" style="padding:2px 4px;gap:8px;">
-            <span class="serif-title truncate" style="font-size:14.5px;font-weight:700;color:var(--gold);white-space:nowrap;">Era ${eNum} · ${info.name}（${liveCnt}/${pols.length} 可讀）</span>
+            <span class="serif-title truncate" style="font-size:14.5px;font-weight:700;color:var(--gold);white-space:nowrap;">Era ${eNum} · ${info.name}</span>
             <span class="font-mono" style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;flex-shrink:0;">${info.span}</span>
           </div>
-          ${pols.map((pol) => {
-            const s0 = pol.stories[0];
-            return `
-              <button type="button" data-dir-pol="${pol.id}" class="codex-card ${pol.live ? 'gold-bdr' : ''}" style="text-align:left;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                <div style="min-width:0;">
-                  <div class="truncate" style="font-size:13.5px;font-weight:700;">${pol.icon} ${pol.name} · ${s0.title}</div>
-                  <div class="truncate" style="font-size:12px;color:var(--ink-muted);margin-top:2px;">${s0.hook}</div>
-                </div>
-                <span style="font-size:11.5px;font-weight:700;white-space:nowrap;color:${pol.live ? 'var(--accent)' : 'var(--ink-muted)'};">${pol.live ? '可閱讀 →' : '預告'}</span>
-              </button>
-            `;
-          }).join('')}
+          ${pols.map((pol) => `
+            <button type="button" data-dir-pol="${pol.id}" class="select-row ${pol.live ? 'is-active' : ''}" style="padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span class="truncate" style="font-size:13.5px;font-weight:700;">${pol.icon} ${pol.name}</span>
+              <span style="font-size:11.5px;font-weight:700;white-space:nowrap;color:${pol.live ? 'var(--gold)' : 'var(--ink-muted)'};">${pol.live ? '閱讀 →' : '預告'}</span>
+            </button>
+          `).join('')}
         </div>
       `;
     }).join('');
@@ -447,10 +432,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
       const liveFirst = chainPols.find((p) => p.live) ?? first;
       return `
         <button type="button" data-civ-pol="${liveFirst.id}" class="codex-card ${hasLive ? 'gold-bdr' : ''}" style="text-align:left;padding:12px;display:flex;flex-direction:column;gap:6px;">
-          <div class="flex-between" style="gap:4px;">
-            <span class="truncate" style="font-size:13px;font-weight:700;">${first.icon}→${last.icon} ${last.short}${hasLive ? ' ★' : ''}</span>
-            <span class="font-mono" style="font-size:11px;color:var(--gold);white-space:nowrap;">${ll.chain.length} 時代</span>
-          </div>
+          <span class="truncate" style="font-size:13.5px;font-weight:700;">${first.icon}→${last.icon} ${last.short}${hasLive ? ' ★' : ''}</span>
           <div style="font-size:11.5px;line-height:1.45;color:var(--ink-muted);">
             ${chainPols.map((p) => p.live ? `<strong style="color:var(--ink);">${p.short}</strong>` : p.short).join(' → ')}
           </div>
@@ -466,7 +448,9 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     st.tab = tab;
     setThreadMenuOpen(false);
     (['map', 'era', 'civ'] as const).forEach((k) => {
-      (root.querySelector(`#at-tab-${k}`) as HTMLElement).classList.toggle('is-active', k === tab);
+      const btn = root.querySelector(`#at-tab-${k}`) as HTMLElement;
+      btn.classList.toggle('is-active', k === tab);
+      btn.setAttribute('aria-selected', String(k === tab));
       (root.querySelector(`#at-panel-${k}`) as HTMLElement).classList.toggle('hidden', k !== tab);
     });
     if (tab !== 'map') sheet.classList.remove('is-open');
@@ -486,12 +470,13 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
       const ctx = canvas.getContext('2d')!;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      st.camLon += (st.tgtLon - st.camLon) * 0.13;
-      st.camLat += (st.tgtLat - st.camLat) * 0.13;
-      st.camZoom += (st.tgtZoom - st.camZoom) * 0.13;
+      st.camLon += (st.tgtLon - st.camLon) * 0.14;
+      st.camLat += (st.tgtLat - st.camLat) * 0.14;
+      st.camZoom += (st.tgtZoom - st.camZoom) * 0.14;
+      zoomBadge.textContent = `${st.camZoom.toFixed(2)}×`;
 
       const isDark = store.settings.theme === 'dark';
-      const gold = tok('--gold'), goldHi = tok('--gold-hi'), accent = tok('--accent'), ink = tok('--ink');
+      const gold = tok('--gold'), goldHi = tok('--gold-hi'), goldInk = tok('--gold-ink'), accent = tok('--accent'), ink = tok('--ink');
 
       const og = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.85);
       og.addColorStop(0, tok('--ocean-b'));
@@ -529,7 +514,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
       const polities = getEraPolities(st.era);
       const activeTh = st.activeThread && THREADS[st.activeThread]?.era === st.era ? THREADS[st.activeThread] : null;
 
-      // Paint active era polities (wide empires first, focal polities cleanly layered on top)
+      // Paint active era polities
       for (const pol of polities) {
         const tint = TINTS[pol.tint] || TINTS.gold;
         const isSel = st.selectedPolity === pol.id;
@@ -548,7 +533,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
             ctx.closePath();
 
             if (isSel) {
-              ctx.fillStyle = isDark ? 'rgba(228,183,96,0.48)' : 'rgba(179,57,42,0.36)';
+              ctx.fillStyle = isDark ? 'rgba(242,184,75,0.46)' : 'rgba(154,99,12,0.34)';
               ctx.fill();
               ctx.strokeStyle = goldHi; ctx.lineWidth = 2.0; ctx.stroke();
             } else if (isHov) {
@@ -606,7 +591,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
         const p = geoToAtlas(pol.lon, pol.lat, w, h);
         if (p.x < 6 || p.x > w - 6 || p.y < 14 || p.y > h - 10) return;
 
-        const col = isSel ? accent : tint.edge;
+        const col = isSel ? gold : tint.edge;
         if (isSel || pol.live || pol.isEmpire) {
           const ring = (st.t * 0.78 + idx * 0.27) % 1;
           ctx.strokeStyle = col; ctx.globalAlpha = (1 - ring) * (isSel ? 0.85 : 0.45); ctx.lineWidth = 1.5;
@@ -615,21 +600,20 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
         ctx.globalAlpha = 1;
         ctx.fillStyle = col;
         ctx.beginPath(); ctx.arc(p.x, p.y, isSel ? 6.2 : (pol.isEmpire ? 5.0 : 4.2), 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.stroke();
         visPins.push({ pol, p, isSel, inTh, tint });
       });
 
-      // Pass 2: 8-candidate collision-free label pills
+      // Pass 2: borderless collision-free label pills
       const placed: { x: number; y: number; w: number; h: number }[] = [];
       const overlaps = (a: typeof placed[0], b: typeof placed[0]) =>
         !(a.x + a.w + 3 < b.x || b.x + b.w + 3 < a.x || a.y + a.h + 3 < b.y || b.y + b.h + 3 < a.y);
 
-      visPins.forEach(({ pol, p, isSel, inTh, tint }) => {
+      visPins.forEach(({ pol, p, isSel }) => {
         const txt = pol.short;
         ctx.font = '700 11px "PingFang HK", sans-serif';
-        const tw = ctx.measureText(txt).width + 11, th = 18;
+        const tw = ctx.measureText(txt).width + 12, th = 19;
         const cands = [
-          { x: p.x - tw / 2, y: p.y - 24 },
+          { x: p.x - tw / 2, y: p.y - 25 },
           { x: p.x - tw / 2, y: p.y + 9 },
           { x: p.x + 9,      y: p.y - th / 2 },
           { x: p.x - tw - 9, y: p.y - th / 2 },
@@ -639,7 +623,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
           { x: p.x - tw - 7, y: p.y - 23 }
         ].map((k) => ({
           x: Math.max(5, Math.min(w - tw - 5, k.x)),
-          y: Math.max(56, Math.min(h - 22, k.y)),
+          y: Math.max(52, Math.min(h - 23, k.y)),
           w: tw,
           h: th
         }));
@@ -648,11 +632,9 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
         if (slot || isSel) {
           const box = slot || cands[0];
           placed.push(box);
-          ctx.fillStyle = isSel ? accent : (isDark ? 'rgba(9,16,28,0.90)' : 'rgba(255,252,244,0.95)');
-          ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 9); ctx.fill();
-          ctx.strokeStyle = isSel ? goldHi : (pol.live || pol.focal || inTh ? tint.edge : tok('--border-soft'));
-          ctx.lineWidth = isSel ? 1.3 : 1; ctx.stroke();
-          ctx.fillStyle = isSel ? '#fff' : ink;
+          ctx.fillStyle = isSel ? gold : (isDark ? 'rgba(9,16,28,0.92)' : 'rgba(255,252,244,0.96)');
+          ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 999); ctx.fill();
+          ctx.fillStyle = isSel ? goldInk : ink;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(txt, box.x + box.w / 2, box.y + box.h / 2 + 0.5);
         }
@@ -708,8 +690,8 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
   root.querySelector('#at-tab-era')!.addEventListener('click', () => setTab('era'));
   root.querySelector('#at-tab-civ')!.addEventListener('click', () => setTab('civ'));
 
-  root.querySelector('#at-zoom-in')!.addEventListener('click', () => { st.tgtZoom = Math.min(5.0, st.tgtZoom * 1.28); });
-  root.querySelector('#at-zoom-out')!.addEventListener('click', () => { st.tgtZoom = Math.max(0.95, st.tgtZoom * 0.78); });
+  root.querySelector('#at-zoom-in')!.addEventListener('click', () => { st.tgtZoom = clampZoom(st.tgtZoom * 1.28); });
+  root.querySelector('#at-zoom-out')!.addEventListener('click', () => { st.tgtZoom = clampZoom(st.tgtZoom * 0.78); });
   root.querySelector('#at-zoom-reset')!.addEventListener('click', () => {
     const cam = ERAS[st.era].cam;
     st.tgtLon = cam.lon; st.tgtLat = cam.lat; st.tgtZoom = cam.zoom;
@@ -725,28 +707,126 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     setEra(Number(slider.value) as EraNum, false);
   });
 
-  canvas.addEventListener('pointerdown', (e) => {
-    st.dragging = true;
-    st.dragStart = { x: e.clientX, y: e.clientY, lon: st.tgtLon, lat: st.tgtLat, moved: false };
-  });
-  canvas.addEventListener('pointermove', (e) => {
+  // Multi-touch Pinch-to-Zoom + Pan + Wheel Zoom
+  const activePointers = new Map<number, { x: number; y: number }>();
+  let panOrigin: { x: number; y: number; lon: number; lat: number; moved: boolean } | null = null;
+  let pinchOrigin: { dist: number; zoom: number; anchorLon: number; anchorLat: number } | null = null;
+  let suppressClick = false;
+  let lastGestureWasMoveOrPinch = false;
+
+  const onPointerDown = (e: PointerEvent) => {
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* noop */ }
     const r = canvas.getBoundingClientRect();
-    const mx = e.clientX - r.left, my = e.clientY - r.top;
-    if (st.dragging && st.dragStart) {
-      const dx = e.clientX - st.dragStart.x, dy = e.clientY - st.dragStart.y;
-      if (Math.hypot(dx, dy) > 5) st.dragStart.moved = true;
-      const scale = (r.width / 320) * st.camZoom;
-      st.tgtLon = Math.max(-135, Math.min(165, st.dragStart.lon - dx / scale));
-      st.tgtLat = Math.max(-30, Math.min(62, st.dragStart.lat + dy / (scale * 1.18)));
-    } else {
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    activePointers.set(e.pointerId, { x, y });
+
+    if (activePointers.size === 1) {
+      pinchOrigin = null;
+      suppressClick = false;
+      panOrigin = { x, y, lon: st.tgtLon, lat: st.tgtLat, moved: false };
+    } else if (activePointers.size === 2) {
+      panOrigin = null;
+      suppressClick = true;
+      lastGestureWasMoveOrPinch = true;
+      const [p1, p2] = Array.from(activePointers.values());
+      const midX = (p1.x + p2.x) * 0.5;
+      const midY = (p1.y + p2.y) * 0.5;
+      const dist = Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      const anchor = atlasToGeo(midX, midY, r.width, r.height, st.camLon, st.camLat, st.camZoom);
+      pinchOrigin = { dist, zoom: st.camZoom, anchorLon: anchor.lon, anchorLat: anchor.lat };
+    }
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left;
+    const my = e.clientY - r.top;
+
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: mx, y: my });
+      if (activePointers.size >= 2 && pinchOrigin) {
+        const [p1, p2] = Array.from(activePointers.values());
+        const dist = Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+        const midX = (p1.x + p2.x) * 0.5;
+        const midY = (p1.y + p2.y) * 0.5;
+        const nextZoom = clampZoom(pinchOrigin.zoom * (dist / pinchOrigin.dist));
+        const nextScale = (r.width / 320) * nextZoom;
+        const newLon = clampLon(pinchOrigin.anchorLon - (midX - r.width * 0.5) / nextScale);
+        const newLat = clampLat(pinchOrigin.anchorLat + (midY - r.height * 0.54) / (nextScale * 1.18));
+        st.camZoom = st.tgtZoom = nextZoom;
+        st.camLon = st.tgtLon = newLon;
+        st.camLat = st.tgtLat = newLat;
+        return;
+      }
+      if (activePointers.size === 1 && panOrigin) {
+        const dx = mx - panOrigin.x;
+        const dy = my - panOrigin.y;
+        if (Math.hypot(dx, dy) > 5) {
+          panOrigin.moved = true;
+          lastGestureWasMoveOrPinch = true;
+        }
+        const scale = (r.width / 320) * st.camZoom;
+        st.tgtLon = clampLon(panOrigin.lon - dx / scale);
+        st.tgtLat = clampLat(panOrigin.lat + dy / (scale * 1.18));
+        return;
+      }
+    }
+
+    if (activePointers.size === 0) {
       st.hoverPolity = hitTestPolity(mx, my, r.width, r.height);
       canvas.style.cursor = st.hoverPolity ? 'pointer' : 'grab';
     }
-  });
-  const onWinUp = () => { st.dragging = false; };
-  window.addEventListener('pointerup', onWinUp);
+  };
+
+  const onPointerEnd = (e: PointerEvent) => {
+    if (!activePointers.has(e.pointerId)) return;
+    if (activePointers.size === 1) {
+      lastGestureWasMoveOrPinch = Boolean(panOrigin?.moved || suppressClick);
+    }
+    activePointers.delete(e.pointerId);
+    if (activePointers.size === 1) {
+      const [rem] = Array.from(activePointers.values());
+      pinchOrigin = null;
+      panOrigin = { x: rem.x, y: rem.y, lon: st.tgtLon, lat: st.tgtLat, moved: true };
+    } else if (activePointers.size === 0) {
+      panOrigin = null;
+      pinchOrigin = null;
+      suppressClick = false;
+    }
+  };
+
+  const onWheel = (e: WheelEvent) => {
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left;
+    const my = e.clientY - r.top;
+    const anchor = atlasToGeo(mx, my, r.width, r.height, st.tgtLon, st.tgtLat, st.tgtZoom);
+    const factor = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022));
+    const nextZoom = clampZoom(st.tgtZoom * factor);
+    const nextScale = (r.width / 320) * nextZoom;
+    st.tgtZoom = nextZoom;
+    st.tgtLon = clampLon(anchor.lon - (mx - r.width * 0.5) / nextScale);
+    st.tgtLat = clampLat(anchor.lat + (my - r.height * 0.54) / (nextScale * 1.18));
+  };
+
+  const onGestureStart = (e: Event) => {
+    e.preventDefault();
+  };
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerEnd);
+  canvas.addEventListener('pointercancel', onPointerEnd);
+  canvas.addEventListener('lostpointercapture', onPointerEnd);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+  canvas.addEventListener('gesturestart', onGestureStart, { passive: false } as AddEventListenerOptions);
+
   canvas.addEventListener('click', (e) => {
-    if (st.dragStart && st.dragStart.moved) return;
+    if (lastGestureWasMoveOrPinch) {
+      lastGestureWasMoveOrPinch = false;
+      return;
+    }
     const r = canvas.getBoundingClientRect();
     const hit = hitTestPolity(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
     if (hit) openPolitySheet(hit);
@@ -763,7 +843,13 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
   return () => {
     cancelAnimationFrame(rafId);
-    window.removeEventListener('pointerup', onWinUp);
+    canvas.removeEventListener('pointerdown', onPointerDown);
+    canvas.removeEventListener('pointermove', onPointerMove);
+    canvas.removeEventListener('pointerup', onPointerEnd);
+    canvas.removeEventListener('pointercancel', onPointerEnd);
+    canvas.removeEventListener('lostpointercapture', onPointerEnd);
+    canvas.removeEventListener('wheel', onWheel);
+    canvas.removeEventListener('gesturestart', onGestureStart);
     document.removeEventListener('click', onDocClick);
     document.removeEventListener('keydown', onDocKey);
   };

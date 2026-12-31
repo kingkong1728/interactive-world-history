@@ -545,13 +545,13 @@ export interface TimelineSnap {
 
 export function getTimelineSnapshot(p: number): TimelineSnap {
   const stops: { p: number; yr: number; era: EraNum; tag: string; msg: string }[] = [
-    { p: 0.00, yr: 2026, era: 6, tag: 'MODERN EARTH · 太空站與萬家燈火', msg: '🛰️ 2026 現代地球：ISS 太空站、衛星群與萬家燈火 — 長按倒流時光' },
-    { p: 0.16, yr: 1969, era: 6, tag: 'ERA 6 · 太空競賽與冷戰', msg: '🚀 衛星剛升空、燈火集中歐美與日港，全球冷戰對峙' },
-    { p: 0.34, yr: 1840, era: 5, tag: 'ERA 5 · 工業蒸氣與大碰撞', msg: '⚙️ 太空重歸寂靜，只剩煤氣燈與蒸氣航道連結東西方' },
-    { p: 0.54, yr: 1433, era: 4, tag: 'ERA 4 · 大航海古銅海圖', msg: '⛵ 萬家燈火消退，化作 32 方位古海圖與鄂圖曼／大明／西葡時代' },
-    { p: 0.72, yr: 830,  era: 3, tag: 'ERA 3 · 絲路與巴格達金脈', msg: '🐪 巴格達智慧宮、拜占庭、耶路撒冷與盛唐長安東西輝映' },
-    { p: 0.87, yr: -49,  era: 2, tag: 'ERA 2 · 古典帝國星圖', msg: '🏛️ 古羅馬、古希臘、猶大耶路撒冷、古波斯與秦漢並立' },
-    { p: 1.00, yr: -3200,era: 1, tag: 'ERA 1 · 遠古文明篝火', msg: '🔥 大地重回漆黑，只餘兩河、埃及、古以色列、愛琴海與華夏篝火' },
+    { p: 0.00, yr: 2026, era: 6, tag: '現代地球', msg: '' },
+    { p: 0.16, yr: 1969, era: 6, tag: '冷戰與太空', msg: '' },
+    { p: 0.34, yr: 1840, era: 5, tag: '工業時代', msg: '' },
+    { p: 0.54, yr: 1433, era: 4, tag: '大航海', msg: '' },
+    { p: 0.72, yr: 830,  era: 3, tag: '絲路與盛唐', msg: '' },
+    { p: 0.87, yr: -49,  era: 2, tag: '古典帝國', msg: '' },
+    { p: 1.00, yr: -3200,era: 1, tag: '遠古文明', msg: '' },
   ];
   let idx = 0;
   for (let i = 0; i < stops.length - 1; i++) {
@@ -563,7 +563,7 @@ export function getTimelineSnapshot(p: number): TimelineSnap {
   const yr = Math.round(a.yr + (b.yr - a.yr) * frac);
   const yearText = yr > 0 ? `${yr} CE` : `前 ${Math.abs(yr)} 年`;
   const cur = frac > 0.55 ? b : a;
-  return { year: yr, yearText, era: cur.era, tag: cur.tag, msg: cur.msg };
+  return { year: yr, yearText, era: cur.era, tag: cur.tag, msg: '' };
 }
 
 export interface CoverMountOpts {
@@ -581,8 +581,8 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
 
       <div class="cover-hud-top">
         <div style="min-width:0;flex:1;">
-          <div id="cover-era-tag" class="truncate" style="font-size:11.5px;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--cyan);">
-            MODERN EARTH · 太空站與萬家燈火
+          <div id="cover-era-tag" class="truncate" style="font-size:12px;font-weight:700;letter-spacing:0.10em;color:var(--cyan);">
+            現代地球
           </div>
           <div id="cover-year-big" class="font-mono" style="font-size:32px;font-weight:700;line-height:1.15;margin-top:2px;">
             2026 CE
@@ -590,47 +590,35 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
         </div>
         <div class="flex-row" style="gap:6px;flex-shrink:0;">
           <button id="btn-reset-2026" type="button" class="icon-btn gold-edge hidden">↺ 2026</button>
-          <button id="btn-cover-settings" type="button" class="icon-btn" aria-label="設定">⚙️ 設定</button>
+          <button id="btn-cover-settings" type="button" class="icon-btn" style="width:36px;height:36px;padding:0;border-radius:999px;" aria-label="設定">⚙️</button>
         </div>
       </div>
 
       <div class="cover-bottom-dock">
         <div class="cover-inner">
-          <div id="cover-moment-badge" style="padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg-glass);backdrop-filter:blur(12px);font-size:12.5px;font-weight:600;text-align:center;">
-            🛰️ 2026 現代地球：ISS 太空站、衛星群與萬家燈火 — 長按倒流時光
-          </div>
-
-          <div class="stack-sm" style="gap:4px;">
-            <input id="cover-time-slider" type="range" min="0" max="1000" value="1000" class="codex-slider" aria-label="時間軸滑桿（左=前3200遠古，右=2026現代）" />
+          <div class="stack-sm" style="gap:5px;">
+            <input id="cover-time-slider" type="range" min="0" max="1000" value="1000" class="codex-slider" aria-label="時間軸滑桿" />
             <div class="flex-between font-mono" style="font-size:11.5px;color:var(--ink-muted);">
-              <span>前3200 遠古</span>
-              <span>830 絲路</span>
-              <span>1433 大航海</span>
-              <span>1840 工業</span>
-              <span>2026 現代</span>
+              <span>前3200</span>
+              <span>830</span>
+              <span>1433</span>
+              <span>1840</span>
+              <span>2026</span>
             </div>
           </div>
 
           <div style="text-align:center;margin-top:2px;">
-            <div class="gilded-rule" style="width:110px;margin:0 auto 6px;"></div>
-            <h1 class="serif-title gold-foil" style="margin:0;font-size:32px;font-weight:900;letter-spacing:0.16em;">互動世界史</h1>
-            <p style="margin:4px 0 0;font-size:12.5px;letter-spacing:0.1em;color:var(--ink-muted);">
-              古帝國 ↔ 現代列國動態演變 × 博物館水粉插畫 × 權威書目
-            </p>
+            <div class="gilded-rule" style="width:104px;margin:0 auto 7px;"></div>
+            <h1 class="serif-title gold-foil" style="margin:0;font-size:33px;font-weight:900;letter-spacing:0.16em;">互動世界史</h1>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button id="btn-hold-rewind" type="button" class="hold-btn">
-              <span>⏳</span><span id="hold-btn-label">按住時光倒流</span>
-            </button>
-            <button id="btn-enter-era" type="button" class="enter-btn">
-              進入世界輿圖 →
-            </button>
-          </div>
+          <button id="btn-enter-era" type="button" class="enter-btn" style="width:100%;padding:13px 16px;font-size:14.5px;">
+            進入世界輿圖 →
+          </button>
 
           ${lastCh ? `
-            <button id="btn-resume-ch" type="button" class="icon-btn gold-edge" style="width:100%;padding:9px 12px;border-radius:12px;">
-              📖 繼續上次閱讀進度 →
+            <button id="btn-resume-ch" type="button" class="icon-btn gold-edge" style="width:100%;padding:10px 12px;border-radius:12px;">
+              📖 繼續閱讀 →
             </button>
           ` : ''}
         </div>
@@ -640,7 +628,6 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
 
   const canvas = root.querySelector('#cover-canvas') as HTMLCanvasElement;
   const slider = root.querySelector('#cover-time-slider') as HTMLInputElement;
-  const holdBtn = root.querySelector('#btn-hold-rewind') as HTMLButtonElement;
   const enterBtn = root.querySelector('#btn-enter-era') as HTMLButtonElement;
   const resetBtn = root.querySelector('#btn-reset-2026') as HTMLButtonElement;
   const settingsBtn = root.querySelector('#btn-cover-settings') as HTMLButtonElement;
@@ -648,12 +635,10 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
 
   const st = {
     rewindP: 0, // 0 = 2026 Modern (RIGHT), 1 = 3200 BCE Ancient (LEFT)
-    holding: false,
     fastForward: false,
     globeLon: 72,
     dragging: false,
     lastX: 0,
-    startY: 0,
     t: 0,
     texFade: 0,
     texturesReady: false,
@@ -684,12 +669,9 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     const tagEl = root.querySelector('#cover-era-tag') as HTMLElement;
     tagEl.textContent = snap.tag;
     tagEl.style.color = st.rewindP < 0.22 ? tok('--cyan') : tok('--gold');
-    (root.querySelector('#cover-moment-badge') as HTMLElement).textContent = snap.msg;
     slider.value = String(Math.round((1 - st.rewindP) * 1000));
     resetBtn.classList.toggle('hidden', st.rewindP < 0.04);
     enterBtn.textContent = st.rewindP < 0.05 ? '進入世界輿圖 →' : `進入 Era ${snap.era} 輿圖 →`;
-    (root.querySelector('#hold-btn-label') as HTMLElement).textContent =
-      st.holding ? '正在時光倒流⋯' : st.rewindP >= 0.99 ? '已抵遠古文明' : '按住時光倒流';
   }
 
   function drawISS(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, alpha: number): void {
@@ -823,11 +805,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     const snap = getTimelineSnapshot(p);
     const curYear = snap.year;
 
-    if (st.holding && st.rewindP < 1) {
-      st.rewindP = Math.min(1, st.rewindP + 0.0046);
-      st.globeLon -= 1.25;
-      updateHUD();
-    } else if (st.fastForward && st.rewindP > 0) {
+    if (st.fastForward && st.rewindP > 0) {
       st.rewindP = Math.max(0, st.rewindP - 0.025);
       st.globeLon += 2.2;
       if (st.rewindP === 0) st.fastForward = false;
@@ -1025,7 +1003,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     // Rewind progress ring
     if (p > 0.005) {
       ctx.strokeStyle = tok('--gold-hi');
-      ctx.lineWidth = st.holding ? 3.2 : 2.1;
+      ctx.lineWidth = 2.2;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(cx, cy, R * 1.12, -Math.PI / 2, -Math.PI / 2 - p * Math.PI * 2, true);
@@ -1053,51 +1031,20 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     rafId = requestAnimationFrame(draw);
   }
 
-  // Interactive events
-  let holdTimer: number | null = null;
-  const startHold = (e: PointerEvent) => {
-    e.preventDefault();
-    st.fastForward = false;
-    st.holding = true;
-    holdBtn.classList.add('is-holding');
-    store.haptic(14);
-    updateHUD();
-  };
-  const stopHold = () => {
-    if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = null; }
-    if (!st.holding) return;
-    st.holding = false;
-    holdBtn.classList.remove('is-holding');
-    updateHUD();
-  };
-  const onWinUp = () => { stopHold(); st.dragging = false; };
-
-  holdBtn.addEventListener('pointerdown', startHold);
+  // Interactive events (drag globe horizontally, slider controls era)
+  const onWinUp = () => { st.dragging = false; };
   window.addEventListener('pointerup', onWinUp);
   window.addEventListener('pointercancel', onWinUp);
 
   canvas.addEventListener('pointerdown', (e) => {
     st.dragging = true;
     st.lastX = e.clientX;
-    st.startY = e.clientY;
     st.fastForward = false;
-    holdTimer = window.setTimeout(() => {
-      st.holding = true;
-      holdBtn.classList.add('is-holding');
-      store.haptic(14);
-      updateHUD();
-    }, 180);
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!st.dragging) return;
     const dx = e.clientX - st.lastX;
-    const dy = e.clientY - st.startY;
-    if (Math.abs(dy) > 10 && holdTimer) {
-      window.clearTimeout(holdTimer);
-      holdTimer = null;
-    }
-    if (Math.abs(dx) > 4) {
-      if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = null; }
+    if (Math.abs(dx) > 2) {
       st.globeLon -= dx * 0.55;
       st.lastX = e.clientX;
     }
@@ -1111,7 +1058,6 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
 
   resetBtn.addEventListener('click', () => {
     st.fastForward = true;
-    st.holding = false;
     store.haptic(10);
   });
 

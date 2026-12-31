@@ -1,7 +1,7 @@
 import { showToast, store } from '../state';
 
 /** Must match CACHE_NAME = 'iwh-codex-<APP_VERSION>' in public/sw.js (checked by scripts/check.mjs). */
-export const APP_VERSION = 'v6';
+export const APP_VERSION = 'v7';
 
 const PTR_READY_PX = 60;
 const PTR_MAX_PX = 96;
@@ -133,7 +133,7 @@ export async function checkAndUpdateApp(opts: { source?: 'ptr' | 'button' | 'ban
       await Promise.all(keys.filter((k) => k.startsWith('iwh-codex-')).map((k) => caches.delete(k)));
     }
 
-    setPtrVisual(true, { loading: true, ready: true, text: '✓ 已找到最新狀態，正在重新載入⋯' });
+    setPtrVisual(true, { loading: true, ready: true, text: '已找到最新狀態，正在重新載入⋯' });
     await new Promise((r) => window.setTimeout(r, 260));
     window.location.reload();
   } catch {
@@ -194,7 +194,7 @@ export function initAppUpdater(): void {
   let activeScroller: HTMLElement | null = null;
 
   const isIgnoredTarget = (target: HTMLElement): boolean => {
-    if (target.closest('.atlas-map-box, .atlas-hud-wrap, .lab3d-stage, input, textarea, select, button.hold-btn, [data-no-ptr]')) {
+    if (target.closest('.atlas-map-box, .atlas-hud-wrap, .lab3d-stage, input, textarea, select, [data-no-ptr]')) {
       return true;
     }
     if (document.querySelector('.polity-sheet.is-open') && !target.closest('.top-bar')) {
