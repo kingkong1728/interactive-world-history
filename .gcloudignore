@@ -2,6 +2,9 @@
 AGENTS.md
 .env*
 node_modules/
+public/
+src/
+scripts/
 .next/cache/
 node_modules/.cache/
 .cache/

@@ -53,9 +53,10 @@ export interface EraMeta {
 }
 
 export interface ChapterPage {
-  kind: 'story' | 'lab' | 'quiz';
+  kind: 'story' | 'lab' | 'debate' | 'quiz';
   heading: string;
   sublabel: string;
+  debateId?: string;
   art?: string;
   artCaption?: string;
   /** Concise short-copy paragraph(s) — 1 focused insight per page (《互動物理學》 grammar) */

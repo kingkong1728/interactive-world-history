@@ -1,8 +1,13 @@
 import type { Chapter } from '../../types';
 import { CH4_OTTOMAN } from './era4_ottoman';
 import { CH4_ITALY } from './era4_italy';
-
 import { CH4_IBERIA } from './era4_iberia';
+import { CH4_SAFAVID } from './era4_safavid';
+import { CH4_MUGHAL } from './era4_mughal';
+import { CH4_AMERICAS } from './era4_americas';
+import { CH4_HRE } from './era4_hre';
+import { CH4_EDO } from './era4_edo';
+import { CH4_JOSEON } from './era4_joseon';
 export const ERA4_CHAPTERS: Chapter[] = [
   {
     id: 'ch4-zhenghe',
@@ -179,5 +184,11 @@ export const ERA4_CHAPTERS: Chapter[] = [
   },
   CH4_OTTOMAN,
   CH4_ITALY,
-  CH4_IBERIA
+  CH4_IBERIA,
+  CH4_SAFAVID,
+  CH4_MUGHAL,
+  CH4_AMERICAS,
+  CH4_HRE,
+  CH4_EDO,
+  CH4_JOSEON
 ];

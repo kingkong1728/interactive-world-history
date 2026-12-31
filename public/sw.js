@@ -1,4 +1,4 @@
-const CACHE_NAME = 'iwh-codex-v10';
+const CACHE_NAME = 'iwh-codex-v11';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -26,6 +26,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Bypass SW caching completely for Vite dev modules, HMR timestamps, and sw.js itself
+  if (
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/node_modules/') ||
+    url.pathname.endsWith('/sw.js') ||
+    url.searchParams.has('t') ||
+    url.searchParams.has('import') ||
+    url.searchParams.has('direct')
+  ) {
+    return;
+  }
+
   const isHtmlNav =
     event.request.mode === 'navigate' ||
     url.pathname === '/' ||
@@ -46,6 +59,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Network-First for JS/CSS/JSON so code updates never stay stuck behind stale cache
+  const isCodeOrData = /\.(js|mjs|ts|css|json)(\?|$)/i.test(url.pathname + url.search);
+  if (isCodeOrData) {
+    event.respondWith(
+      fetch(new Request(event.request, { cache: 'no-cache' }))
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-First / Stale-While-Revalidate for static media, images, and fonts
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)

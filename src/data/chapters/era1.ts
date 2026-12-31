@@ -2,6 +2,8 @@ import type { Chapter } from '../../types';
 import { CH1_SUMER } from './era1_sumer';
 import { CH1_SHANG } from './era1_shang';
 import { CH1_INDUS } from './era1_indus';
+import { CH1_GREECE } from './era1_greece';
+import { CH1_ISRAEL } from './era1_israel';
 
 export const ERA1_CHAPTERS: Chapter[] = [
   {
@@ -179,5 +181,7 @@ export const ERA1_CHAPTERS: Chapter[] = [
   },
   CH1_SUMER,
   CH1_SHANG,
-  CH1_INDUS
+  CH1_INDUS,
+  CH1_GREECE,
+  CH1_ISRAEL
 ];

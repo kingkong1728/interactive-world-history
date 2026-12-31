@@ -1,7 +1,7 @@
 import { showToast, store } from '../state';
 
 /** Must match CACHE_NAME = 'iwh-codex-<APP_VERSION>' in public/sw.js (checked by scripts/check.mjs). */
-export const APP_VERSION = 'v10';
+export const APP_VERSION = 'v11';
 
 const PTR_READY_PX = 60;
 const PTR_MAX_PX = 96;
@@ -144,6 +144,25 @@ export async function checkAndUpdateApp(opts: { source?: 'ptr' | 'button' | 'ban
     const remoteVer = swText.match(/CACHE_NAME\s*=\s*'iwh-codex-([^']+)'/)?.[1] ?? APP_VERSION;
     const hasPendingSw = Boolean(reg && (reg.installing || reg.waiting));
 
+    // In Vite dev / test-build preview, always flush stale caches and reload to pull latest local edits
+    if ((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV) {
+      if (reg?.waiting) {
+        reg.waiting.postMessage('SKIP_WAITING');
+      } else if (reg?.installing) {
+        const worker = reg.installing;
+        await waitForWorkerTransition(worker, 1200);
+        if (worker.state === 'installed') worker.postMessage('SKIP_WAITING');
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter((k) => k.startsWith('iwh-codex-')).map((k) => caches.delete(k)));
+      }
+      setPtrVisual(true, { loading: true, ready: true, text: '✨ 測試預覽已同步最新版本，重新載入中⋯' });
+      await new Promise((r) => window.setTimeout(r, 260));
+      window.location.reload();
+      return;
+    }
+
     // Already on the latest version: show crisp inline confirmation without reloading the page!
     if (remoteVer === APP_VERSION && !hasPendingSw) {
       setPtrVisual(true, { status: true, ready: true, text: `✓ 已是最新版本 (${APP_VERSION})` });
@@ -190,12 +209,21 @@ export function initAppUpdater(): void {
   // Register Service Worker & detect newly installed versions
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     let activeReg: ServiceWorkerRegistration | undefined;
+    let reloading = false;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+
     const quietCheck = () => {
       activeReg?.update().catch(() => {});
     };
 
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').then((reg) => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
         activeReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) {
           revealUpdateBanner();

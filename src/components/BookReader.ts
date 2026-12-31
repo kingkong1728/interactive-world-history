@@ -1,9 +1,11 @@
 import { getArtifact, PLAYABLE_ARTIFACTS } from '../data/artifacts';
 import { CHAPTER_BY_POLITY, CHAPTER_MAP } from '../data/chapters';
+import { DEBATE_BY_CHAPTER, DEBATE_MAP } from '../data/debates';
 import { POLITY_MAP } from '../data/polities';
 import { mountArtifactLab3D } from '../engine/artifact3d';
 import { showToast, store } from '../state';
 import type { Chapter, ChapterPage, EraNum } from '../types';
+import { mountDebatePage } from './DebatePage';
 import { mountQuizPage } from './QuizPage';
 import { mountStoryPage } from './StoryPage';
 
@@ -12,6 +14,7 @@ export interface BookReaderOpts {
   onBackAtlas: (era: EraNum) => void;
   onOpenChapter: (chapterId: string) => void;
   onOpenVault: () => void;
+  onOpenDebates: () => void;
   onJumpThread: (threadId: string, polityId: string) => void;
   onOpenFigure: (figureId: string) => void;
   onOpenToc: (chapter: Chapter, currentPageIdx: number, onJumpPage: (idx: number) => void) => void;
@@ -21,9 +24,10 @@ export interface BookReaderOpts {
 }
 
 const KIND_META: Record<ChapterPage['kind'], { label: string; color: string }> = {
-  story: { label: '歷史故事', color: 'var(--seg-gold)' },
-  lab:   { label: '神秘文物修復', color: 'var(--seg-purple)' },
-  quiz:  { label: '趣味測驗', color: 'var(--seg-green)' }
+  story:  { label: '歷史故事', color: 'var(--seg-gold)' },
+  lab:    { label: '神秘文物修復', color: 'var(--seg-purple)' },
+  debate: { label: '史學思辨', color: 'var(--seg-coral)' },
+  quiz:   { label: '趣味測驗', color: 'var(--seg-green)' }
 };
 
 interface SegGroup {
@@ -180,6 +184,14 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
             if (labIdx >= 0) store.recordPage(targetId, labIdx);
             opts.onOpenChapter(targetId);
           });
+        });
+      }
+    } else if (page.kind === 'debate') {
+      const debate = (page.debateId ? DEBATE_MAP[page.debateId] : undefined) ?? DEBATE_BY_CHAPTER[ch.id];
+      if (debate) {
+        cleanupPage = mountDebatePage(stage, {
+          debate,
+          onOpenDebates: opts.onOpenDebates
         });
       }
     } else if (page.kind === 'quiz') {

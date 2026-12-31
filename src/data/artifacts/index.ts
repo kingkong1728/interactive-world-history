@@ -1,13 +1,129 @@
 import type { ArtifactSpec, EraNum } from '../../types';
+import { ABADAN_REFINERY_VALVE_ARTIFACT } from './abadanRefineryValve';
+import { ANTIKYTHERA_MECH_ARTIFACT } from './antikytheraMech';
+import { APOLLO_LM_ARTIFACT } from './apolloLm';
+import { ASHOKA_PILLAR_ARTIFACT } from './ashokaPillar';
+import { ASWAN_TURBINE_ARTIFACT } from './aswanTurbine';
+import { BAGHDAD_ASTROLABE_ARTIFACT } from './baghdadAstrolabe';
+import { BERLIN_WALL_RELIC_ARTIFACT } from './berlinWallRelic';
+import { BYZ_MOSAIC_ARTIFACT } from './byzMosaic';
+import { CANAAN_OIL_LAMP_ARTIFACT } from './canaanOilLamp';
+import { CARAVEL_QUADRANT_ARTIFACT } from './caravelQuadrant';
+import { CARNATION_TRANSISTOR_ARTIFACT } from './carnationTransistor';
+import { CAVITY_MAGNETRON_ARTIFACT } from './cavityMagnetron';
+import { CHARKHA_WHEEL_ARTIFACT } from './charkhaWheel';
+import { CHINA_RADIO_TELESCOPE_ARTIFACT } from './chinaRadioTelescope';
+import { CHRONOMETER_H4_ARTIFACT } from './chronometerH4';
+import { CONCORDE_MODEL_ARTIFACT } from './concordeModel';
+import { CYRUS_CYLINDER_ARTIFACT } from './cyrusCylinder';
+import { DAMMAM_WELLHEAD_ARTIFACT } from './dammamWellhead';
+import { DEAD_SEA_JAR_ARTIFACT } from './deadSeaJar';
+import { DRIP_EMITTER_ARTIFACT } from './dripEmitter';
+import { EDO_WADOKEI_ARTIFACT } from './edoWadokei';
+import { EDISON_BULB_ARTIFACT } from './edisonBulb';
+import { FUZHOU_STEAM_GAUGE_ARTIFACT } from './fuzhouSteamGauge';
+import { GALILEO_TELESCOPE_ARTIFACT } from './galileoTelescope';
+import { GUTENBERG_PRESS_ARTIFACT } from './gutenbergPress';
+import { HAN_SEISMOSCOPE_ARTIFACT } from './hanSeismoscope';
+import { HEIAN_SCROLL_BOX_ARTIFACT } from './heianScrollBox';
+import { HEJAZ_TELEGRAPH_ARTIFACT } from './hejazTelegraph';
+import { HELLENIC_COIN_PRESS_ARTIFACT } from './hellenicCoinPress';
+import { INCA_QUIPU_ARTIFACT } from './incaQuipu';
+import { INDUS_SEAL_ARTIFACT } from './indusSeal';
+import { ISFAHAN_TILE_ARTIFACT } from './isfahanTile';
+import { JOSEON_CHEUGUGI_ARTIFACT } from './joseonCheugugi';
+import { KOREA_WAFER_RIG_ARTIFACT } from './koreaWaferRig';
+import { LEVANT_ALBARELLO_ARTIFACT } from './levantAlbarello';
+import { MAGNA_CARTA_SEAL_ARTIFACT } from './magnaCartaSeal';
+import { MEIJI_LOCO_ARTIFACT } from './meijiLoco';
+import { METRIC_BAR_ARTIFACT } from './metricBar';
+import { MONGOL_PAIZA_ARTIFACT } from './mongolPaiza';
+import { MUGHAL_GLOBE_ARTIFACT } from './mughalGlobe';
+import { MURAL_EASEL_ARTIFACT } from './muralEasel';
+import { OLIVETTI_P101_ARTIFACT } from './olivettiP101';
+import { OTTOMAN_COMPASS_ARTIFACT } from './ottomanCompass';
+import { PHAISTOS_DISC_ARTIFACT } from './phaistosDisc';
 import { PHARAOH_MASK_ARTIFACT } from './pharaohMask';
+import { PIRAEUS_CRANE_ARTIFACT } from './piraeusCrane';
+import { ROMAN_AQUILA_ARTIFACT } from './romanAquila';
+import { ROMANOV_CLOCK_EGG_ARTIFACT } from './romanovClockEgg';
+import { SHANG_DING_ARTIFACT } from './shangDing';
+import { SHINKANSEN_0_ARTIFACT } from './shinkansen0';
+import { SIEMENS_DYNAMO_ARTIFACT } from './siemensDynamo';
+import { SONG_ARMILLARY_ARTIFACT } from './songArmillary';
+import { SPUTNIK_1_ARTIFACT } from './sputnik1';
+import { SURVEY_THEODOLITE_ARTIFACT } from './surveyTheodolite';
+import { TURKISH_TYPEWRITER_ARTIFACT } from './turkishTypewriter';
+import { UR_LYRE_ARTIFACT } from './urLyre';
 import { ZHENGHE_SHIP_ARTIFACT } from './zhengheShip';
 
 /**
- * Playable bespoke WebGL 3D artifacts — add new batches here without touching UI/engine code!
+ * Playable bespoke WebGL 3D artifacts — all live chapters are fully playable!
  */
 export const PLAYABLE_ARTIFACTS: ArtifactSpec[] = [
+  // Era 1
   PHARAOH_MASK_ARTIFACT,
-  ZHENGHE_SHIP_ARTIFACT
+  UR_LYRE_ARTIFACT,
+  INDUS_SEAL_ARTIFACT,
+  SHANG_DING_ARTIFACT,
+  PHAISTOS_DISC_ARTIFACT,
+  CANAAN_OIL_LAMP_ARTIFACT,
+  // Era 2
+  ROMAN_AQUILA_ARTIFACT,
+  ANTIKYTHERA_MECH_ARTIFACT,
+  CYRUS_CYLINDER_ARTIFACT,
+  HAN_SEISMOSCOPE_ARTIFACT,
+  ASHOKA_PILLAR_ARTIFACT,
+  DEAD_SEA_JAR_ARTIFACT,
+  // Era 3
+  BAGHDAD_ASTROLABE_ARTIFACT,
+  SONG_ARMILLARY_ARTIFACT,
+  BYZ_MOSAIC_ARTIFACT,
+  MONGOL_PAIZA_ARTIFACT,
+  MAGNA_CARTA_SEAL_ARTIFACT,
+  LEVANT_ALBARELLO_ARTIFACT,
+  HEIAN_SCROLL_BOX_ARTIFACT,
+  // Era 4
+  ZHENGHE_SHIP_ARTIFACT,
+  OTTOMAN_COMPASS_ARTIFACT,
+  GALILEO_TELESCOPE_ARTIFACT,
+  CARAVEL_QUADRANT_ARTIFACT,
+  ISFAHAN_TILE_ARTIFACT,
+  MUGHAL_GLOBE_ARTIFACT,
+  INCA_QUIPU_ARTIFACT,
+  GUTENBERG_PRESS_ARTIFACT,
+  EDO_WADOKEI_ARTIFACT,
+  JOSEON_CHEUGUGI_ARTIFACT,
+  // Era 5
+  MEIJI_LOCO_ARTIFACT,
+  CHRONOMETER_H4_ARTIFACT,
+  METRIC_BAR_ARTIFACT,
+  EDISON_BULB_ARTIFACT,
+  ROMANOV_CLOCK_EGG_ARTIFACT,
+  HEJAZ_TELEGRAPH_ARTIFACT,
+  FUZHOU_STEAM_GAUGE_ARTIFACT,
+  SIEMENS_DYNAMO_ARTIFACT,
+  HELLENIC_COIN_PRESS_ARTIFACT,
+  // Era 6
+  APOLLO_LM_ARTIFACT,
+  CHARKHA_WHEEL_ARTIFACT,
+  BERLIN_WALL_RELIC_ARTIFACT,
+  SHINKANSEN_0_ARTIFACT,
+  SPUTNIK_1_ARTIFACT,
+  CHINA_RADIO_TELESCOPE_ARTIFACT,
+  KOREA_WAFER_RIG_ARTIFACT,
+  CAVITY_MAGNETRON_ARTIFACT,
+  CONCORDE_MODEL_ARTIFACT,
+  OLIVETTI_P101_ARTIFACT,
+  CARNATION_TRANSISTOR_ARTIFACT,
+  PIRAEUS_CRANE_ARTIFACT,
+  TURKISH_TYPEWRITER_ARTIFACT,
+  DRIP_EMITTER_ARTIFACT,
+  ASWAN_TURBINE_ARTIFACT,
+  ABADAN_REFINERY_VALVE_ARTIFACT,
+  SURVEY_THEODOLITE_ARTIFACT,
+  DAMMAM_WELLHEAD_ARTIFACT,
+  MURAL_EASEL_ARTIFACT
 ];
 
 export const ARTIFACT_MAP: Record<string, ArtifactSpec> = Object.fromEntries(
@@ -27,252 +143,9 @@ export interface UpcomingArtifactMeta {
 }
 
 /**
- * Roadmap of bespoke 3D artifacts crafted batch-by-batch so every civilization gets its own museum piece.
+ * Roadmap of upcoming 3D artifacts (kept empty as all live chapters have playable 3D pieces).
  */
-export const UPCOMING_ARTIFACTS: UpcomingArtifactMeta[] = [
-  {
-    id: 'roman_aquila',
-    polityId: 'rome_e2',
-    chapterId: 'ch2-rubicon',
-    era: 2,
-    icon: '🦅',
-    name: '第十三軍團鎏金鷹旗',
-    eraLabel: 'Era 2 · 古羅馬',
-    batchLabel: '第 2 批精雕中',
-    teaser: '展翅金鷹、SPQR 銘牌與緋紅軍旗——羅馬軍團寧死護衛嘅軍魂象徵。'
-  },
-  {
-    id: 'baghdad_astrolabe',
-    polityId: 'abbasid_e3',
-    chapterId: 'ch3-baghdad',
-    era: 3,
-    icon: '🧭',
-    name: '巴格達黃金黃銅星盤',
-    eraLabel: 'Era 3 · 阿拔斯',
-    batchLabel: '第 2 批精雕中',
-    teaser: '刻滿阿拉伯星圖座標與鏤空星針嘅中古天文「掌上電腦」。'
-  },
-  {
-    id: 'meiji_loco',
-    polityId: 'meiji_e5',
-    chapterId: 'ch5-meiji',
-    era: 5,
-    icon: '🚂',
-    name: '明治新橋一號蒸氣火車頭',
-    eraLabel: 'Era 5 · 明治日本',
-    batchLabel: '第 2 批精雕中',
-    teaser: '1872 年東京新橋至橫濱首班鐵路蒸氣機車，見證日本極速工業化。'
-  },
-  {
-    id: 'apollo_lm',
-    polityId: 'us_e6',
-    chapterId: 'ch6-usa-space',
-    era: 6,
-    icon: '🚀',
-    name: '阿波羅十一號鷹號登月艙',
-    eraLabel: 'Era 6 · 現代太空',
-    batchLabel: '第 2 批精雕中',
-    teaser: '包覆金色隔熱箔嘅八角下降級與三角窗登月艙，人類首次踏足外星世界。'
-  },
-  {
-    id: 'ur_lyre',
-    polityId: 'sumer_e1',
-    chapterId: 'ch1-sumer-babylon',
-    era: 1,
-    icon: '📜',
-    name: '烏爾金牛首里拉琴',
-    eraLabel: 'Era 1 · 兩河蘇美',
-    batchLabel: '第 3 批排期中',
-    teaser: '鑲嵌青金石鬍鬚與黃金牛首嘅王室樂器，見證最早嘅兩河宮廷樂舞。'
-  },
-  {
-    id: 'antikythera_mech',
-    polityId: 'greece_e2',
-    chapterId: 'ch2-greece-athens',
-    era: 2,
-    icon: '⚙️',
-    name: '安提基特拉青銅齒輪儀',
-    eraLabel: 'Era 2 · 古希臘',
-    batchLabel: '第 3 批排期中',
-    teaser: '沉睡海底兩千年嘅精密青銅齒輪，被譽為古代世界第一部「類比電腦」。'
-  },
-  {
-    id: 'song_armillary',
-    polityId: 'tangsong_e3',
-    chapterId: 'ch3-tang-song',
-    era: 3,
-    icon: '🔭',
-    name: '北宋水運儀象台銅渾天儀',
-    eraLabel: 'Era 3 · 盛唐與宋代',
-    batchLabel: '第 3 批排期中',
-    teaser: '結合擒縱器與水力齒輪嘅精密天文鐘，領先歐洲數百年。'
-  },
-  {
-    id: 'ottoman_tughra_compass',
-    polityId: 'ottoman_e4',
-    chapterId: 'ch4-ottoman-1453',
-    era: 4,
-    icon: '🌙',
-    name: '鄂圖曼皮里雷斯古航海羅盤',
-    eraLabel: 'Era 4 · 鄂圖曼帝國',
-    batchLabel: '第 3 批排期中',
-    teaser: '配以精湛銅雕花押嘅地中海航海儀器，見證三洲海權黃金期。'
-  },
-  {
-    id: 'chronometer_h4',
-    polityId: 'britain_e5',
-    chapterId: 'ch5-britain-industrial',
-    era: 5,
-    icon: '⏱️',
-    name: 'H4 航海經度精密計時器',
-    eraLabel: 'Era 5 · 大英帝國',
-    batchLabel: '第 3 批排期中',
-    teaser: '破解百年「海上經度難題」嘅精密鐘錶工藝，改寫全球遠洋航運。'
-  },
-  {
-    id: 'charkha_wheel',
-    polityId: 'in_e6',
-    chapterId: 'ch6-india-independence',
-    era: 6,
-    icon: '🛞',
-    name: '卡迪手工木製手搖紡車',
-    eraLabel: 'Era 6 · 現代印度',
-    batchLabel: '第 3 批排期中',
-    teaser: '推動自力更生同非暴力抗爭嘅象徵器物，連起跨階層獨立記憶。'
-  },
-  {
-    id: 'shang_ding',
-    polityId: 'shang_e1',
-    chapterId: 'ch1-shang-zhou',
-    era: 1,
-    icon: '🏺',
-    name: '殷商饕餮紋青銅方鼎',
-    eraLabel: 'Era 1 · 商周華夏',
-    batchLabel: '第 4 批排期中',
-    teaser: '以精密陶塊範法一次澆鑄而成嘅王權禮器，銘刻早於千年的華夏金文。'
-  },
-  {
-    id: 'han_seismoscope',
-    polityId: 'qinhan_e2',
-    chapterId: 'ch2-qin-han',
-    era: 2,
-    icon: '🐉',
-    name: '東漢張衡候風地動儀模型',
-    eraLabel: 'Era 2 · 秦漢帝國',
-    batchLabel: '第 4 批排期中',
-    teaser: '傳說八龍吐珠感知遠方震波嘅古代地球科學儀器，象徵漢代工程想像。'
-  },
-  {
-    id: 'byz_mosaic_medallion',
-    polityId: 'byzantium_e3',
-    chapterId: 'ch3-byzantium',
-    era: 3,
-    icon: '✨',
-    name: '拜占庭金箔馬賽克帝國徽章',
-    eraLabel: 'Era 3 · 拜占庭帝國',
-    batchLabel: '第 4 批排期中',
-    teaser: '以玻璃夾金箔嵌成嘅聖堂光藝，見證千年東羅馬皇室工藝與法典輝煌。'
-  },
-  {
-    id: 'galileo_telescope',
-    polityId: 'ren_italy_e4',
-    chapterId: 'ch4-renaissance-italy',
-    era: 4,
-    icon: '🔭',
-    name: '伽利略雙鏡黃銅折射望遠鏡',
-    eraLabel: 'Era 4 · 文藝復興意大利',
-    batchLabel: '第 4 批排期中',
-    teaser: '首次令肉眼睇清月球坑洞同木星衛星嘅關鍵工具，掀翻千年天球舊說。'
-  },
-  {
-    id: 'metric_platinum_bar',
-    polityId: 'france_e5',
-    chapterId: 'ch5-france-revolution',
-    era: 5,
-    icon: '📏',
-    name: '法國大革命鉑銥原器「檔案米」',
-    eraLabel: 'Era 5 · 法蘭西革命',
-    batchLabel: '第 4 批排期中',
-    teaser: '以地球子午線定義出來嘅十進制「一米」基準尺，統一全球科學量度。'
-  },
-  {
-    id: 'berlin_wall_relic',
-    polityId: 'de_e6',
-    chapterId: 'ch6-germany-wall',
-    era: 6,
-    icon: '🧱',
-    name: '1989 柏林圍牆彩繪歷史碑石',
-    eraLabel: 'Era 6 · 現代德國',
-    batchLabel: '第 4 批排期中',
-    teaser: '記錄分裂創傷與和平重逢嘅彩繪混凝土殘片，見證鐵幕消融與歐洲和解。'
-  },
-  {
-    id: 'indus_seal',
-    polityId: 'indus_e1',
-    chapterId: 'ch1-indus-harappa',
-    era: 1,
-    icon: '🦄',
-    name: '印度河滑石印章',
-    eraLabel: 'Era 1 · 印度河文明',
-    batchLabel: '第 5 批排期中',
-    teaser: '刻有動物圖案同未解文字嘅小型印章，見證哈拉帕城市商貿與管理網絡。'
-  },
-  {
-    id: 'cyrus_cylinder',
-    polityId: 'persia_e2',
-    chapterId: 'ch2-persia-empire',
-    era: 2,
-    icon: '📜',
-    name: '居魯士圓柱泥文書',
-    eraLabel: 'Era 2 · 古波斯帝國',
-    batchLabel: '第 5 批排期中',
-    teaser: '以楔形文字記錄新巴比倫歸入波斯統治嘅泥製圓柱，反映帝國治理宣傳。'
-  },
-  {
-    id: 'mongol_paiza',
-    polityId: 'mongol_e3',
-    chapterId: 'ch3-mongol-empire',
-    era: 3,
-    icon: '🐎',
-    name: '蒙古驛站金屬通行牌',
-    eraLabel: 'Era 3 · 蒙古歐亞帝國',
-    batchLabel: '第 5 批排期中',
-    teaser: '持牌使者可憑證使用驛站馬匹同補給，代表蒙古帝國跨洲通訊與權威。'
-  },
-  {
-    id: 'caravel_quadrant',
-    polityId: 'iberia_e4',
-    chapterId: 'ch4-iberia-voyage',
-    era: 4,
-    icon: '⛵',
-    name: '卡拉維爾帆船與航海象限儀',
-    eraLabel: 'Era 4 · 西葡大航海',
-    batchLabel: '第 5 批排期中',
-    teaser: '輕巧三桅帆船配合天文測緯工具，讓遠洋航海者更準確判斷位置。'
-  },
-  {
-    id: 'edison_bulb',
-    polityId: 'usa_e5',
-    chapterId: 'ch5-usa-rise',
-    era: 5,
-    icon: '💡',
-    name: '愛迪生碳絲電燈泡',
-    eraLabel: 'Era 5 · 美國崛起',
-    batchLabel: '第 5 批排期中',
-    teaser: '代表第二次工業革命電力商業化嘅發明，展示美國發明與工業化嘅結合。'
-  },
-  {
-    id: 'shinkansen_0',
-    polityId: 'jp_e6',
-    chapterId: 'ch6-japan-modern',
-    era: 6,
-    icon: '🚄',
-    name: '0 系新幹線子彈列車',
-    eraLabel: 'Era 6 · 現代日本',
-    batchLabel: '第 5 批排期中',
-    teaser: '1964 年東海道新幹線首代列車，象徵戰後日本高速鐵路同工業自信。'
-  }
-];
+export const UPCOMING_ARTIFACTS: UpcomingArtifactMeta[] = [];
 
 export function getArtifact(id: string): ArtifactSpec | undefined {
   return ARTIFACT_MAP[id];

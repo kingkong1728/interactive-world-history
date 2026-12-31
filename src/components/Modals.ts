@@ -2,7 +2,7 @@ import { APP_VERSION, checkAndUpdateApp } from '../engine/appUpdate';
 import { CHAPTERS } from '../data/chapters';
 import { ERAS, POLITY_MAP, THREADS } from '../data/polities';
 import { showToast, store } from '../state';
-import type { Chapter, EraNum, FontScale, ThemeMode } from '../types';
+import type { Chapter, ChapterPage, EraNum, FontScale, ThemeMode } from '../types';
 
 // =========================================================================
 // 1. CROSS-REGIONAL THREADS OVERVIEW MODAL
@@ -363,8 +363,9 @@ export function openSettingsModal(onChange?: () => void): void {
 // =========================================================================
 // 4. READER POPUP TOC MODAL (Pages / All Chapters + Back to Atlas)
 // =========================================================================
-function tocDotColor(kind: 'story' | 'lab' | 'quiz'): string {
+function tocDotColor(kind: ChapterPage['kind']): string {
   if (kind === 'lab') return 'var(--seg-purple)';
+  if (kind === 'debate') return 'var(--seg-coral)';
   if (kind === 'quiz') return 'var(--seg-green)';
   return 'var(--seg-gold)';
 }
@@ -498,9 +499,11 @@ export function openReaderTocModal(opts: {
       const isCur = idx === currentPageIdx;
       const safeTitle = p.kind === 'lab'
         ? '🧩 神秘文物修復'
-        : p.kind === 'quiz'
-          ? '🎲 趣味小挑戰'
-          : (p.sublabel?.split('·').pop()?.trim() || p.heading);
+        : p.kind === 'debate'
+          ? '⚖️ 史學思辨'
+          : p.kind === 'quiz'
+            ? '🎲 趣味小挑戰'
+            : (p.sublabel?.split('·').pop()?.trim() || p.heading);
       return `
         <button type="button" data-rtoc-pg="${idx}" class="select-row ${isCur ? 'is-active' : ''}" style="background:${isCur ? 'var(--gold-soft)' : 'var(--bg-2)'};padding:12px 13px;display:flex;align-items:center;gap:10px;flex-shrink:0;">
           <span style="width:9px;height:9px;border-radius:999px;background:${color};flex-shrink:0;"></span>

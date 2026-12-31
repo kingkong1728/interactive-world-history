@@ -1,8 +1,12 @@
 import type { Chapter } from '../../types';
 import { CH5_BRITAIN } from './era5_britain';
 import { CH5_FRANCE } from './era5_france';
-
 import { CH5_USA } from './era5_usa';
+import { CH5_RUSSIA } from './era5_russia';
+import { CH5_OTTOMAN } from './era5_ottoman';
+import { CH5_QING } from './era5_qing';
+import { CH5_GERMANY } from './era5_germany';
+import { CH5_GREECE } from './era5_greece';
 export const ERA5_CHAPTERS: Chapter[] = [
   {
     id: 'ch5-meiji',
@@ -168,5 +172,10 @@ export const ERA5_CHAPTERS: Chapter[] = [
   },
   CH5_BRITAIN,
   CH5_FRANCE,
-  CH5_USA
+  CH5_USA,
+  CH5_RUSSIA,
+  CH5_OTTOMAN,
+  CH5_QING,
+  CH5_GERMANY,
+  CH5_GREECE
 ];

@@ -424,6 +424,32 @@ const FS_SOLID = `
   }
 `;
 
+const VS_GHOST = `
+  attribute vec3 aPos;
+  attribute vec3 aNorm;
+  uniform mat4 uMVP;
+  uniform mat3 uNormMat;
+  varying vec3 vN;
+  void main() {
+    vN = normalize(uNormMat * aNorm);
+    gl_Position = uMVP * vec4(aPos, 1.0);
+  }
+`;
+
+const FS_GHOST = `
+  precision highp float;
+  uniform vec4 uBaseColor;
+  uniform vec4 uRimColor;
+  varying vec3 vN;
+  void main() {
+    vec3 N = normalize(vN);
+    float rim = pow(1.0 - abs(dot(N, vec3(0.0, 0.0, 1.0))), 2.1);
+    vec3 col = mix(uBaseColor.rgb, uRimColor.rgb, rim);
+    float alpha = clamp(uBaseColor.a + rim * uRimColor.a, 0.0, 0.92);
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
 const VS_WIRE = `
   attribute vec3 aPos;
   uniform mat4 uMVP;
@@ -485,6 +511,22 @@ function mod4(n: number): number {
   return ((n % 4) + 4) % 4;
 }
 
+function oriMat(yawStep: number, pitchStep: number): Float32Array {
+  return matMul(
+    matRotY(mod4(yawStep) * (Math.PI / 2)),
+    matRotX(mod4(pitchStep) * (Math.PI / 2))
+  );
+}
+
+function oriMatches(m1: Float32Array, m2: Float32Array): boolean {
+  // Frobenius inner product of upper 3x3 rotation blocks; identical SO(3) matrices yield 3.0
+  const dot =
+    m1[0] * m2[0] + m1[1] * m2[1] + m1[2] * m2[2] +
+    m1[4] * m2[4] + m1[5] * m2[5] + m1[6] * m2[6] +
+    m1[8] * m2[8] + m1[9] * m2[9] + m1[10] * m2[10];
+  return dot > 2.95;
+}
+
 interface PiecePlayState {
   snapped: boolean;
   yawStep: number;
@@ -521,6 +563,7 @@ export function mountArtifactLab3D(
   const startAssembled = Boolean(opts.showcaseOnly || alreadyUnlocked);
 
   const pieceStates: Record<string, PiecePlayState> = {};
+  const pieceRadius: Record<string, number> = {};
   pieces.forEach((p) => {
     pieceStates[p.id] = {
       snapped: startAssembled,
@@ -530,10 +573,25 @@ export function mountArtifactLab3D(
       curPitch: (startAssembled ? 0 : p.initPitch) * (Math.PI / 2),
       dragX: 0, dragY: 0, tgtDragX: 0, tgtDragY: 0
     };
+    let maxR = 0;
+    const [px, py, pz] = p.pivot;
+    for (let i = 0; i < p.verts.length; i += 12) {
+      const d = Math.hypot(p.verts[i] - px, p.verts[i + 1] - py, p.verts[i + 2] - pz);
+      if (d > maxR) maxR = d;
+    }
+    pieceRadius[p.id] = maxR || 0.5;
   });
 
   let selectedPid: string | null = startAssembled ? null : (pieces[0]?.id ?? null);
   let camStep = 0;
+  let camPitchStep = 0;
+  let curBpYaw = 0;
+  let curBpPitch = 0;
+  let bpDragging = false;
+  let bpDragLastX = 0;
+  let bpDragLastY = 0;
+  let bpDragYaw = 0;
+  let bpDragPitch = 0;
   let camYaw = 0.22;
   let camPitch = -0.15;
   let freeOrbitActive = startAssembled;
@@ -553,7 +611,8 @@ export function mountArtifactLab3D(
 
   const getDoneCount = () => Object.values(pieceStates).filter((s) => s.snapped).length;
   const isAllDone = () => getDoneCount() === pieces.length;
-  const isAligned = (ps: PiecePlayState) => mod4(ps.yawStep) === mod4(camStep) && mod4(ps.pitchStep) === 0;
+  const isAligned = (ps: PiecePlayState) =>
+    oriMatches(oriMat(ps.yawStep, ps.pitchStep), oriMat(camStep, camPitchStep));
 
   root.innerHTML = `
     <div class="lab3d-stage" data-artifact-id="${spec.id}">
@@ -562,9 +621,15 @@ export function mountArtifactLab3D(
       <div id="iwh-lab-pill" class="lab3d-top-pill ${startAssembled ? 'is-done' : ''}"></div>
       <div id="iwh-lab-fb" class="lab3d-feedback"></div>
       <div class="lab3d-cam-bar">
-        <button id="iwh-cam-ccw" type="button" class="stage-cam-btn">↺ 90°</button>
+        <div class="cam-btn-group">
+          <button id="iwh-cam-ccw" type="button" class="stage-cam-btn">↺ 橫</button>
+          <button id="iwh-cam-cw" type="button" class="stage-cam-btn">↻ 橫</button>
+        </div>
         <button id="iwh-cam-reset" type="button" class="stage-cam-btn" style="display:${startAssembled ? 'inline-flex' : 'none'};">🎯 正面</button>
-        <button id="iwh-cam-cw" type="button" class="stage-cam-btn">↻ 90°</button>
+        <div class="cam-btn-group">
+          <button id="iwh-cam-up" type="button" class="stage-cam-btn">⬆ 豎</button>
+          <button id="iwh-cam-down" type="button" class="stage-cam-btn">⬇ 豎</button>
+        </div>
       </div>
     </div>
     <div id="iwh-lab-dock" class="lab3d-dock-wrap"></div>
@@ -599,7 +664,7 @@ export function mountArtifactLab3D(
       ? '修復完成 · 360° 細賞'
       : `已拼合 ${done} / ${total}`;
     pillEl.classList.toggle('is-done', allDone);
-    resetViewBtn.style.display = allDone ? 'inline-flex' : 'none';
+    resetViewBtn.style.display = (allDone || mod4(camStep) !== 0 || mod4(camPitchStep) !== 0) ? 'inline-flex' : 'none';
 
     const MYSTERY_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
     const mysteryLabel = (idx: number) => `殘片 ${MYSTERY_NUMS[idx] ?? String(idx + 1)}`;
@@ -647,8 +712,12 @@ export function mountArtifactLab3D(
         </div>
         <div style="font-size:var(--fs-xs);font-weight:700;color:${selAligned ? 'var(--ok)' : 'var(--gold)'};">
           ${selAligned
-            ? `「${selLabel}」已對齊，拖去發光位`
-            : `先轉正「${selLabel}」再拖過去`}
+            ? `✓ 「${selLabel}」已對齊藍圖，拖去綠色發光位`
+            : selState && mod4(selState.pitchStep) === mod4(camPitchStep)
+              ? '按「↔ 橫轉」調整水平角度再拖過去'
+              : selState && mod4(selState.yawStep) === mod4(camStep)
+                ? '按「↕ 豎轉」調整垂直角度再拖過去'
+                : '按「↔ 橫轉 / ↕ 豎轉」對齊藍圖（亦可直接拖動藍圖轉角）'}
         </div>
       </div>
     `;
@@ -693,13 +762,29 @@ export function mountArtifactLab3D(
     renderDock();
   }
 
+  function rotateTurntablePitch(delta: number): void {
+    store.haptic(10);
+    if (isAllDone()) {
+      freeOrbitActive = true;
+      freeVelYaw = 0; freeVelPitch = 0;
+      freePitch = Math.max(-0.95, Math.min(0.85, freePitch + delta * 0.45));
+    } else {
+      camPitchStep += delta;
+    }
+    renderDock();
+  }
+
   function resetView(): void {
     store.haptic(8);
     camStep = 0;
+    camPitchStep = 0;
+    bpDragYaw = 0;
+    bpDragPitch = 0;
     freeYaw = 0.22;
     freePitch = -0.15;
     freeVelYaw = 0;
     freeVelPitch = 0;
+    renderDock();
   }
 
   function resetPuzzle(): void {
@@ -733,8 +818,10 @@ export function mountArtifactLab3D(
     if (isAllDone()) {
       selectedPid = null;
       freeOrbitActive = true;
-      freeYaw = camYaw;
-      freePitch = camPitch;
+      freeYaw = 0.22 + curBpYaw;
+      freePitch = -0.15;
+      camYaw = freeYaw;
+      camPitch = freePitch;
       freeVelYaw = 0; freeVelPitch = 0;
       const isNew = store.unlockArtifact(spec.id);
       if (isNew) showToast(`🎉 鑑定揭曉！成功修復並收藏「${spec.name}」！`);
@@ -756,6 +843,7 @@ export function mountArtifactLab3D(
   (root as unknown as { __lab3d?: Record<string, unknown> }).__lab3d = {
     getState: () => ({
       camStep,
+      camPitchStep,
       freeYaw,
       freePitch,
       allDone: isAllDone(),
@@ -763,7 +851,7 @@ export function mountArtifactLab3D(
       pieces: Object.fromEntries(Object.entries(pieceStates).map(([k, v]) => [k, { snapped: v.snapped, yawStep: v.yawStep, pitchStep: v.pitchStep }]))
     }),
     snapAll: () => {
-      camStep = 0; camYaw = 0.22; camPitch = -0.15;
+      camStep = 0; camPitchStep = 0; curBpYaw = 0; curBpPitch = 0; camYaw = 0.22; camPitch = -0.15;
       pieces.forEach((p) => {
         if (!pieceStates[p.id].snapped) {
           pieceStates[p.id].yawStep = 0;
@@ -783,9 +871,11 @@ export function mountArtifactLab3D(
 
   root.querySelector('#iwh-cam-ccw')!.addEventListener('click', () => rotateTurntable(-1));
   root.querySelector('#iwh-cam-cw')!.addEventListener('click', () => rotateTurntable(1));
+  root.querySelector('#iwh-cam-up')!.addEventListener('click', () => rotateTurntablePitch(-1));
+  root.querySelector('#iwh-cam-down')!.addEventListener('click', () => rotateTurntablePitch(1));
   resetViewBtn.addEventListener('click', resetView);
 
-  // Pointer interaction: Free 360° orbit when complete, piece drag during assembly
+  // Pointer interaction: Free 360° orbit when complete, piece drag or blueprint turntable drag during assembly
   const onPointerDown = (e: PointerEvent) => {
     const rect = hudCanvas.getBoundingClientRect();
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
@@ -798,12 +888,20 @@ export function mountArtifactLab3D(
       hudCanvas.setPointerCapture(e.pointerId);
       return;
     }
-    if (!activePieceBox || !selectedPid) return;
-    if (Math.hypot(mx - activePieceBox.x, my - activePieceBox.y) > 90) return;
-    const ps = pieceStates[selectedPid];
-    draggingPiece = true;
-    dragStartX = mx; dragStartY = my;
-    dragInitX = ps.dragX; dragInitY = ps.dragY;
+    if (activePieceBox && selectedPid && Math.hypot(mx - activePieceBox.x, my - activePieceBox.y) <= 96) {
+      const ps = pieceStates[selectedPid];
+      draggingPiece = true;
+      dragStartX = mx; dragStartY = my;
+      dragInitX = ps.dragX; dragInitY = ps.dragY;
+      hudCanvas.style.cursor = 'grabbing';
+      hudCanvas.setPointerCapture(e.pointerId);
+      return;
+    }
+    bpDragging = true;
+    bpDragLastX = mx;
+    bpDragLastY = my;
+    bpDragYaw = 0;
+    bpDragPitch = 0;
     hudCanvas.style.cursor = 'grabbing';
     hudCanvas.setPointerCapture(e.pointerId);
   };
@@ -825,23 +923,40 @@ export function mountArtifactLab3D(
       ps.dragX = dragInitX + (mx - dragStartX);
       ps.dragY = dragInitY + (my - dragStartY);
       ps.tgtDragX = ps.dragX; ps.tgtDragY = ps.dragY;
+      return;
+    }
+    if (bpDragging) {
+      const dx = mx - bpDragLastX, dy = my - bpDragLastY;
+      bpDragLastX = mx; bpDragLastY = my;
+      bpDragYaw += dx * 0.013;
+      bpDragPitch += dy * 0.013;
     }
   };
 
   const onPointerUp = () => {
     hudCanvas.style.cursor = 'grab';
     if (orbitDragging) { orbitDragging = false; return; }
+    if (bpDragging) {
+      bpDragging = false;
+      camStep += Math.round(bpDragYaw / (Math.PI / 2));
+      camPitchStep += Math.round(bpDragPitch / (Math.PI / 2));
+      bpDragYaw = 0;
+      bpDragPitch = 0;
+      store.haptic(8);
+      renderDock();
+      return;
+    }
     if (!draggingPiece || !selectedPid) return;
     draggingPiece = false;
     const pid = selectedPid;
     const ps = pieceStates[pid];
     if (!activePieceBox || !ps) return;
-    if (Math.hypot(activePieceBox.x - activePieceBox.slotX, activePieceBox.y - activePieceBox.slotY) < 58) {
+    if (Math.hypot(activePieceBox.x - activePieceBox.slotX, activePieceBox.y - activePieceBox.slotY) < 68) {
       if (isAligned(ps)) {
         snapPieceIn(pid);
       } else {
         ps.tgtDragX = 0; ps.tgtDragY = 0;
-        showNote('⚠️ 位置啱咗，但方向未對齊底盤！先按「↔ 橫轉 / ↕ 豎轉 90°」');
+        showNote('⚠️ 位置啱咗，但方向未對齊藍圖！先按「↔ 橫轉 / ↕ 豎轉」');
       }
     } else {
       ps.tgtDragX = 0; ps.tgtDragY = 0;
@@ -865,6 +980,7 @@ export function mountArtifactLab3D(
       return p;
     };
     const pSolid = makeProg(VS_SOLID, FS_SOLID);
+    const pGhost = makeProg(VS_GHOST, FS_GHOST);
     const pWire = makeProg(VS_WIRE, FS_WIRE);
 
     const sLoc = {
@@ -877,6 +993,14 @@ export function mountArtifactLab3D(
       uNormMat: gl.getUniformLocation(pSolid, 'uNormMat'),
       uTex: gl.getUniformLocation(pSolid, 'uTex'),
       uHighlight: gl.getUniformLocation(pSolid, 'uHighlight')
+    };
+    const gLoc = {
+      aPos: gl.getAttribLocation(pGhost, 'aPos'),
+      aNorm: gl.getAttribLocation(pGhost, 'aNorm'),
+      uMVP: gl.getUniformLocation(pGhost, 'uMVP'),
+      uNormMat: gl.getUniformLocation(pGhost, 'uNormMat'),
+      uBaseColor: gl.getUniformLocation(pGhost, 'uBaseColor'),
+      uRimColor: gl.getUniformLocation(pGhost, 'uRimColor')
     };
     const wLoc = {
       aPos: gl.getAttribLocation(pWire, 'aPos'),
@@ -929,6 +1053,25 @@ export function mountArtifactLab3D(
       gl.drawArrays(gl.TRIANGLES, 0, m.vCount);
     };
 
+    const drawGhost = (pid: string, mvp: Float32Array, modelMat: Float32Array, baseRgba: number[], rimRgba: number[]) => {
+      const m = gpuMeshes[pid]; if (!m) return;
+      gl.useProgram(pGhost);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.vb);
+      const stride = 48;
+      gl.disableVertexAttribArray(sLoc.aUV);
+      gl.disableVertexAttribArray(sLoc.aCol);
+      gl.disableVertexAttribArray(sLoc.aMetal);
+      gl.enableVertexAttribArray(gLoc.aPos);
+      gl.vertexAttribPointer(gLoc.aPos, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(gLoc.aNorm);
+      gl.vertexAttribPointer(gLoc.aNorm, 3, gl.FLOAT, false, stride, 12);
+      gl.uniformMatrix4fv(gLoc.uMVP, false, mvp);
+      gl.uniformMatrix3fv(gLoc.uNormMat, false, upper3(modelMat));
+      gl.uniform4fv(gLoc.uBaseColor, baseRgba);
+      gl.uniform4fv(gLoc.uRimColor, rimRgba);
+      gl.drawArrays(gl.TRIANGLES, 0, m.vCount);
+    };
+
     const drawWire = (pid: string, mvp: Float32Array, rgba: number[]) => {
       const m = gpuMeshes[pid]; if (!m) return;
       gl.useProgram(pWire);
@@ -957,6 +1100,8 @@ export function mountArtifactLab3D(
 
       const allDone = isAllDone();
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const viewBase = matMul(matRotX(-0.15), matRotY(0.22));
+      let bpRot: Float32Array;
 
       if (allDone && freeOrbitActive) {
         if (!orbitDragging) {
@@ -967,10 +1112,14 @@ export function mountArtifactLab3D(
         }
         camYaw += (freeYaw - camYaw) * 0.25;
         camPitch += (freePitch - camPitch) * 0.25;
+        bpRot = matMul(matRotX(camPitch), matRotY(camYaw));
       } else {
-        const tgtYaw = 0.22 + camStep * (Math.PI / 2);
-        camYaw += (tgtYaw - camYaw) * 0.16;
-        camPitch += (-0.15 - camPitch) * 0.16;
+        const tgtBpYaw = camStep * (Math.PI / 2) + bpDragYaw;
+        const tgtBpPitch = camPitchStep * (Math.PI / 2) + bpDragPitch;
+        const lerpF = bpDragging ? 0.35 : 0.16;
+        curBpYaw += (tgtBpYaw - curBpYaw) * lerpF;
+        curBpPitch += (tgtBpPitch - curBpPitch) * lerpF;
+        bpRot = matMul(viewBase, matMul(matRotY(curBpYaw), matRotX(curBpPitch)));
       }
 
       gl.viewport(0, 0, pw, ph);
@@ -987,41 +1136,49 @@ export function mountArtifactLab3D(
       const doneZ = spec.camZDone || -4.25;
       const bpZ = allDone ? doneZ : workZ;
       const zRatio = (-workZ) / 5.25;
-      const bpX = allDone ? 0.0 : -0.36 * zRatio;
+      const viewHAtZ = 2 * Math.tan(17 * Math.PI / 180) * (-workZ);
+      const halfW = viewHAtZ * 0.5 * aspect;
+      const bpX = allDone ? 0.0 : -Math.min(0.42 * zRatio, halfW * 0.28);
       const bpY = allDone ? -0.05 : -0.04;
-      const bpRot = matMul(matRotX(camPitch), matRotY(camYaw));
       const bpMVP = matMul(proj, matMul(matTrans(bpX, bpY, bpZ), bpRot));
 
       const hctx = hudCanvas.getContext('2d')!;
       hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       hctx.clearRect(0, 0, w, h);
 
-      // Pedestal ellipse + front orientation dot
-      const basePt = projectWorldToScreen([0, -0.96, 0], bpMVP, w, h);
-      const bpCx = basePt[0];
-      const bpRx = allDone ? 112 : 94;
-      const bpRy = allDone ? 21 : 17;
+      // True 3D-projected pedestal ring + front orientation marker (tilts naturally on yaw & pitch!)
+      const bpCenter = projectWorldToScreen([0, 0, 0], bpMVP, w, h);
+      const bpCx = bpCenter[0];
+      const pedR = 0.88;
+      const pedY = -0.96;
       hctx.save();
-      hctx.strokeStyle = allDone ? 'rgba(242,184,75,0.52)' : 'rgba(96,165,250,0.34)';
-      hctx.lineWidth = 1.25;
+      hctx.strokeStyle = allDone
+        ? (isLight ? 'rgba(160,110,24,0.55)' : 'rgba(242,184,75,0.52)')
+        : (isLight ? 'rgba(30,78,190,0.42)' : 'rgba(96,165,250,0.42)');
+      hctx.lineWidth = 1.4;
       hctx.beginPath();
-      hctx.ellipse(bpCx, basePt[1] + 5, bpRx, bpRy, 0, 0, Math.PI * 2);
+      for (let i = 0; i <= 36; i++) {
+        const a = (i / 36) * Math.PI * 2;
+        const pt = projectWorldToScreen([Math.cos(a) * pedR, pedY, Math.sin(a) * pedR], bpMVP, w, h);
+        if (i === 0) hctx.moveTo(pt[0], pt[1]);
+        else hctx.lineTo(pt[0], pt[1]);
+      }
+      hctx.closePath();
       hctx.stroke();
-      const fa = Math.PI * 0.5 - camYaw;
-      const fx = bpCx + Math.cos(fa) * bpRx;
-      const fy = basePt[1] + 5 + Math.sin(fa) * bpRy;
+      const fPt = projectWorldToScreen([0, pedY, pedR], bpMVP, w, h);
       hctx.fillStyle = '#F2B84B';
-      hctx.beginPath(); hctx.arc(fx, fy, 4.0, 0, Math.PI * 2); hctx.fill();
+      hctx.beginPath(); hctx.arc(fPt[0], fPt[1], 4.2, 0, Math.PI * 2); hctx.fill();
       if (!allDone) {
-        hctx.font = '700 12.5px sans-serif';
+        hctx.font = '700 12px sans-serif';
         hctx.textAlign = 'center';
         hctx.fillStyle = isLight ? '#7A5210' : '#FFE29A';
-        hctx.fillText('正面', fx, fy + 12);
+        hctx.fillText('正面', fPt[0], fPt[1] + 14);
       }
       hctx.restore();
 
-      // 1. Snapped solid parts + Blueprint wireframe on turntable
+      // 1. Snapped solid parts + Holographic translucent ghost + crisp blueprint wireframe
       let targetSlotPt: { x: number; y: number; aligned: boolean } | null = null;
+      const ghostDraws: { id: string; base: number[]; rim: number[]; wire: number[] }[] = [];
       pieces.forEach((p) => {
         const ps = pieceStates[p.id];
         const isSel = selectedPid === p.id && !ps.snapped;
@@ -1029,10 +1186,39 @@ export function mountArtifactLab3D(
         if (ps.snapped) {
           drawSolid(p.id, bpMVP, bpRot, false);
         } else {
-          const col = isSel
-            ? (aligned ? [0.20, 0.88, 0.62, 0.88] : [0.40, 0.70, 1.00, 0.76])
-            : (isLight ? [0.16, 0.38, 0.85, 0.22] : [0.38, 0.65, 0.98, 0.22]);
-          drawWire(p.id, bpMVP, col);
+          let base: number[];
+          let rim: number[];
+          let wire: number[];
+          if (isLight) {
+            if (isSel && aligned) {
+              base = [0.04, 0.56, 0.38, 0.30];
+              rim = [0.02, 0.50, 0.32, 0.72];
+              wire = [0.04, 0.58, 0.38, 0.98];
+            } else if (isSel) {
+              base = [0.10, 0.38, 0.88, 0.28];
+              rim = [0.06, 0.32, 0.85, 0.68];
+              wire = [0.06, 0.30, 0.84, 0.96];
+            } else {
+              base = [0.12, 0.28, 0.66, 0.16];
+              rim = [0.10, 0.30, 0.78, 0.40];
+              wire = [0.12, 0.32, 0.76, 0.54];
+            }
+          } else {
+            if (isSel && aligned) {
+              base = [0.12, 0.82, 0.56, 0.30];
+              rim = [0.35, 1.0, 0.76, 0.78];
+              wire = [0.25, 0.96, 0.68, 0.98];
+            } else if (isSel) {
+              base = [0.20, 0.62, 1.0, 0.28];
+              rim = [0.62, 0.90, 1.0, 0.72];
+              wire = [0.60, 0.88, 1.0, 0.96];
+            } else {
+              base = [0.22, 0.48, 0.92, 0.15];
+              rim = [0.48, 0.78, 1.0, 0.36];
+              wire = [0.48, 0.76, 1.0, 0.48];
+            }
+          }
+          ghostDraws.push({ id: p.id, base, rim, wire });
           if (isSel) {
             const spt = projectWorldToScreen(p.pivot, bpMVP, w, h);
             targetSlotPt = { x: spt[0], y: spt[1], aligned };
@@ -1040,14 +1226,28 @@ export function mountArtifactLab3D(
         }
       });
 
+      if (ghostDraws.length) {
+        gl.depthMask(false);
+        ghostDraws.forEach((gd) => drawGhost(gd.id, bpMVP, bpRot, gd.base, gd.rim));
+        gl.depthMask(true);
+        ghostDraws.forEach((gd) => drawWire(gd.id, bpMVP, gd.wire));
+      }
+
       if (targetSlotPt) {
         const slot = targetSlotPt as { x: number; y: number; aligned: boolean };
+        const pulse = 1 + Math.sin(performance.now() * 0.006) * 0.1;
         hctx.save();
-        hctx.strokeStyle = slot.aligned ? '#34D399' : '#F2B84B';
-        hctx.fillStyle = slot.aligned ? 'rgba(52,211,153,0.28)' : 'rgba(242,184,75,0.20)';
-        hctx.lineWidth = 1.7;
+        hctx.strokeStyle = slot.aligned ? 'rgba(52,211,153,0.72)' : 'rgba(242,184,75,0.68)';
+        hctx.lineWidth = 1.6;
         hctx.beginPath();
-        hctx.arc(slot.x, slot.y, slot.aligned ? 10.5 : 7, 0, Math.PI * 2);
+        hctx.arc(slot.x, slot.y, 16 * pulse, 0, Math.PI * 2);
+        hctx.stroke();
+
+        hctx.strokeStyle = slot.aligned ? '#34D399' : '#F2B84B';
+        hctx.fillStyle = slot.aligned ? 'rgba(52,211,153,0.32)' : 'rgba(242,184,75,0.22)';
+        hctx.lineWidth = 1.9;
+        hctx.beginPath();
+        hctx.arc(slot.x, slot.y, 9, 0, Math.PI * 2);
         hctx.fill();
         hctx.stroke();
         hctx.restore();
@@ -1067,23 +1267,51 @@ export function mountArtifactLab3D(
             ps.dragY += (ps.tgtDragY - ps.dragY) * 0.18;
           }
 
-          const viewHAtZ = 2 * Math.tan(17 * Math.PI / 180) * (-workZ);
           const pxToWorld = viewHAtZ / h;
-          const wx = 0.92 * zRatio + ps.dragX * pxToWorld;
-          const wy = -0.18 - ps.dragY * pxToWorld;
+          const restWx = Math.min(0.95 * zRatio, halfW * 0.52);
+          const wx = restWx + ps.dragX * pxToWorld;
+          const wy = -0.16 - ps.dragY * pxToWorld;
+
+          const inspectScale = Math.min(2.6, Math.max(0.84, 0.56 / Math.max(0.14, pieceRadius[piece.id] ?? 0.5)));
+          let sc = inspectScale;
+          if (draggingPiece && targetSlotPt) {
+            const slot = targetSlotPt as { x: number; y: number; aligned: boolean };
+            const approxPx = projectWorldToScreen([wx, wy, workZ], proj, w, h);
+            const distToSlot = Math.hypot(approxPx[0] - slot.x, approxPx[1] - slot.y);
+            if (distToSlot < 150) {
+              const t = Math.max(0, Math.min(1, distToSlot / 150));
+              sc = 1.0 + (inspectScale - 1.0) * t;
+            }
+          }
 
           const pieceRot = matMul(
-            matMul(matRotX(-0.15), matRotY(0.22)),
+            viewBase,
             matMul(matRotY(ps.curYaw), matRotX(ps.curPitch))
           );
-          const sc = draggingPiece ? 0.98 : 0.78;
           const pivOff = matTrans(-piece.pivot[0], -piece.pivot[1], -piece.pivot[2]);
           const floatMVP = matMul(proj, matMul(matTrans(wx, wy, workZ), matMul(pieceRot, matMul(matScale(sc), pivOff))));
+
+          const pieceScreen = projectWorldToScreen(piece.pivot, floatMVP, w, h);
+          if (!draggingPiece) {
+            // Subtle translucent inspection pad behind floating piece so dark pieces pop cleanly
+            hctx.save();
+            const padR = 54;
+            const padG = hctx.createRadialGradient(pieceScreen[0], pieceScreen[1], 8, pieceScreen[0], pieceScreen[1], padR);
+            if (isLight) {
+              padG.addColorStop(0, aligned ? 'rgba(16,185,129,0.20)' : 'rgba(255,252,245,0.68)');
+              padG.addColorStop(1, 'rgba(255,252,245,0)');
+            } else {
+              padG.addColorStop(0, aligned ? 'rgba(52,211,153,0.22)' : 'rgba(148,197,255,0.18)');
+              padG.addColorStop(1, 'rgba(10,16,30,0)');
+            }
+            hctx.fillStyle = padG;
+            hctx.beginPath(); hctx.arc(pieceScreen[0], pieceScreen[1], padR, 0, Math.PI * 2); hctx.fill();
+            hctx.restore();
+          }
 
           gl.clear(gl.DEPTH_BUFFER_BIT);
           drawSolid(piece.id, floatMVP, pieceRot, aligned);
 
-          const pieceScreen = projectWorldToScreen(piece.pivot, floatMVP, w, h);
           if (!draggingPiece) {
             hctx.save();
             const rg = hctx.createRadialGradient(pieceScreen[0], pieceScreen[1] + 54, 4, pieceScreen[0], pieceScreen[1] + 54, 46);
@@ -1092,9 +1320,9 @@ export function mountArtifactLab3D(
             hctx.fillStyle = rg;
             hctx.beginPath(); hctx.ellipse(pieceScreen[0], pieceScreen[1] + 54, 46, 12, 0, 0, Math.PI * 2); hctx.fill();
             hctx.font = '700 13px sans-serif';
-            hctx.fillStyle = aligned ? '#34D399' : '#93C5FD';
+            hctx.fillStyle = aligned ? (isLight ? '#047857' : '#34D399') : (isLight ? '#1D4ED8' : '#93C5FD');
             hctx.textAlign = 'center';
-            hctx.fillText(aligned ? '✋ 拖去接駁位！' : '🔄 先轉正角度', pieceScreen[0], pieceScreen[1] + 72);
+            hctx.fillText(aligned ? '✋ 拖去發光接駁位！' : '🔄 先轉正角度', pieceScreen[0], pieceScreen[1] + 72);
             hctx.restore();
           }
 
@@ -1103,9 +1331,9 @@ export function mountArtifactLab3D(
             const dist = Math.hypot(pieceScreen[0] - slot.x, pieceScreen[1] - slot.y);
             hctx.save();
             hctx.strokeStyle = aligned
-              ? (dist < 52 ? '#34D399' : 'rgba(52,211,153,0.45)')
-              : 'rgba(242,184,75,0.38)';
-            hctx.lineWidth = dist < 52 && aligned ? 2.2 : 1.1;
+              ? (dist < 68 ? '#34D399' : (isLight ? 'rgba(5,150,105,0.55)' : 'rgba(52,211,153,0.50)'))
+              : (isLight ? 'rgba(180,120,20,0.50)' : 'rgba(242,184,75,0.44)');
+            hctx.lineWidth = dist < 68 && aligned ? 2.4 : 1.3;
             hctx.setLineDash([4, 4]);
             hctx.beginPath();
             hctx.moveTo(pieceScreen[0], pieceScreen[1]);

@@ -44,11 +44,12 @@
 
 .reader-scroll {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior-y: contain;
   touch-action: pan-y;
-  padding: 0 0 calc(92px + var(--safe-bottom));
+  padding: 0 0 24px;
 }
 
 .reader-stage {

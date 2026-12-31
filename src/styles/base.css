@@ -127,13 +127,13 @@ button { cursor: pointer; }
 
 /* Floating Bottom Pill Footer (《互動物理學》 Borderless Pill) */
 .float-footer-wrap {
-  position: fixed;
-  left: 0; right: 0;
-  bottom: calc(12px + var(--safe-bottom));
+  position: relative;
+  flex-shrink: 0;
   display: flex;
   justify-content: center;
-  padding: 0 14px;
-  pointer-events: none;
+  padding: 8px 14px calc(12px + var(--safe-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--border-soft);
   z-index: 30;
 }
 .foot-pill {

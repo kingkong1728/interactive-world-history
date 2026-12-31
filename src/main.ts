@@ -72,6 +72,7 @@ function renderRoute(): void {
       },
       onOpenChapter: (nextId) => navigate(`#/ch/${nextId}`),
       onOpenVault: () => navigate('#/vault'),
+      onOpenDebates: () => navigate('#/debates'),
       onJumpThread: (tid, pid) => jumpToThread(tid, pid),
       onOpenFigure: (fid) =>
         openFigureModal(

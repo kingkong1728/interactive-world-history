@@ -1,8 +1,9 @@
 import type { Chapter } from '../../types';
 import { CH2_GREECE } from './era2_greece';
 import { CH2_QINHAN } from './era2_qinhan';
-
 import { CH2_PERSIA } from './era2_persia';
+import { CH2_MAURYA } from './era2_maurya';
+import { CH2_JUDEA } from './era2_judea';
 export const ERA2_CHAPTERS: Chapter[] = [
   {
     id: 'ch2-rubicon',
@@ -169,5 +170,7 @@ export const ERA2_CHAPTERS: Chapter[] = [
   },
   CH2_GREECE,
   CH2_QINHAN,
-  CH2_PERSIA
+  CH2_PERSIA,
+  CH2_MAURYA,
+  CH2_JUDEA
 ];

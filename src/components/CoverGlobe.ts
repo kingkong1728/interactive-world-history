@@ -52,11 +52,11 @@ CITY_HUBS.forEach((h) => {
 });
 
 const SATELLITES = [
-  { tilt: 0.42,  rx: 1.33, ry: 0.36, speed: 0.85,  phase: 0.4, yearMin: 1962 },
-  { tilt: -0.58, rx: 1.28, ry: 0.46, speed: -0.68, phase: 2.1, yearMin: 1978 },
-  { tilt: 1.05,  rx: 1.24, ry: 0.30, speed: 1.05,  phase: 3.9, yearMin: 1995 },
-  { tilt: -1.18, rx: 1.36, ry: 0.26, speed: 0.62,  phase: 5.1, yearMin: 2008 },
-  { tilt: 0.14,  rx: 1.40, ry: 0.42, speed: -0.52, phase: 1.2, yearMin: 2018 },
+  { tilt: 0.42,  rx: 1.24, ry: 0.34, speed: 0.85,  phase: 0.4, yearMin: 1962 },
+  { tilt: -0.58, rx: 1.20, ry: 0.42, speed: -0.68, phase: 2.1, yearMin: 1978 },
+  { tilt: 1.05,  rx: 1.16, ry: 0.28, speed: 1.05,  phase: 3.9, yearMin: 1995 },
+  { tilt: -1.18, rx: 1.26, ry: 0.25, speed: 0.62,  phase: 5.1, yearMin: 2008 },
+  { tilt: 0.14,  rx: 1.28, ry: 0.38, speed: -0.52, phase: 1.2, yearMin: 2018 },
 ];
 
 const ANCIENT_HEARTHS: [number, number][] = [
@@ -584,7 +584,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
           <div id="cover-era-tag" class="truncate" style="font-size:var(--fs-sm);font-weight:700;letter-spacing:0.10em;color:var(--cyan);">
             現代地球
           </div>
-          <div id="cover-year-big" class="font-mono" style="font-size:36px;font-weight:700;line-height:1.15;margin-top:2px;">
+          <div id="cover-year-big" class="font-mono cover-year-big">
             2026 CE
           </div>
         </div>
@@ -598,7 +598,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
         <div class="cover-inner">
           <div class="stack-sm" style="gap:5px;">
             <input id="cover-time-slider" type="range" min="0" max="1000" value="1000" class="codex-slider" aria-label="時間軸滑桿" />
-            <div class="flex-between font-mono" style="font-size:var(--fs-xs);color:var(--ink-muted);">
+            <div class="flex-between font-mono cover-ticks" style="font-size:var(--fs-xs);color:var(--ink-muted);">
               <span>前3200</span>
               <span>830</span>
               <span>1433</span>
@@ -609,15 +609,15 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
 
           <div style="text-align:center;margin-top:2px;">
             <div class="gilded-rule" style="width:104px;margin:0 auto 7px;"></div>
-            <h1 class="serif-title gold-foil" style="margin:0;font-size:36px;font-weight:900;letter-spacing:0.16em;">互動世界史</h1>
+            <h1 class="serif-title gold-foil cover-title">互動世界史</h1>
           </div>
 
-          <button id="btn-enter-era" type="button" class="enter-btn" style="width:100%;padding:14px 16px;font-size:var(--fs-lg);">
+          <button id="btn-enter-era" type="button" class="enter-btn cover-enter-btn">
             進入世界輿圖 →
           </button>
 
           ${lastCh ? `
-            <button id="btn-resume-ch" type="button" class="icon-btn gold-edge" style="width:100%;padding:10px 12px;border-radius:12px;">
+            <button id="btn-resume-ch" type="button" class="icon-btn gold-edge cover-resume-btn">
               📖 繼續閱讀 →
             </button>
           ` : ''}
@@ -627,6 +627,8 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
   `;
 
   const canvas = root.querySelector('#cover-canvas') as HTMLCanvasElement;
+  const hudTopEl = root.querySelector('.cover-hud-top') as HTMLElement;
+  const bottomDockEl = root.querySelector('.cover-bottom-dock') as HTMLElement;
   const slider = root.querySelector('#cover-time-slider') as HTMLInputElement;
   const enterBtn = root.querySelector('#btn-enter-era') as HTMLButtonElement;
   const resetBtn = root.querySelector('#btn-reset-2026') as HTMLButtonElement;
@@ -674,7 +676,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     enterBtn.textContent = st.rewindP < 0.05 ? '進入世界輿圖 →' : `進入 Era ${snap.era} 輿圖 →`;
   }
 
-  function drawISS(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, alpha: number): void {
+  function drawISS(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, alpha: number, canvasW: number): void {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
@@ -701,16 +703,21 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     ctx.rotate(-angle);
     ctx.font = '700 12.5px monospace';
     const tw = ctx.measureText('ISS 太空站').width + 10;
+    let labelX = 14;
+    if (x + labelX + tw > canvasW - 8) labelX = -14 - tw;
+    const minX = 8 - x;
+    const maxX = canvasW - 8 - tw - x;
+    if (maxX >= minX) labelX = Math.max(minX, Math.min(maxX, labelX));
     ctx.fillStyle = 'rgba(6, 14, 26, 0.80)';
-    ctx.beginPath(); ctx.roundRect(14, -14, tw, 17, 6); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(labelX, -14, tw, 17, 6); ctx.fill();
     ctx.strokeStyle = 'rgba(138, 243, 250, 0.55)'; ctx.lineWidth = 0.8; ctx.stroke();
     ctx.fillStyle = '#9BF8FF';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText('ISS 太空站', 19, -5);
+    ctx.fillText('ISS 太空站', labelX + 5, -5);
     ctx.restore();
   }
 
-  function drawSatLayer(ctx: CanvasRenderingContext2D, cx: number, cy: number, R: number, year: number, frontPass: boolean): void {
+  function drawSatLayer(ctx: CanvasRenderingContext2D, cx: number, cy: number, R: number, year: number, frontPass: boolean, canvasW: number): void {
     SATELLITES.forEach((sat) => {
       if (year < sat.yearMin) return;
       const satAlpha = Math.min(1, (year - sat.yearMin) / 22);
@@ -780,7 +787,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
         const ly = Math.sin(issA) * ry;
         const gx = cx + lx * Math.cos(tilt) - ly * Math.sin(tilt);
         const gy = cy + lx * Math.sin(tilt) + ly * Math.cos(tilt);
-        drawISS(ctx, gx, gy, tilt + 0.25, issAlpha);
+        drawISS(ctx, gx, gy, tilt + 0.25, issAlpha, canvasW);
       }
     }
   }
@@ -821,9 +828,14 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     ctx.fillStyle = tok('--bg');
     ctx.fillRect(0, 0, w, h);
 
+    const topSafe = hudTopEl.offsetTop + hudTopEl.offsetHeight + 8;
+    const botSafe = bottomDockEl.offsetTop - 8;
+    const availH = Math.max(96, botSafe - topSafe);
     const cx = w * 0.5;
-    const cy = Math.min(h * 0.37, Math.max(198, h * 0.36));
-    const R = Math.min(w * 0.40, h * 0.23, 192);
+    const cy = topSafe + availH * 0.5;
+    const maxRVert = (availH * 0.5 - 6) / 1.24;
+    const maxRHoriz = (w * 0.5 - 12) / 1.28;
+    const R = Math.max(48, Math.min(maxRVert, maxRHoriz, 178));
 
     // Ambient cosmic halo
     const halo = ctx.createRadialGradient(cx, cy, R * 0.62, cx, cy, R * 1.95);
@@ -863,7 +875,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
       ctx.globalAlpha = 1;
     }
 
-    drawSatLayer(ctx, cx, cy, R, curYear, false);
+    drawSatLayer(ctx, cx, cy, R, curYear, false, w);
 
     const lon0 = (st.globeLon * Math.PI) / 180;
     const lat0 = (21 * Math.PI) / 180;
@@ -1010,7 +1022,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
       ctx.stroke();
     }
 
-    drawSatLayer(ctx, cx, cy, R, curYear, true);
+    drawSatLayer(ctx, cx, cy, R, curYear, true, w);
 
     // Antique Armillary Ring
     const armAlpha = Math.min(1, p * 2.2);

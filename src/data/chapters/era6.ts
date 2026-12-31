@@ -1,8 +1,22 @@
 import type { Chapter } from '../../types';
 import { CH6_INDIA } from './era6_india';
 import { CH6_GERMANY } from './era6_germany';
-
 import { CH6_JAPAN } from './era6_japan';
+import { CH6_RUSSIA } from './era6_russia';
+import { CH6_CHINA } from './era6_china';
+import { CH6_KOREA } from './era6_korea';
+import { CH6_BRITAIN } from './era6_britain';
+import { CH6_FRANCE } from './era6_france';
+import { CH6_ITALY } from './era6_italy';
+import { CH6_IBERIA } from './era6_iberia';
+import { CH6_GREECE } from './era6_greece';
+import { CH6_TURKEY } from './era6_turkey';
+import { CH6_ISRAEL } from './era6_israel';
+import { CH6_EGYPT } from './era6_egypt';
+import { CH6_IRAN } from './era6_iran';
+import { CH6_IRAQ } from './era6_iraq';
+import { CH6_SAUDI } from './era6_saudi';
+import { CH6_MEXICO } from './era6_mexico';
 export const ERA6_CHAPTERS: Chapter[] = [
   {
     id: 'ch6-usa-space',
@@ -169,5 +183,20 @@ export const ERA6_CHAPTERS: Chapter[] = [
   },
   CH6_INDIA,
   CH6_GERMANY,
-  CH6_JAPAN
+  CH6_JAPAN,
+  CH6_RUSSIA,
+  CH6_CHINA,
+  CH6_KOREA,
+  CH6_BRITAIN,
+  CH6_FRANCE,
+  CH6_ITALY,
+  CH6_IBERIA,
+  CH6_GREECE,
+  CH6_TURKEY,
+  CH6_ISRAEL,
+  CH6_EGYPT,
+  CH6_IRAN,
+  CH6_IRAQ,
+  CH6_SAUDI,
+  CH6_MEXICO
 ];
