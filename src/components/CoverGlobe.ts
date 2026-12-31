@@ -581,16 +581,16 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
 
       <div class="cover-hud-top">
         <div style="min-width:0;flex:1;">
-          <div id="cover-era-tag" class="truncate" style="font-size:12px;font-weight:700;letter-spacing:0.10em;color:var(--cyan);">
+          <div id="cover-era-tag" class="truncate" style="font-size:var(--fs-sm);font-weight:700;letter-spacing:0.10em;color:var(--cyan);">
             現代地球
           </div>
-          <div id="cover-year-big" class="font-mono" style="font-size:32px;font-weight:700;line-height:1.15;margin-top:2px;">
+          <div id="cover-year-big" class="font-mono" style="font-size:36px;font-weight:700;line-height:1.15;margin-top:2px;">
             2026 CE
           </div>
         </div>
         <div class="flex-row" style="gap:6px;flex-shrink:0;">
           <button id="btn-reset-2026" type="button" class="icon-btn gold-edge hidden">↺ 2026</button>
-          <button id="btn-cover-settings" type="button" class="icon-btn" style="width:36px;height:36px;padding:0;border-radius:999px;" aria-label="設定">⚙️</button>
+          <button id="btn-cover-settings" type="button" class="icon-btn is-ghost" style="font-size:20px;" aria-label="設定">⚙️</button>
         </div>
       </div>
 
@@ -598,7 +598,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
         <div class="cover-inner">
           <div class="stack-sm" style="gap:5px;">
             <input id="cover-time-slider" type="range" min="0" max="1000" value="1000" class="codex-slider" aria-label="時間軸滑桿" />
-            <div class="flex-between font-mono" style="font-size:11.5px;color:var(--ink-muted);">
+            <div class="flex-between font-mono" style="font-size:var(--fs-xs);color:var(--ink-muted);">
               <span>前3200</span>
               <span>830</span>
               <span>1433</span>
@@ -609,10 +609,10 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
 
           <div style="text-align:center;margin-top:2px;">
             <div class="gilded-rule" style="width:104px;margin:0 auto 7px;"></div>
-            <h1 class="serif-title gold-foil" style="margin:0;font-size:33px;font-weight:900;letter-spacing:0.16em;">互動世界史</h1>
+            <h1 class="serif-title gold-foil" style="margin:0;font-size:36px;font-weight:900;letter-spacing:0.16em;">互動世界史</h1>
           </div>
 
-          <button id="btn-enter-era" type="button" class="enter-btn" style="width:100%;padding:13px 16px;font-size:14.5px;">
+          <button id="btn-enter-era" type="button" class="enter-btn" style="width:100%;padding:14px 16px;font-size:var(--fs-lg);">
             進入世界輿圖 →
           </button>
 
@@ -699,7 +699,7 @@ export function mountCoverView(root: HTMLElement, opts: CoverMountOpts): () => v
     });
 
     ctx.rotate(-angle);
-    ctx.font = '700 11px monospace';
+    ctx.font = '700 12.5px monospace';
     const tw = ctx.measureText('ISS 太空站').width + 10;
     ctx.fillStyle = 'rgba(6, 14, 26, 0.80)';
     ctx.beginPath(); ctx.roundRect(14, -14, tw, 17, 6); ctx.fill();

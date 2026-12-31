@@ -161,5 +161,74 @@ export const DEBATES: HistoricalDebate[] = [
     historianNote: 'Ramachandra Guha 同 Yasmin Khan 均指出，殖民退場時機、政治領袖分歧與行政倉促三者疊加，造就了南亞最沉重嘅現代歷史創傷。',
     source: 'Yasmin Khan, The Great Partition (2007)；Ramachandra Guha《甘地之後的印度》',
     relatedChapterId: 'ch6-india-independence'
+  },
+  {
+    id: 'deb-renaissance',
+    era: 4,
+    title: '文藝復興真係全靠歐洲「自己覺醒」，定係歐亞知識匯流嘅結果？',
+    context: '傳統西洋史教科書常將 15 世紀意大利描繪成歐洲獨自走出「黑暗時代」嘅奇蹟，但近年全球史提出全新證據。',
+    sides: [
+      {
+        id: 'A',
+        label: '🎨 城邦創新派',
+        thesis: '意大利商業競爭、銀行業與市民自由係獨特催化劑',
+        evidence: '佛羅倫斯、威尼斯獨立自治且商貿極富，銀行家族競相資助藝術與建築創新，令希臘經典能被轉化為現代實證文化。'
+      },
+      {
+        id: 'B',
+        label: '🌐 歐亞匯流派',
+        thesis: '冇拜占庭希臘原典同伊斯蘭、亞洲技術，根本起唔到飛',
+        evidence: '造紙與印刷技術由東亞西傳、代數與光學經巴格達智慧宮保存發展，加上拜占庭學者帶嚟希臘原稿——意大利正係呢張歐亞網嘅受益交匯點！'
+      }
+    ],
+    historianNote: 'Jerry Brotton 等當代全球史學者指出，兩者缺一不可：歐亞知識提供燃料，而意大利商業城邦嘅開放競爭提供咗點燃嘅火花。',
+    source: 'Jerry Brotton, The Renaissance (2006)；Peter Frankopan《絲綢之路》',
+    relatedChapterId: 'ch4-renaissance-italy'
+  },
+  {
+    id: 'deb-napoleon',
+    era: 5,
+    title: '拿破崙係「法國大革命成果守護者」，定係「親手葬送共和嘅獨裁者」？',
+    context: '佢一面鎮壓新聞自由、重新稱帝引發連年大戰，一面又在全歐推行廢除封建特權嘅《拿破崙法典》與公制。',
+    sides: [
+      {
+        id: 'A',
+        label: '⚖️ 制度輸出派',
+        thesis: '佢用務實方法救咗並散播大革命核心成果',
+        evidence: '沒有拿破崙穩定局勢，《人權宣言》可能被歐洲王室徹底剿滅；《民法典》、現代教育與按才能晉升制正係靠佢先落地全歐。'
+      },
+      {
+        id: 'B',
+        label: '⚔️ 專制背叛派',
+        thesis: '佢奪走自由並犧牲數百萬歐陸性命滿足野心',
+        evidence: '佢解散議會民主、建立秘密警察審查報章，仲發動長達十餘年戰爭拖垮法西德俄無數家庭，並一度恢復海外殖民地奴隸制。'
+      }
+    ],
+    historianNote: '歷史人物往往唔係純白或純黑：Eric Hobsbawm 形容拿破崙係「馬背上嘅資產階級革命」，既擴散現代化亦伴隨極高戰爭代價。',
+    source: 'Andrew Roberts, Napoleon (2014)；Eric Hobsbawm《革命的年代》',
+    relatedChapterId: 'ch5-france-revolution'
+  },
+  {
+    id: 'deb-eu',
+    era: 6,
+    title: '戰後歐盟一體化：係史上最成功和平工程，定係過度捆綁主權嘅難題？',
+    context: '法德從百年宿敵攜手締造煤鋼共同體、共同市場與歐元，但也面臨歐債危機、脫歐與各國財政主權分歧。',
+    sides: [
+      {
+        id: 'A',
+        label: '🕊️ 和平奇蹟派',
+        thesis: '讓曾打三次大戰嘅鄰國和平繁榮七十餘年已係空前成就',
+        evidence: '統一市場、自由通行與跨國協作將法德經濟深度綁定，加上真誠歷史反思，令歐洲大陸告別了持續千年的王朝與邊境混戰。'
+      },
+      {
+        id: 'B',
+        label: '🏛️ 主權平衡派',
+        thesis: '冇統一財政卻共用貨幣，危機時令各國進退兩難',
+        evidence: '南北歐經濟結構差太遠，統一貨幣令成員國喺衰退時失去獨立調整匯率工具，需要持續改革先能兼顧民主問責與團結。'
+      }
+    ],
+    historianNote: 'Tony Judt 提醒：唔好把戰後歐洲嘅和平當作理所當然；佢正係靠不斷談判、妥協同吸取戰爭教訓先維持落去。',
+    source: 'Tony Judt, Postwar (2005)；Mark Gilbert, European Integration (2020)',
+    relatedChapterId: 'ch6-germany-wall'
   }
 ];

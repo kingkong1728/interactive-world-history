@@ -1,5 +1,6 @@
 import type { Chapter } from '../../types';
 import { CH5_BRITAIN } from './era5_britain';
+import { CH5_FRANCE } from './era5_france';
 
 export const ERA5_CHAPTERS: Chapter[] = [
   {
@@ -8,7 +9,7 @@ export const ERA5_CHAPTERS: Chapter[] = [
     polityId: 'meiji_e5',
     regionLabel: '🌅 明治維新日本',
     yearLabel: '1853 – 1894 CE',
-    title: '黑船來航與明治維新：三十年脫胎換骨',
+    title: '黑船與明治維新',
     subtitle: '被蒸氣軍艦敲開國門後，日本點樣喺一代人內完成現代化？',
     heroArt: './art/ch5_s1_blackships_bay.jpg',
     artifactId: 'meiji_loco',
@@ -164,5 +165,6 @@ export const ERA5_CHAPTERS: Chapter[] = [
       '史景遷《追尋現代中國》（對照晚清與明治變局）'
     ]
   },
-  CH5_BRITAIN
+  CH5_BRITAIN,
+  CH5_FRANCE
 ];

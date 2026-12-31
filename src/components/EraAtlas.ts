@@ -15,6 +15,28 @@ export interface AtlasMountOpts {
   onOpenSettings: () => void;
 }
 
+const BLOCK_BOUNDS: Record<string, { minLon: number; maxLon: number; minLat: number; maxLat: number }> = {};
+for (const [blk, rings] of Object.entries(GEO_BLOCKS)) {
+  let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  for (const ring of rings) {
+    for (let i = 0; i < ring.length; i += 2) {
+      const lo = ring[i], la = ring[i + 1];
+      if (lo < minLon) minLon = lo;
+      if (lo > maxLon) maxLon = lo;
+      if (la < minLat) minLat = la;
+      if (la > maxLat) maxLat = la;
+    }
+  }
+  if (minLon <= maxLon) BLOCK_BOUNDS[blk] = { minLon, maxLon, minLat, maxLat };
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.trim();
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(clean);
+  if (!m) return `rgba(242, 184, 75, ${alpha})`;
+  return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`;
+}
+
 function ptInRing(lon: number, lat: number, ring: number[]): boolean {
   let inside = false;
   for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
@@ -33,6 +55,8 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
   const MIN_ZOOM = 0.85;
   const MAX_ZOOM = 5.5;
+  const LABEL_FADE_START = 1.24;
+  const LABEL_FADE_END = 1.44;
   const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
   const clampLon = (lo: number) => Math.max(-135, Math.min(165, lo));
   const clampLat = (la: number) => Math.max(-30, Math.min(62, la));
@@ -61,8 +85,8 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
       <!-- Slim Single-Row Top Bar -->
       <header class="top-bar">
         <button id="at-back-cover" type="button" class="icon-btn">← 地球儀</button>
-        <div class="serif-title truncate" style="font-weight:700;font-size:15.5px;letter-spacing:0.12em;">時代輿圖</div>
-        <button id="at-settings" type="button" class="icon-btn" aria-label="設定">⚙️</button>
+        <div class="serif-title truncate" style="font-weight:700;font-size:var(--fs-lg);letter-spacing:0.12em;">時代輿圖</div>
+        <button id="at-settings" type="button" class="icon-btn is-ghost" style="font-size:20px;" aria-label="設定">⚙️</button>
       </header>
 
       <!-- 2-Way Directory Switcher -->
@@ -97,7 +121,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
             </button>
             <div id="at-thread-panel" class="atlas-hud-panel hidden">
               <div class="atlas-arc-row">
-                <span style="font-size:12.5px;font-weight:700;">脈絡連線</span>
+                <span style="font-size:var(--fs-sm);font-weight:700;">脈絡連線</span>
                 <button id="at-arc-toggle" type="button" class="toggle-pill is-on" aria-pressed="true">● 開</button>
               </div>
               <div id="at-thread-list" class="atlas-thread-list thin-scroll"></div>
@@ -107,12 +131,12 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
         <!-- Era Switcher Slider -->
         <div class="codex-card stack-sm" style="gap:6px;padding:11px 14px;">
-          <div class="flex-between" style="font-size:12.5px;font-weight:700;gap:8px;">
+          <div class="flex-between" style="font-size:var(--fs-sm);font-weight:700;gap:8px;">
             <span id="at-era-title" style="color:var(--gold);font-weight:800;white-space:nowrap;"></span>
-            <span id="at-era-span" class="font-mono" style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;"></span>
+            <span id="at-era-span" class="font-mono" style="font-size:var(--fs-xs);color:var(--ink-muted);white-space:nowrap;"></span>
           </div>
           <input id="at-era-slider" type="range" min="1" max="6" step="1" value="${startEra}" class="codex-slider" aria-label="切換時代" />
-          <div style="display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:11.5px;color:var(--ink-muted);">
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:var(--fs-xs);color:var(--ink-muted);">
             <span>遠古</span><span>古典</span><span>中古</span><span>航海</span><span>工業</span><span>現代</span>
           </div>
         </div>
@@ -137,8 +161,8 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
       <div id="polity-sheet" class="polity-sheet">
         <div class="flex-between" style="padding:14px 16px 8px;gap:10px;flex-shrink:0;">
           <div style="min-width:0;">
-            <div id="ps-region" style="font-size:11.5px;font-weight:700;color:var(--gold);"></div>
-            <h2 id="ps-name" class="serif-title truncate" style="margin:2px 0 0;font-size:19px;font-weight:700;"></h2>
+            <div id="ps-region" style="font-size:var(--fs-xs);font-weight:700;color:var(--gold);"></div>
+            <h2 id="ps-name" class="serif-title truncate" style="margin:2px 0 0;font-size:var(--fs-xl);font-weight:700;"></h2>
           </div>
           <button id="ps-close" type="button" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;" aria-label="關閉檔案">✕</button>
         </div>
@@ -174,13 +198,16 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
   function hitTestPolity(mx: number, my: number, w: number, h: number): string | null {
     const polities = getEraPolities(st.era);
+    const dotModeActive = st.camZoom < LABEL_FADE_END;
     let bestPin: string | null = null;
-    let bestD = 20;
+    let bestD = dotModeActive ? 22 : 20;
     for (let i = polities.length - 1; i >= 0; i--) {
       const pol = polities[i];
       const p = geoToAtlas(pol.lon, pol.lat, w, h);
       const d = Math.hypot(p.x - mx, p.y - my);
-      const thresh = pol.focal ? 20 : 14;
+      const thresh = dotModeActive
+        ? ((pol.focal || pol.live) ? 22 : 17)
+        : (pol.focal ? 20 : 14);
       if (d < thresh && d < bestD) { bestD = d; bestPin = pol.id; }
     }
     if (bestPin) return bestPin;
@@ -263,12 +290,12 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     body.innerHTML = `
       ${chainPols.length > 1 ? `
         <div class="stack-sm" style="gap:6px;">
-          <div style="font-size:12px;font-weight:700;color:var(--gold);">古今演變</div>
+          <div style="font-size:var(--fs-sm);font-weight:700;color:var(--gold);">古今演變</div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
             ${chainPols.map((cp, idx) => `
               <button type="button" data-jump-polity="${cp.id}" class="pill-chip ${cp.live ? 'is-live' : ''} ${cp.id === pol.id ? 'is-active' : ''}" aria-pressed="${cp.id === pol.id}">
                 E${cp.era} ${cp.short}
-              </button>${idx < chainPols.length - 1 ? '<span style="font-size:11px;opacity:0.45;">→</span>' : ''}
+              </button>${idx < chainPols.length - 1 ? '<span style="font-size:var(--fs-xs);opacity:0.45;">→</span>' : ''}
             `).join('')}
           </div>
         </div>
@@ -276,7 +303,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
 
       ${relThreads.length ? `
         <div class="stack-sm" style="gap:6px;">
-          <div style="font-size:12px;font-weight:700;color:var(--gold);">跨區脈絡</div>
+          <div style="font-size:var(--fs-sm);font-weight:700;color:var(--gold);">跨區脈絡</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${relThreads.map((th) => `
               <button type="button" data-jump-thread="${th.id}" class="pill-chip is-live ${st.activeThread === th.id ? 'is-active' : ''}" aria-pressed="${st.activeThread === th.id}">
@@ -288,15 +315,15 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
       ` : ''}
 
       <div class="stack-sm" style="gap:8px;">
-        <div style="font-size:12px;font-weight:700;color:var(--ink-muted);">章節</div>
+        <div style="font-size:var(--fs-sm);font-weight:700;color:var(--ink-muted);">章節</div>
         ${pol.stories.map((s) => {
           const isDone = s.chapterId ? store.progress.completedChapters.includes(s.chapterId) : false;
           return `
             <button type="button" ${s.chapterId ? `data-open-ch="${s.chapterId}"` : 'data-preview-only="1"'}
               class="select-row ${s.live ? 'is-active' : ''}"
               style="padding:12px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <span style="font-size:14px;font-weight:700;min-width:0;flex:1;">${s.title}</span>
-              <span class="${s.live ? 'sel-badge' : ''}" style="${s.live ? (isDone ? 'background:var(--ok);color:var(--ok-ink);' : '') : 'font-size:11.5px;font-weight:700;color:var(--ink-muted);white-space:nowrap;'}">
+              <span style="font-size:var(--fs-md);font-weight:700;min-width:0;flex:1;">${s.title}</span>
+              <span class="${s.live ? 'sel-badge' : ''}" style="${s.live ? (isDone ? 'background:var(--ok);color:var(--ok-ink);' : '') : 'font-size:var(--fs-xs);font-weight:700;color:var(--ink-muted);white-space:nowrap;'}">
                 ${isDone ? '已讀' : s.live ? '立即閱讀 →' : '籌備中'}
               </span>
             </button>
@@ -357,7 +384,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
           <span class="truncate">${th.name}</span>
           ${active
             ? `<span class="sel-badge font-mono">E${th.era}</span>`
-            : `<span class="font-mono" style="font-size:11px;color:var(--ink-muted);white-space:nowrap;">E${th.era}</span>`}
+            : `<span class="font-mono" style="font-size:var(--fs-xs);color:var(--ink-muted);white-space:nowrap;">E${th.era}</span>`}
         </button>
       `;
     }).join('');
@@ -369,20 +396,89 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     });
   }
 
-  function renderQuickChips(): void {
+  let chipEra: EraNum | null = null;
+  const chipBtnMap = new Map<string, HTMLButtonElement>();
+  let lastChipSig = '';
+  let lastChipSyncAt = 0;
+
+  function syncQuickChipsOrder(force = false): void {
+    const now = performance.now();
+    if (!force && now - lastChipSyncAt < 120) return;
+    const wrap = root.querySelector('#at-quick-chips') as HTMLElement | null;
+    if (!wrap) return;
+
+    const w = canvas.clientWidth || 360;
+    const h = canvas.clientHeight || 340;
     const pols = getEraPolities(st.era);
-    const wrap = root.querySelector('#at-quick-chips') as HTMLElement;
-    wrap.innerHTML = pols.map((pol) => {
-      const sel = st.selectedPolity === pol.id;
-      return `
-        <button type="button" data-pid="${pol.id}" class="pill-chip ${pol.live ? 'is-live' : ''} ${sel ? 'is-active' : ''}" aria-pressed="${sel}">
-          ${pol.icon} ${pol.short}${pol.live ? ' ★' : ''}
-        </button>
-      `;
-    }).join('');
-    wrap.querySelectorAll<HTMLButtonElement>('[data-pid]').forEach((b) => {
-      b.addEventListener('click', () => openPolitySheet(b.dataset.pid!));
+
+    const ranked = pols.map((pol) => {
+      const p = geoToAtlas(pol.lon, pol.lat, w, h);
+      const pinInView = p.x >= 6 && p.x <= w - 6 && p.y >= 14 && p.y <= h - 10;
+      let territoryInView = false;
+      if (!pinInView) {
+        for (const blk of pol.blocks) {
+          const b = BLOCK_BOUNDS[blk];
+          if (!b) continue;
+          const p1 = geoToAtlas(b.minLon, b.maxLat, w, h);
+          const p2 = geoToAtlas(b.maxLon, b.minLat, w, h);
+          const minX = Math.min(p1.x, p2.x), maxX = Math.max(p1.x, p2.x);
+          const minY = Math.min(p1.y, p2.y), maxY = Math.max(p1.y, p2.y);
+          if (maxX >= 0 && minX <= w && maxY >= 0 && minY <= h) {
+            territoryInView = true;
+            break;
+          }
+        }
+      }
+      const tier = pinInView ? 0 : (territoryInView ? 1 : 2);
+      const inView = tier < 2;
+      const normDist = Math.hypot(
+        (p.x - w * 0.5) / Math.max(1, w * 0.5),
+        (p.y - h * 0.54) / Math.max(1, h * 0.5)
+      );
+      return { pol, tier, inView, normDist };
     });
+
+    ranked.sort((a, b) => a.tier - b.tier || a.normDist - b.normDist);
+
+    const sig = `${st.era}|${st.selectedPolity ?? ''}|` + ranked.map((r) => `${r.pol.id}:${r.inView ? 1 : 0}`).join(',');
+    if (!force && sig === lastChipSig) return;
+    lastChipSig = sig;
+    lastChipSyncAt = now;
+
+    ranked.forEach(({ pol, inView }, idx) => {
+      const btn = chipBtnMap.get(pol.id);
+      if (!btn) return;
+      const sel = st.selectedPolity === pol.id;
+      btn.classList.toggle('is-active', sel);
+      btn.classList.toggle('is-offview', !inView);
+      btn.setAttribute('aria-pressed', String(sel));
+      if (wrap.children[idx] !== btn) {
+        wrap.insertBefore(btn, wrap.children[idx] ?? null);
+      }
+    });
+  }
+
+  function renderQuickChips(): void {
+    const wrap = root.querySelector('#at-quick-chips') as HTMLElement | null;
+    if (!wrap) return;
+    if (chipEra !== st.era) {
+      chipBtnMap.clear();
+      wrap.innerHTML = '';
+      const pols = getEraPolities(st.era);
+      for (const pol of pols) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.pid = pol.id;
+        btn.className = `pill-chip${pol.live ? ' is-live' : ''}`;
+        btn.textContent = `${pol.icon} ${pol.short}${pol.live ? ' ★' : ''}`;
+        btn.addEventListener('click', () => openPolitySheet(pol.id));
+        chipBtnMap.set(pol.id, btn);
+        wrap.appendChild(btn);
+      }
+      chipEra = st.era;
+      lastChipSig = '';
+    }
+    syncQuickChipsOrder(true);
   }
 
   function updateHUD(): void {
@@ -402,13 +498,13 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
       return `
         <div class="stack-sm" style="gap:7px;">
           <div class="flex-between" style="padding:2px 4px;gap:8px;">
-            <span class="serif-title truncate" style="font-size:14.5px;font-weight:700;color:var(--gold);white-space:nowrap;">Era ${eNum} · ${info.name}</span>
-            <span class="font-mono" style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;flex-shrink:0;">${info.span}</span>
+            <span class="serif-title truncate" style="font-size:var(--fs-md);font-weight:700;color:var(--gold);white-space:nowrap;">Era ${eNum} · ${info.name}</span>
+            <span class="font-mono" style="font-size:var(--fs-xs);color:var(--ink-muted);white-space:nowrap;flex-shrink:0;">${info.span}</span>
           </div>
           ${pols.map((pol) => `
             <button type="button" data-dir-pol="${pol.id}" class="select-row ${pol.live ? 'is-active' : ''}" style="padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <span class="truncate" style="font-size:13.5px;font-weight:700;">${pol.icon} ${pol.name}</span>
-              <span style="font-size:11.5px;font-weight:700;white-space:nowrap;color:${pol.live ? 'var(--gold)' : 'var(--ink-muted)'};">${pol.live ? '閱讀 →' : '預告'}</span>
+              <span class="truncate" style="font-size:var(--fs-md);font-weight:700;">${pol.icon} ${pol.name}</span>
+              <span style="font-size:var(--fs-xs);font-weight:700;white-space:nowrap;color:${pol.live ? 'var(--gold)' : 'var(--ink-muted)'};">${pol.live ? '閱讀 →' : '預告'}</span>
             </button>
           `).join('')}
         </div>
@@ -551,16 +647,20 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
         });
       }
 
-      // Pass 1: ALL pins
+      // Pass 1: ALL pins (zoom-adaptive glowing dots when zoomed out)
+      const labelAlpha = Math.max(0, Math.min(1, (st.camZoom - LABEL_FADE_START) / (LABEL_FADE_END - LABEL_FADE_START)));
+      const dotMode = 1 - labelAlpha;
+
       const ordered = [...polities].sort((a, b) => {
         const sc = (p: typeof a) =>
           (st.selectedPolity === p.id ? 10 : 0) + (p.live ? 5 : 0) + (p.focal ? 4 : 0) + (p.isEmpire ? 3 : 0);
         return sc(b) - sc(a);
       });
 
-      const visPins: { pol: typeof ordered[0]; p: { x: number; y: number }; isSel: boolean; inTh: boolean; tint: typeof TINTS.gold }[] = [];
+      const visPins: { pol: typeof ordered[0]; p: { x: number; y: number }; isSel: boolean; isHov: boolean; inTh: boolean; tint: typeof TINTS.gold }[] = [];
       ordered.forEach((pol, idx) => {
         const isSel = st.selectedPolity === pol.id;
+        const isHov = st.hoverPolity === pol.id;
         const inTh = activeTh ? activeTh.nodes.includes(pol.id) : false;
         const tint = TINTS[pol.tint] || TINTS.gold;
         const p = geoToAtlas(pol.lon, pol.lat, w, h);
@@ -572,48 +672,87 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
           ctx.strokeStyle = col; ctx.globalAlpha = (1 - ring) * (isSel ? 0.85 : 0.45); ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.arc(p.x, p.y, 4.5 + ring * (isSel ? 13 : 9), 0, Math.PI * 2); ctx.stroke();
         }
+
+        if (dotMode > 0.02) {
+          const pulse = 0.88 + 0.12 * Math.sin(st.t * 2.4 + idx * 1.15);
+          const glowR = (isSel ? 19 : (pol.live ? 15 : 11)) * pulse;
+          const glowCol = isSel ? goldHi : (pol.live ? gold : tint.edge);
+          const haloAlpha = dotMode * (isDark ? (isSel || pol.live ? 0.72 : 0.56) : (isSel || pol.live ? 0.54 : 0.40));
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
+          grad.addColorStop(0, hexToRgba(glowCol, 0.95));
+          grad.addColorStop(0.45, hexToRgba(col, 0.52));
+          grad.addColorStop(1, hexToRgba(col, 0));
+          ctx.globalAlpha = haloAlpha;
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const rDot = isSel ? 5.2 : (pol.live ? 4.2 : 3.2);
+        const rNorm = isSel ? 6.2 : (pol.isEmpire ? 5.0 : 4.2);
+        const rCore = rDot * dotMode + rNorm * labelAlpha;
+
         ctx.globalAlpha = 1;
         ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(p.x, p.y, isSel ? 6.2 : (pol.isEmpire ? 5.0 : 4.2), 0, Math.PI * 2); ctx.fill();
-        visPins.push({ pol, p, isSel, inTh, tint });
+        ctx.beginPath(); ctx.arc(p.x, p.y, rCore, 0, Math.PI * 2); ctx.fill();
+
+        if (dotMode > 0.02) {
+          ctx.globalAlpha = dotMode;
+          ctx.fillStyle = isDark ? 'rgba(255,251,235,0.95)' : 'rgba(255,253,245,0.92)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, isSel ? 2.1 : (pol.live ? 1.6 : 1.15), 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        visPins.push({ pol, p, isSel, isHov, inTh, tint });
       });
 
-      // Pass 2: borderless collision-free label pills
+      // Pass 2: borderless collision-free label pills (fade out when zoomed out; keep selected/hovered)
       const placed: { x: number; y: number; w: number; h: number }[] = [];
       const overlaps = (a: typeof placed[0], b: typeof placed[0]) =>
         !(a.x + a.w + 3 < b.x || b.x + b.w + 3 < a.x || a.y + a.h + 3 < b.y || b.y + b.h + 3 < a.y);
 
-      visPins.forEach(({ pol, p, isSel }) => {
+      const uiScale = parseFloat(tok('--ui-scale')) || 1;
+      const labelPx = Math.round(13 * uiScale);
+      const pillH = Math.round(labelPx + 10);
+
+      visPins.forEach(({ pol, p, isSel, isHov }) => {
+        const forceLabel = isSel || isHov;
+        const alpha = forceLabel ? 1 : labelAlpha;
+        if (alpha <= 0.03) return;
+
         const txt = pol.short;
-        ctx.font = '700 11px "PingFang HK", sans-serif';
-        const tw = ctx.measureText(txt).width + 12, th = 19;
+        ctx.font = `700 ${labelPx}px "PingFang HK", sans-serif`;
+        const tw = ctx.measureText(txt).width + 14, th = pillH;
         const cands = [
-          { x: p.x - tw / 2, y: p.y - 25 },
-          { x: p.x - tw / 2, y: p.y + 9 },
-          { x: p.x + 9,      y: p.y - th / 2 },
-          { x: p.x - tw - 9, y: p.y - th / 2 },
-          { x: p.x - tw - 7, y: p.y + 8 },
-          { x: p.x + 7,      y: p.y - 23 },
-          { x: p.x + 7,      y: p.y + 8 },
-          { x: p.x - tw - 7, y: p.y - 23 }
+          { x: p.x - tw / 2, y: p.y - (th + 7) },
+          { x: p.x - tw / 2, y: p.y + 10 },
+          { x: p.x + 10,     y: p.y - th / 2 },
+          { x: p.x - tw - 10, y: p.y - th / 2 },
+          { x: p.x - tw - 8, y: p.y + 9 },
+          { x: p.x + 8,      y: p.y - (th + 5) },
+          { x: p.x + 8,      y: p.y + 9 },
+          { x: p.x - tw - 8, y: p.y - (th + 5) }
         ].map((k) => ({
           x: Math.max(5, Math.min(w - tw - 5, k.x)),
-          y: Math.max(52, Math.min(h - 23, k.y)),
+          y: Math.max(52, Math.min(h - th - 4, k.y)),
           w: tw,
           h: th
         }));
 
         const slot = cands.find((k) => !placed.some((r) => overlaps(k, r)));
-        if (slot || isSel) {
+        if (slot || forceLabel) {
           const box = slot || cands[0];
           placed.push(box);
+          ctx.globalAlpha = alpha;
           ctx.fillStyle = isSel ? gold : (isDark ? 'rgba(9,16,28,0.92)' : 'rgba(255,252,244,0.96)');
           ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 999); ctx.fill();
           ctx.fillStyle = isSel ? goldInk : ink;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(txt, box.x + box.w / 2, box.y + box.h / 2 + 0.5);
+          ctx.globalAlpha = 1;
         }
       });
+
+      syncQuickChipsOrder(false);
     }
     rafId = requestAnimationFrame(drawAtlas);
   }

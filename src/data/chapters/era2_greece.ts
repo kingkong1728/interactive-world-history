@@ -6,7 +6,7 @@ export const CH2_GREECE: Chapter = {
   polityId: 'greece_e2',
   regionLabel: '🏺 古希臘與希臘化',
   yearLabel: '前 508 – 前 146 年',
-  title: '古希臘與希臘化：民主投票、哲學與亞歷山大',
+  title: '古希臘與希臘化',
   subtitle: '幾百個吵唔停嘅細小城邦，點樣寫下影響全人類嘅政治同科學基因？',
   heroArt: './art/ch2_greece_s1_parthenon_agora.jpg',
   artifactId: 'antikythera_mech',

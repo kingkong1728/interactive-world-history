@@ -1,5 +1,6 @@
 import type { Chapter } from '../../types';
 import { CH1_SUMER } from './era1_sumer';
+import { CH1_SHANG } from './era1_shang';
 
 export const ERA1_CHAPTERS: Chapter[] = [
   {
@@ -8,7 +9,7 @@ export const ERA1_CHAPTERS: Chapter[] = [
     polityId: 'egypt_e1',
     regionLabel: '🏺 古埃及王國',
     yearLabel: '約前 1323 – 前 1177 年',
-    title: '古埃及王國與前 1177 青銅危機',
+    title: '古埃及與青銅危機',
     subtitle: '尼羅河神權帝國點樣喺第一場「全球化崩潰」入面死守倖存？',
     heroArt: './art/ch1_s1_nile_pyramids.jpg',
     artifactId: 'pharaoh_mask',
@@ -175,5 +176,6 @@ export const ERA1_CHAPTERS: Chapter[] = [
       'Cambridge World History, Vol. 3 (2015)'
     ]
   },
-  CH1_SUMER
+  CH1_SUMER,
+  CH1_SHANG
 ];

@@ -24,20 +24,20 @@ export const ERA_POLITIES: Polity[] = [
   // -------------------- ERA 1: 遠古文明（前3200 – 前500） --------------------
   { id:'egypt_e1', era:1, landLine:'nile', icon:'🏺', name:'古埃及王國', short:'古埃及', reg:'北非／尼羅河', subtitle:'金字塔・法老神權・前1177青銅危機', blocks:['eg'], lon:30.5, lat:26.8, tint:'gold', live:true,
     stories:[
-      { chapterId:'ch1-egypt-bronze', live:true, title:'古埃及王國與前 1177 青銅危機', hook:'海上民族來襲、銅錫航線斷裂，古埃及點樣喺青銅時代系統崩塌中死守倖存？（附神秘 3D 出土文物修復）' },
+      { chapterId:'ch1-egypt-bronze', live:true, title:'古埃及與青銅危機', hook:'海上民族來襲、銅錫航線斷裂，古埃及點樣喺青銅時代系統崩塌中死守倖存？（附神秘 3D 出土文物修復）' },
       { live:false, title:'尼羅河泛濫與象形文字密碼', hook:'法老點樣靠每年一次河水漲退，建立延續三千年嘅神權國家？' }
     ]},
   { id:'sumer_e1', era:1, landLine:'mesopotamia', icon:'📜', name:'兩河蘇美與巴比倫', short:'蘇美巴比倫', reg:'西亞／兩河流域', subtitle:'楔形文字・漢摩拉比法典・伊什塔爾城門', blocks:['iq','sy'], lon:43.5, lat:33.5, tint:'amber', live:true,
     stories:[
-      { chapterId:'ch1-sumer-babylon', live:true, title:'兩河泥板與巴比倫：文字、法典同 60 進制誕生', hook:'人類第一批文字唔係詩歌，竟然係大麥配給同啤酒記帳泥板？（附兩河出土文物修復）' }
+      { chapterId:'ch1-sumer-babylon', live:true, title:'兩河蘇美與巴比倫', hook:'人類第一批文字唔係詩歌，竟然係大麥配給同啤酒記帳泥板？（附兩河出土文物修復）' }
     ]},
   { id:'indus_e1', era:1, landLine:'india', icon:'🧱', name:'印度河哈拉帕文明', short:'印度河文明', reg:'南亞', subtitle:'地下排水城邦・未解印章文字', blocks:['pk','in'], lon:71.5, lat:26.5, tint:'emerald', live:false,
     stories:[
       { live:false, title:'摩亨佐達羅：冇王宮但有沖水廁所嘅古城', hook:'四千年前點解已經有棋盤街道同地下水道，卻突然神秘消失？' }
     ]},
-  { id:'shang_e1', era:1, landLine:'china', icon:'🐉', name:'商周華夏與百家', short:'商周華夏', reg:'東亞／黃河長江', subtitle:'甲骨卜辭・青銅重器・春秋戰國', blocks:['cn'], lon:111.5, lat:34.5, tint:'crimson', live:false,
+  { id:'shang_e1', era:1, landLine:'china', icon:'🐉', name:'商周華夏與百家', short:'商周華夏', reg:'東亞／黃河長江', subtitle:'甲骨卜辭・青銅重器・春秋戰國', blocks:['cn'], lon:111.5, lat:34.5, tint:'crimson', live:true,
     stories:[
-      { live:false, title:'商周甲骨與春秋戰國百家爭鳴', hook:'禮崩樂壞打到天昏地暗，點解反而誕生影響東亞兩千年嘅思想黃金期？' }
+      { chapterId:'ch1-shang-zhou', live:true, title:'商周華夏與百家', hook:'藥材「龍骨」竟然揭開最早漢字？從青銅大鼎到春秋戰國百家爭鳴！（附神秘出土文物修復）' }
     ]},
   { id:'greece_e1', era:1, landLine:'greece', icon:'🏛️', name:'愛琴海古希臘', short:'愛琴古希臘', reg:'東地中海', subtitle:'克里特・邁錫尼・青銅崩潰與城邦萌芽', blocks:['gr'], lon:22.8, lat:38.5, tint:'indigo', focal:true, live:false,
     stories:[
@@ -51,7 +51,7 @@ export const ERA_POLITIES: Polity[] = [
   // -------------------- ERA 2: 古典帝國（前500 – 公元500） --------------------
   { id:'rome_e2', era:2, landLine:'italy', icon:'🦅', name:'古羅馬帝國', short:'古羅馬帝國', reg:'地中海全境', subtitle:'共和轉帝國・Mare Nostrum・羅馬法', blocks:['it','es','pt','fr','gb','tr','sy','eg','ly','tn','dz','ma'], lon:12.5, lat:42.5, tint:'crimson', isEmpire:true, live:true,
     stories:[
-      { chapterId:'ch2-rubicon', live:true, title:'凱撒跨過盧比孔河：五百年共和點解變帝國？', hook:'一句「骰子已擲下」，點樣改寫地中海全境命運？（Mary Beard《SPQR》核對）' },
+      { chapterId:'ch2-rubicon', live:true, title:'凱撒與盧比孔河', hook:'一句「骰子已擲下」，點樣改寫地中海全境命運？（Mary Beard《SPQR》核對）' },
       { live:false, title:'羅馬大道、引水道與「條條大路通羅馬」', hook:'橫跨歐亞非三洲嘅龐大帝國，點樣靠法律、公民權同軍團維持兩百年和平？' }
     ]},
   { id:'persia_e2', era:2, landLine:'persia', icon:'🦁', name:'古波斯帝國', short:'古波斯帝國', reg:'伊朗高原／西亞', subtitle:'阿契美尼德・帕提亞・薩珊王朝', blocks:['ir','iq'], lon:52.5, lat:32.5, tint:'gold', isEmpire:true, live:false,
@@ -62,13 +62,13 @@ export const ERA_POLITIES: Polity[] = [
     stories:[
       { live:false, title:'阿育王棄武弘法與佛教跨出印度', hook:'打完最血腥一仗後突然立碑宣揚仁慈，點樣令佛教傳遍全亞洲？' }
     ]},
-  { id:'qinhan_e2', era:2, landLine:'china', icon:'🐉', name:'秦漢帝國', short:'秦漢帝國', reg:'東亞', subtitle:'書同文車同軌・張騫鑿空絲路', blocks:['cn'], lon:108.9, lat:34.3, tint:'amber', live:false,
+  { id:'qinhan_e2', era:2, landLine:'china', icon:'🐉', name:'秦漢帝國', short:'秦漢帝國', reg:'東亞', subtitle:'書同文車同軌・張騫鑿空絲路', blocks:['cn'], lon:108.9, lat:34.3, tint:'amber', live:true,
     stories:[
-      { live:false, title:'秦漢大一統與張騫出使西域', hook:'被匈奴囚禁十年嘅使節，點樣意外打通長安直達波斯同羅馬嘅絲綢之路？' }
+      { chapterId:'ch2-qin-han', live:true, title:'秦漢帝國與絲路', hook:'被匈奴扣留十年嘅使節，點樣意外打通長安直達波斯同羅馬嘅絲綢之路？（附神秘出土文物修復）' }
     ]},
   { id:'greece_e2', era:2, landLine:'greece', icon:'🏺', name:'古希臘與希臘化', short:'古希臘', reg:'東地中海／希臘世界', subtitle:'雅典民主・亞歷山大東征・哲學科學', blocks:['gr'], lon:22.5, lat:38.8, tint:'indigo', focal:true, live:true,
     stories:[
-      { chapterId:'ch2-greece-athens', live:true, title:'古希臘與希臘化：民主投票、哲學與亞歷山大', hook:'細小城邦點解打贏龐大波斯大軍，仲用哲學同科學反征服地中海？（附希臘出土文物修復）' }
+      { chapterId:'ch2-greece-athens', live:true, title:'古希臘與希臘化', hook:'細小城邦點解打贏龐大波斯大軍，仲用哲學同科學反征服地中海？（附希臘出土文物修復）' }
     ]},
   { id:'judea_e2', era:2, landLine:'levant', icon:'✡️', name:'猶大與耶路撒冷', short:'猶大／古以色列', reg:'黎凡特／羅馬行省', subtitle:'第二聖殿・猶太大流散・早期基督教', blocks:['il','ps'], lon:35.2, lat:31.8, tint:'teal', focal:true, live:false,
     stories:[
@@ -79,7 +79,7 @@ export const ERA_POLITIES: Polity[] = [
   // -------------------- ERA 3: 中古交匯（500 – 1400） --------------------
   { id:'abbasid_e3', era:3, landLine:'mesopotamia', icon:'🌙', name:'阿拔斯巴格達帝國', short:'阿拔斯巴格達', reg:'中東／北非', subtitle:'巴格達智慧宮・伊斯蘭黃金時代', blocks:['iq','ir','sa','sy','eg','ly','tn','dz','ma'], lon:44.4, lat:33.3, tint:'emerald', isEmpire:true, live:true,
     stories:[
-      { chapterId:'ch3-baghdad', live:true, title:'巴格達智慧宮：拯救古希臘科學嘅翻譯浪潮', hook:'歐洲陷入中世紀低谷時，代數、光學、醫學同印度數字點解喺巴格達綻放？（Gutas / Al-Khalili 核對）' }
+      { chapterId:'ch3-baghdad', live:true, title:'巴格達智慧宮', hook:'歐洲陷入中世紀低谷時，代數、光學、醫學同印度數字點解喺巴格達綻放？（Gutas / Al-Khalili 核對）' }
     ]},
   { id:'medieval_eu_e3', era:3, landLine:'europe', icon:'⚔️', name:'中世紀歐洲與威尼斯', short:'中世紀歐洲', reg:'西歐／地中海', subtitle:'封建莊園・大憲章・威尼斯商船', blocks:['it','fr','de','gb','es','pt'], lon:5.5, lat:47.5, tint:'slate', isEmpire:true, live:false,
     stories:[
@@ -91,11 +91,11 @@ export const ERA_POLITIES: Polity[] = [
     ]},
   { id:'tangsong_e3', era:3, landLine:'china', icon:'🏮', name:'盛唐長安與宋代', short:'盛唐與宋代', reg:'東亞', subtitle:'百萬長安都會・紙幣交子・造紙術西傳', blocks:['cn'], lon:109.0, lat:34.0, tint:'crimson', live:true,
     stories:[
-      { chapterId:'ch3-tang-song', live:true, title:'盛唐長安與宋代：國際都會、紙幣同科技高峰', hook:'全球首座百萬人口多宗教都會點運作？紙幣、羅盤與活字點樣遠傳歐亞？（附宋代出土文物修復）' }
+      { chapterId:'ch3-tang-song', live:true, title:'盛唐長安與宋代', hook:'全球首座百萬人口多宗教都會點運作？紙幣、羅盤與活字點樣遠傳歐亞？（附宋代出土文物修復）' }
     ]},
-  { id:'byzantium_e3', era:3, landLine:'anatolia', icon:'🦅', name:'拜占庭（東羅馬）', short:'拜占庭帝國', reg:'東地中海／巴爾幹', subtitle:'君士坦丁堡・查士丁尼法典・希臘抄本', blocks:['tr','gr'], lon:29.0, lat:40.2, tint:'indigo', focal:true, live:false,
+  { id:'byzantium_e3', era:3, landLine:'anatolia', icon:'🦅', name:'拜占庭（東羅馬）', short:'拜占庭帝國', reg:'東地中海／巴爾幹', subtitle:'君士坦丁堡・查士丁尼法典・希臘抄本', blocks:['tr','gr'], lon:29.0, lat:40.2, tint:'indigo', focal:true, live:true,
     stories:[
-      { live:false, title:'君士坦丁堡千年不落城與聖索菲亞穹頂', hook:'西羅馬滅亡後，東羅馬點解仲可以喺歐亞咽喉撐多整整一千年？' }
+      { chapterId:'ch3-byzantium', live:true, title:'拜占庭千年帝國', hook:'西羅馬滅亡後，東羅馬點解仲可以喺歐亞咽喉撐多整整一千年？（附神秘出土文物修復）' }
     ]},
   { id:'jerusalem_e3', era:3, landLine:'levant', icon:'🏰', name:'耶路撒冷與十字軍', short:'耶路撒冷聖地', reg:'黎凡特', subtitle:'十字軍東征・薩拉丁・東西知識滲透', blocks:['il','ps','jo'], lon:35.2, lat:31.8, tint:'teal', focal:true, live:false,
     stories:[
@@ -109,7 +109,7 @@ export const ERA_POLITIES: Polity[] = [
   // -------------------- ERA 4: 大航海與變革（1400 – 1750） --------------------
   { id:'ottoman_e4', era:4, landLine:'anatolia', icon:'🌙', name:'鄂圖曼帝國', short:'鄂圖曼帝國', reg:'歐亞非交界', subtitle:'1453君士坦丁堡・橫跨三洲六百年', blocks:['tr','gr','sy','iq','il','ps','jo','eg','ly','tn','dz'], lon:32.0, lat:38.5, tint:'crimson', isEmpire:true, live:true,
     stories:[
-      { chapterId:'ch4-ottoman-1453', live:true, title:'鄂圖曼帝國：1453 巨砲、陸上拖船與三洲樞紐', hook:'鄂圖曼點樣用陸上拖船攻克千年名城，並塑造咖啡館與歐亞商路？（附地中海出土文物修復）' }
+      { chapterId:'ch4-ottoman-1453', live:true, title:'鄂圖曼帝國與 1453', hook:'鄂圖曼點樣用陸上拖船攻克千年名城，並塑造咖啡館與歐亞商路？（附地中海出土文物修復）' }
     ]},
   { id:'safavid_e4', era:4, landLine:'persia', icon:'🦁', name:'薩非波斯帝國', short:'薩非波斯', reg:'伊朗高原', subtitle:'伊斯法罕「半個天下」・火藥帝國', blocks:['ir'], lon:53.5, lat:32.5, tint:'teal', live:false,
     stories:[
@@ -121,7 +121,7 @@ export const ERA_POLITIES: Polity[] = [
     ]},
   { id:'ming_e4', era:4, landLine:'china', icon:'🐉', name:'大明與清初中國', short:'大明帝國', reg:'東亞', subtitle:'鄭和下西洋・海禁轉折・全球白銀流向', blocks:['cn'], lon:113.5, lat:33.5, tint:'amber', live:true,
     stories:[
-      { chapterId:'ch4-zhenghe', live:true, title:'鄭和寶船為何突然封海？', hook:'坐擁世界最強遠洋艦隊，點解 1433 年後戛然而止？（附神秘 3D 出土文物修復）' },
+      { chapterId:'ch4-zhenghe', live:true, title:'鄭和下西洋與封海', hook:'坐擁世界最強遠洋艦隊，點解 1433 年後戛然而止？（附神秘 3D 出土文物修復）' },
       { live:false, title:'美洲白銀點樣流晒入明朝？', hook:'一條馬尼拉大帆船航線，點樣將墨西哥銀礦同江南絲綢茶葉綁埋一齊？' }
     ]},
   { id:'aztec_inca_e4', era:4, landLine:'americas', icon:'☀️', name:'阿茲特克與印加', short:'阿茲特克印加', reg:'美洲', subtitle:'特諾奇蒂特蘭・波托西銀礦・哥倫布大交換', blocks:['mx','pe'], lon:-98.0, lat:19.0, tint:'teal', live:false,
@@ -132,9 +132,9 @@ export const ERA_POLITIES: Polity[] = [
     stories:[
       { live:false, title:'繞過好望角與橫渡大西洋：西葡大航海時代', hook:'伊比利亞小國點樣憑卡拉維爾帆船同海圖，率先打通全球航路？' }
     ]},
-  { id:'ren_italy_e4', era:4, landLine:'italy', icon:'🎨', name:'文藝復興意大利', short:'文藝復興意國', reg:'南歐', subtitle:'佛羅倫斯美第奇・威尼斯・科學革命', blocks:['it'], lon:12.5, lat:43.0, tint:'indigo', focal:true, live:false,
+  { id:'ren_italy_e4', era:4, landLine:'italy', icon:'🎨', name:'文藝復興意大利', short:'文藝復興意國', reg:'南歐', subtitle:'佛羅倫斯美第奇・威尼斯・科學革命', blocks:['it'], lon:12.5, lat:43.0, tint:'indigo', focal:true, live:true,
     stories:[
-      { live:false, title:'美第奇銀行、達文西與伽利略望遠鏡', hook:'拜占庭學者逃難帶嚟嘅古希臘抄本，點樣喺佛羅倫斯引爆文藝與科學革命？' }
+      { chapterId:'ch4-renaissance-italy', live:true, title:'文藝復興意大利', hook:'拜占庭學者帶嚟嘅古希臘抄本同商業銀行，點樣喺佛羅倫斯引爆文藝與科學革命？（附神秘出土文物修復）' }
     ]},
   { id:'hre_e4', era:4, landLine:'germany', icon:'📖', name:'德意志神聖羅馬', short:'德意志神羅', reg:'中歐', subtitle:'古騰堡活字印刷・宗教改革風暴', blocks:['de'], lon:10.5, lat:51.0, tint:'slate', focal:true, live:false,
     stories:[
@@ -152,15 +152,15 @@ export const ERA_POLITIES: Polity[] = [
   // -------------------- ERA 5: 工業與革命（1750 – 1914） --------------------
   { id:'britain_e5', era:5, landLine:'britain', icon:'⚙️', name:'大英帝國', short:'大英帝國', reg:'西歐／全球殖民網', subtitle:'蒸氣機工業革命・蘇彝士運河・日不落', blocks:['gb','in','pk','eg'], lon:-1.8, lat:53.5, tint:'crimson', isEmpire:true, live:true,
     stories:[
-      { chapterId:'ch5-britain-industrial', live:true, title:'英國工業革命：蒸氣機、鐵路同「大分流」起點', hook:'歐洲邊緣島國點樣憑煤鐵、紡織機與鐵路反超亞洲古帝國？（Pomeranz《大分流》）' }
+      { chapterId:'ch5-britain-industrial', live:true, title:'英國工業革命', hook:'歐洲邊緣島國點樣憑煤鐵、紡織機與鐵路反超亞洲古帝國？（Pomeranz《大分流》）' }
     ]},
   { id:'russia_e5', era:5, landLine:'russia', icon:'🐻', name:'俄羅斯帝國', short:'俄羅斯帝國', reg:'歐亞北部', subtitle:'西化改革・西伯利亞鐵路・歐亞大博弈', blocks:['ru'], lon:62.0, lat:58.5, tint:'emerald', isEmpire:true, live:false,
     stories:[
       { live:false, title:'彼得大帝西化與歐亞大陸擴張', hook:'由莫斯科公國擴張到太平洋岸，點樣與大英帝國在中亞展開「大博弈」？' }
     ]},
-  { id:'france_e5', era:5, landLine:'france', icon:'🗽', name:'法蘭西革命與帝國', short:'法蘭西', reg:'西歐／北非', subtitle:'啟蒙運動・大革命・拿破崙法典', blocks:['fr','dz','tn'], lon:2.5, lat:46.8, tint:'indigo', live:false,
+  { id:'france_e5', era:5, landLine:'france', icon:'🗽', name:'法蘭西革命與帝國', short:'法蘭西', reg:'西歐／北非', subtitle:'啟蒙運動・大革命・拿破崙法典', blocks:['fr','dz','tn'], lon:2.5, lat:46.8, tint:'indigo', live:true,
     stories:[
-      { live:false, title:'啟蒙沙龍、斷頭台與拿破崙席捲歐洲', hook:'追求自由平等博愛嘅革命，點解會走出皇帝，卻同時將現代民法帶去成個歐洲？' }
+      { chapterId:'ch5-france-revolution', live:true, title:'法國大革命與拿破崙', hook:'追求自由平等博愛嘅革命，點樣催生十進制公制同現代民法典？（附神秘出土文物修復）' }
     ]},
   { id:'ottoman_e5', era:5, landLine:'anatolia', icon:'🌙', name:'鄂圖曼帝國晚期', short:'晚期鄂圖曼', reg:'中東／安納托利亞', subtitle:'坦志麥特改革・近東問題', blocks:['tr','sy','iq','il','ps','jo'], lon:36.0, lat:38.0, tint:'amber', live:false,
     stories:[
@@ -184,20 +184,20 @@ export const ERA_POLITIES: Polity[] = [
     ]},
   { id:'meiji_e5', era:5, landLine:'japan', icon:'🌅', name:'明治維新日本', short:'明治日本', reg:'東亞島嶼', subtitle:'1853黑船來航・脫亞入歐現代化', blocks:['jp'], lon:138.0, lat:36.0, tint:'crimson', focal:true, live:true,
     stories:[
-      { chapterId:'ch5-meiji', live:true, title:'黑船來航與明治維新：三十年脫胎換骨', hook:'同樣被西方艦砲敲門，日本點解可以極速完成現代化轉型？（Marius Jansen 核對）' }
+      { chapterId:'ch5-meiji', live:true, title:'黑船與明治維新', hook:'同樣被西方艦砲敲門，日本點解可以極速完成現代化轉型？（Marius Jansen 核對）' }
     ]},
 
   // -------------------- ERA 6: 現代世界（1914 – 當代，19 個現代國家！） --------------------
   { id:'ru_e6', era:6, landLine:'russia', icon:'🇷🇺', name:'俄羅斯／蘇聯', short:'俄羅斯', reg:'歐亞', subtitle:'蘇聯興亡・冷戰兩極・太空競賽', blocks:['ru'], lon:64.0, lat:60.0, tint:'slate', live:false,
     stories:[{ live:false, title:'史普尼克衛星、冷戰對峙與蘇聯解體', hook:'第一顆人造衛星升空震撼美國，四十年兩極對峙點樣喺 1991 年一夜改寫？' }]},
   { id:'us_e6', era:6, landLine:'usa', icon:'🇺🇸', name:'美國', short:'美國', reg:'北美洲', subtitle:'二戰秩序・阿波羅登月・互聯網誕生', blocks:['us'], lon:-98.0, lat:39.0, tint:'indigo', live:true,
-    stories:[{ chapterId:'ch6-usa-space', live:true, title:'阿波羅登月、柏林圍牆與互聯網誕生', hook:'核戰陰影下嘅軍方 ARPANET 實驗，點樣意外催生今日全球互聯網？（Odd Arne Westad 核對）' }]},
+    stories:[{ chapterId:'ch6-usa-space', live:true, title:'太空競賽與互聯網', hook:'核戰陰影下嘅軍方 ARPANET 實驗，點樣意外催生今日全球互聯網？（Odd Arne Westad 核對）' }]},
   { id:'mx_e6', era:6, landLine:'americas', icon:'🇲🇽', name:'墨西哥／拉美', short:'墨西哥拉美', reg:'拉丁美洲', subtitle:'現代工業化・北美貿易與文化融合', blocks:['mx','pe'], lon:-102.0, lat:23.0, tint:'emerald', live:false,
     stories:[{ live:false, title:'20 世紀拉美現代化與多元文化浪潮', hook:'由革命壁畫到現代供應鏈，拉丁美洲點樣尋找獨立發展道路？' }]},
   { id:'cn_e6', era:6, landLine:'china', icon:'🇨🇳', name:'中國', short:'中國', reg:'東亞', subtitle:'現代建國・改革開放・全球製造科技', blocks:['cn'], lon:108.0, lat:34.0, tint:'crimson', live:false,
     stories:[{ live:false, title:'戰後變遷、改革開放與東亞供應鏈崛起', hook:'短短幾十年間點樣由農業大國躍升為全球製造與數碼創新重心？' }]},
   { id:'in_e6', era:6, landLine:'india', icon:'🇮🇳', name:'印度', short:'印度', reg:'南亞', subtitle:'非暴力獨立・印巴分治・數碼新興大國', blocks:['in'], lon:79.0, lat:22.0, tint:'teal', live:true,
-    stories:[{ chapterId:'ch6-india-independence', live:true, title:'現代印度：非暴力食鹽進軍、分治創傷與科技崛起', hook:'唔靠武裝起義令大英帝國退場，又點樣走過分治創傷邁向數碼與太空強國？（Guha 核對）' }]},
+    stories:[{ chapterId:'ch6-india-independence', live:true, title:'現代印度與獨立之路', hook:'唔靠武裝起義令大英帝國退場，又點樣走過分治創傷邁向數碼與太空強國？（Guha 核對）' }]},
   { id:'sa_e6', era:6, landLine:'mesopotamia', icon:'🇸🇦', name:'沙特阿拉伯', short:'沙特', reg:'中東／海灣', subtitle:'石油世紀・能源轉型', blocks:['sa'], lon:44.5, lat:24.0, tint:'gold', live:false,
     stories:[{ live:false, title:'沙漠黑金：石油點樣改寫全球經濟命脈？', hook:'1973 石油危機一聲令下，點樣令歐美經濟即時急煞車？' }]},
   { id:'ir_e6', era:6, landLine:'persia', icon:'🇮🇷', name:'伊朗', short:'伊朗', reg:'中東', subtitle:'石油國有化・1979變局・中東棋局', blocks:['ir'], lon:53.5, lat:32.5, tint:'emerald', live:false,
@@ -214,8 +214,8 @@ export const ERA_POLITIES: Polity[] = [
     stories:[{ live:false, title:'由日不落帝國到現代聯邦與金融樞紐', hook:'二戰後英國點樣面對帝國解體，再憑音樂、設計同金融重塑全球軟實力？' }]},
   { id:'fr_e6', era:6, landLine:'france', icon:'🇫🇷', name:'法國', short:'法國', reg:'西歐', subtitle:'戴高樂・法德和解・歐盟誕生', blocks:['fr'], lon:2.5, lat:46.8, tint:'indigo', focal:true, live:false,
     stories:[{ live:false, title:'由百年宿敵到攜手：法德點樣促成歐盟誕生？', hook:'打足三次慘烈大戰後，點解決定把煤鋼資源綁埋一齊令戰爭變得不可能？' }]},
-  { id:'de_e6', era:6, landLine:'germany', icon:'🇩🇪', name:'德國', short:'德國', reg:'中歐', subtitle:'兩次大戰教訓・柏林圍牆倒塌・歐洲引擎', blocks:['de'], lon:10.5, lat:51.1, tint:'slate', focal:true, live:false,
-    stories:[{ live:false, title:'柏林圍牆、冷戰前線與歐洲重生', hook:'一座將鄰居親友一分為二嘅圍牆，點解喺 1989 年一夜之間和平倒塌？' }]},
+  { id:'de_e6', era:6, landLine:'germany', icon:'🇩🇪', name:'德國', short:'德國', reg:'中歐', subtitle:'兩次大戰教訓・柏林圍牆倒塌・歐洲引擎', blocks:['de'], lon:10.5, lat:51.1, tint:'slate', focal:true, live:true,
+    stories:[{ chapterId:'ch6-germany-wall', live:true, title:'德國：圍牆與歐洲重生', hook:'一座將親友一分為二嘅圍牆點解和平倒塌？法德和解又點樣締造歐盟？（附神秘出土文物修復）' }]},
   { id:'it_e6', era:6, landLine:'italy', icon:'🇮🇹', name:'意大利', short:'意大利', reg:'南歐', subtitle:'羅馬條約・戰後經濟奇蹟・現代設計', blocks:['it'], lon:12.5, lat:42.5, tint:'emerald', focal:true, live:false,
     stories:[{ live:false, title:'1957 羅馬條約與意大利戰後復興', hook:'歐洲一體化嘅基石點解選擇喺古羅馬故地簽署？' }]},
   { id:'gr_e6', era:6, landLine:'greece', icon:'🇬🇷', name:'希臘', short:'希臘', reg:'東地中海', subtitle:'冷戰門戶・民主化加入歐盟・現代轉型', blocks:['gr'], lon:22.5, lat:38.8, tint:'indigo', focal:true, live:false,

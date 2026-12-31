@@ -15,16 +15,20 @@ export interface BookReaderOpts {
   onJumpThread: (threadId: string, polityId: string) => void;
   onOpenFigure: (figureId: string) => void;
   onOpenToc: (chapter: Chapter, currentPageIdx: number, onJumpPage: (idx: number) => void) => void;
+  onReviewStory: (chapter: Chapter, storyIdx: number) => void;
   onOpenTutor: (chapterContext: string) => void;
   onOpenSettings: () => void;
 }
 
-const STORY_SEG_COLORS = ['var(--seg-gold)', 'var(--seg-blue)', 'var(--seg-coral)'];
+const KIND_META: Record<ChapterPage['kind'], { label: string; color: string }> = {
+  story: { label: '歷史故事', color: 'var(--seg-gold)' },
+  lab:   { label: '神秘文物修復', color: 'var(--seg-purple)' },
+  quiz:  { label: '趣味測驗', color: 'var(--seg-green)' }
+};
 
-function segmentColor(page: ChapterPage, storyIdx: number): string {
-  if (page.kind === 'lab') return 'var(--seg-purple)';
-  if (page.kind === 'quiz') return 'var(--seg-green)';
-  return STORY_SEG_COLORS[storyIdx % STORY_SEG_COLORS.length];
+interface SegGroup {
+  kind: ChapterPage['kind'];
+  indices: number[];
 }
 
 export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => void {
@@ -48,23 +52,34 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
     const page = ch.pages[pageIdx];
     const total = ch.pages.length;
 
-    let storyCounter = 0;
-    const segHTML = ch.pages.map((p, idx) => {
-      const col = segmentColor(p, storyCounter);
-      if (p.kind === 'story') storyCounter++;
-      const label = p.kind === 'lab'
-        ? `第 ${idx + 1} 頁：神秘文物修復實驗室`
-        : `第 ${idx + 1} 頁：${p.heading}`;
-      const title = p.kind === 'lab' ? '神秘文物修復實驗室' : p.sublabel;
+    const segGroups: SegGroup[] = [];
+    ch.pages.forEach((p, idx) => {
+      const prev = segGroups[segGroups.length - 1];
+      if (prev && prev.kind === p.kind) {
+        prev.indices.push(idx);
+      } else {
+        segGroups.push({ kind: p.kind, indices: [idx] });
+      }
+    });
+
+    const segHTML = segGroups.map((g, gi) => {
+      const meta = KIND_META[g.kind];
+      const firstIdx = g.indices[0];
+      const lastIdx = g.indices[g.indices.length - 1];
+      const isCurrent = pageIdx >= firstIdx && pageIdx <= lastIdx;
+      const isPassed = pageIdx > lastIdx;
+      const doneCount = isPassed ? g.indices.length : isCurrent ? (pageIdx - firstIdx + 1) : 0;
+      const pct = Math.round((doneCount / g.indices.length) * 100);
+      const label = `${meta.label}（${doneCount}/${g.indices.length} 頁）`;
       return `
         <button
           type="button"
-          data-seg="${idx}"
-          class="reader-seg-item ${idx === pageIdx ? 'is-active' : ''}"
-          style="background:${col};"
+          data-seg-group="${gi}"
+          class="reader-seg-group ${isCurrent ? 'is-current' : ''} ${isPassed ? 'is-passed' : ''}"
+          style="flex:${g.indices.length};--seg-col:${meta.color};"
           aria-label="${label}"
-          title="${title}"
-        ></button>
+          title="${label}"
+        ><span class="reader-seg-fill" style="width:${pct}%;"></span></button>
       `;
     }).join('');
 
@@ -72,17 +87,17 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
       <div class="atlas-shell">
         <!-- Slim Single-Row Header (full left-aligned chapter title) -->
         <header class="top-bar">
-          <div class="truncate serif-title" style="flex:1;min-width:0;font-size:15.5px;font-weight:800;letter-spacing:0.02em;">
+          <div class="truncate serif-title" style="flex:1;min-width:0;font-size:var(--fs-lg);font-weight:800;letter-spacing:0.02em;">
             ${ch.title}
           </div>
-          <div class="flex-row" style="gap:6px;flex-shrink:0;">
-            <button id="rd-tutor" type="button" class="icon-btn gold-edge" title="AI 伴讀">✦ AI</button>
-            <button id="rd-settings" type="button" class="icon-btn" title="設定" aria-label="設定">⚙️</button>
+          <div class="flex-row" style="gap:2px;flex-shrink:0;">
+            <button id="rd-tutor" type="button" class="icon-btn is-ghost is-gold" style="font-size:21px;" title="AI 伴讀" aria-label="AI 伴讀">✦</button>
+            <button id="rd-settings" type="button" class="icon-btn is-ghost" style="font-size:20px;" title="設定" aria-label="設定">⚙️</button>
           </div>
         </header>
 
-        <!-- Color-coded Segmented Progress Bar (clickable!) -->
-        <div class="reader-seg-bar" style="grid-template-columns:repeat(${total}, 1fr);">
+        <!-- Content-Type Grouped Progress Bar (clickable!) -->
+        <div class="reader-seg-bar">
           ${segHTML}
         </div>
 
@@ -124,7 +139,7 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
         stage.innerHTML = `
           <div class="lab3d-head">
             <div class="lab3d-badge">🧩 互動實驗室 · 神秘文物修復</div>
-            <button id="rd-vault-jump" type="button" class="pill-chip is-gold" style="padding:4px 10px;font-size:11.5px;">🏛️ 收藏館</button>
+            <button id="rd-vault-jump" type="button" class="pill-chip is-gold" style="padding:5px 11px;font-size:var(--fs-xs);">🏛️ 收藏館</button>
           </div>
           <div id="rd-lab3d-mount"></div>
         `;
@@ -136,12 +151,12 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
         stage.innerHTML = `
           <div class="lab3d-head">
             <div class="lab3d-badge">🧩 互動實驗室 · 神秘文物修復</div>
-            <button id="rd-vault-jump" type="button" class="pill-chip is-gold" style="padding:4px 10px;font-size:11.5px;">🏛️ 收藏館</button>
+            <button id="rd-vault-jump" type="button" class="pill-chip is-gold" style="padding:5px 11px;font-size:var(--fs-xs);">🏛️ 收藏館</button>
           </div>
           <div style="padding:10px 18px;" class="stack-md">
             <div class="codex-card gold-bdr stack-sm" style="padding:18px;background:linear-gradient(145deg,rgba(96,165,250,0.12),var(--bg-2));">
               <div style="font-size:34px;">🔒</div>
-              <div style="font-size:17px;font-weight:800;">3D 文物精雕排期中</div>
+              <div style="font-size:var(--fs-xl);font-weight:800;">3D 文物精雕排期中</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               ${PLAYABLE_ARTIFACTS.map((a) => {
@@ -170,7 +185,7 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
     } else if (page.kind === 'quiz') {
       cleanupPage = mountQuizPage(stage, {
         chapter: ch,
-        onJumpStory: () => goToPage(0)
+        onReviewStory: (storyIdx) => opts.onReviewStory(ch, storyIdx)
       });
     }
 
@@ -181,9 +196,27 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
       pre.src = nextPg.art;
     }
 
-    // Wire Segmented Bar + Navigation
-    root.querySelectorAll<HTMLButtonElement>('[data-seg]').forEach((b) => {
-      b.addEventListener('click', () => goToPage(Number(b.dataset.seg)));
+    // Wire Grouped Progress Bar + Navigation
+    root.querySelectorAll<HTMLButtonElement>('[data-seg-group]').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        const g = segGroups[Number(b.dataset.segGroup)];
+        if (!g || !g.indices.length) return;
+        if (g.indices.length === 1) {
+          goToPage(g.indices[0]);
+          return;
+        }
+        const firstIdx = g.indices[0];
+        const lastIdx = g.indices[g.indices.length - 1];
+        const inGroup = pageIdx >= firstIdx && pageIdx <= lastIdx;
+        if (!inGroup) {
+          goToPage(firstIdx);
+          return;
+        }
+        const rect = b.getBoundingClientRect();
+        const ratio = (e.clientX - rect.left) / Math.max(1, rect.width);
+        const pos = Math.min(g.indices.length - 1, Math.max(0, Math.floor(ratio * g.indices.length)));
+        goToPage(g.indices[pos]);
+      });
     });
     root.querySelector('#rd-settings')!.addEventListener('click', () => opts.onOpenSettings());
     root.querySelector('#rd-tutor')!.addEventListener('click', () => {
@@ -209,7 +242,8 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
     turnDir = targetIdx > pageIdx ? 'next' : 'prev';
     pageIdx = targetIdx;
     render();
-    (root.querySelector('#rd-scroll') as HTMLElement | null)?.scrollTo({ top: 0, behavior: 'smooth' });
+    const scroller = root.querySelector('#rd-scroll') as HTMLElement | null;
+    if (scroller) scroller.scrollTop = 0;
   }
 
   function goPage(delta: number): void {
@@ -277,6 +311,7 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
     if (hasHorizontalScrollParent(target)) return;
 
     const touch = e.touches[0];
+    if (touch.clientX <= 28 || touch.clientX >= window.innerWidth - 28) return;
     swActive = true;
     swSx = touch.clientX;
     swSy = touch.clientY;

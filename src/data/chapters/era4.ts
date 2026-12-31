@@ -1,5 +1,6 @@
 import type { Chapter } from '../../types';
 import { CH4_OTTOMAN } from './era4_ottoman';
+import { CH4_ITALY } from './era4_italy';
 
 export const ERA4_CHAPTERS: Chapter[] = [
   {
@@ -8,7 +9,7 @@ export const ERA4_CHAPTERS: Chapter[] = [
     polityId: 'ming_e4',
     regionLabel: '🐉 大明帝國',
     yearLabel: '1405 – 1571 CE',
-    title: '鄭和寶船為何突然封海？',
+    title: '鄭和下西洋與封海',
     subtitle: '坐擁世界最強遠洋艦隊，點解七下西洋後戛然而止？',
     heroArt: './art/ch4_s1_longjiang_shipyard.jpg',
     artifactId: 'zhenghe_ship',
@@ -175,5 +176,6 @@ export const ERA4_CHAPTERS: Chapter[] = [
       'Roger Crowley, 1453: The Holy War for Constantinople (2005)'
     ]
   },
-  CH4_OTTOMAN
+  CH4_OTTOMAN,
+  CH4_ITALY
 ];

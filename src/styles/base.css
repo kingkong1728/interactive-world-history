@@ -11,6 +11,7 @@ html, body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: var(--fs-md);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
 }
@@ -66,17 +67,15 @@ button { cursor: pointer; }
 .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
 .thin-scroll::-webkit-scrollbar-thumb { background: rgba(242,184,75,0.30); border-radius: 99px; }
 
-/* Subtle page transition */
-@keyframes folioTurnNext {
-  0%   { opacity: 0.4; transform: translateX(14px); }
-  100% { opacity: 1;   transform: translateX(0); }
+/* Clean pure-opacity micro-fade (ZERO transform so position:fixed never teleports!) */
+@keyframes folioFadeIn {
+  from { opacity: 0.35; }
+  to   { opacity: 1; }
 }
-@keyframes folioTurnPrev {
-  0%   { opacity: 0.4; transform: translateX(-14px); }
-  100% { opacity: 1;   transform: translateX(0); }
+.folio-next,
+.folio-prev {
+  animation: folioFadeIn 0.16s ease-out;
 }
-.folio-next { animation: folioTurnNext 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-.folio-prev { animation: folioTurnPrev 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* Single-Row Slim Top Bar */
 .top-bar {
@@ -99,12 +98,12 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 11px;
+  padding: 7px 12px;
   border-radius: var(--radius-sm);
   border: none;
   background: var(--bg-2);
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   white-space: nowrap;
   transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
@@ -112,6 +111,19 @@ button { cursor: pointer; }
 .icon-btn:active { transform: scale(0.95); }
 .icon-btn.gold-edge { background: var(--gold-soft); color: var(--gold); }
 .icon-btn.primary { background: var(--accent-2); border-color: transparent; color: #071222; }
+.icon-btn.is-ghost {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 999px;
+}
+.icon-btn.is-ghost.is-gold {
+  background: transparent;
+  color: var(--gold);
+}
 
 /* Floating Bottom Pill Footer (《互動物理學》 Borderless Pill) */
 .float-footer-wrap {
@@ -145,17 +157,17 @@ button { cursor: pointer; }
   border: none;
   background: transparent;
   color: var(--ink);
-  font-size: 13px;
+  font-size: clamp(13.5px, calc(14.5px * var(--ui-scale)), 16px);
   font-weight: 800;
   white-space: nowrap;
   transition: transform 0.14s ease, opacity 0.2s ease;
 }
 .foot-pill button:active { transform: scale(0.95); }
-.foot-pill button.pill-next { background: var(--accent-2); color: #071222; }
+.foot-pill button.pill-next { background: var(--gold); color: var(--gold-ink); box-shadow: var(--gold-glow); }
 .foot-pill button:disabled { opacity: 0.34; cursor: not-allowed; }
 .foot-page-badge {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--ink-muted);
 }
@@ -169,7 +181,7 @@ button { cursor: pointer; }
   background: var(--gold-soft);
   color: var(--gold);
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: clamp(13px, calc(14px * var(--ui-scale)), 15.5px);
   font-weight: 800;
 }
 
@@ -186,12 +198,12 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 12px;
+  padding: 7px 13px;
   border-radius: 999px;
   border: none;
   background: var(--bg-2);
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   white-space: nowrap;
   transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
@@ -211,12 +223,12 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
   border: none;
   background: var(--bg-3);
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 800;
   white-space: nowrap;
   transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
@@ -258,11 +270,11 @@ button { cursor: pointer; }
 .sel-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--gold);
   color: var(--gold-ink);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
@@ -272,19 +284,19 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 11px 4px 5px;
+  padding: 5px 12px 5px 6px;
   border-radius: 999px;
   border: none;
   background: color-mix(in srgb, var(--gold) 15%, var(--bg-2));
   color: var(--gold);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   transition: transform 0.14s ease, background 0.2s ease;
 }
 .fig-chip:active { transform: scale(0.96); }
 .fig-chip-avatar {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   object-fit: cover;
   border: none;
@@ -325,7 +337,7 @@ button { cursor: pointer; }
 }
 .fig-list-tagline {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--ink-muted);
   display: -webkit-box;
@@ -356,12 +368,12 @@ button { cursor: pointer; }
   background: var(--bg-2);
 }
 .seg-tabs button {
-  padding: 7px 8px;
+  padding: 8px 8px;
   border-radius: 999px;
   border: none;
   background: transparent;
   color: var(--ink-muted);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -375,13 +387,13 @@ button { cursor: pointer; }
 }
 
 .enter-btn {
-  padding: 12px 15px;
+  padding: 13px 16px;
   border-radius: 14px;
   border: none;
   background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #000));
   color: #fff;
   font-weight: 700;
-  font-size: 13.5px;
+  font-size: var(--fs-md);
   box-shadow: 0 8px 22px rgba(217, 88, 67, 0.28);
   transition: transform 0.16s ease;
 }
@@ -417,6 +429,63 @@ dialog.codex-dialog::backdrop {
 }
 
 /* Settings Font Size Live Preview */
+.settings-quick-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.settings-quick-tile {
+  min-height: 48px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  border: none;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.14s ease, background-color 0.18s ease;
+}
+.settings-quick-tile:active { transform: scale(0.97); }
+.settings-switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  flex-shrink: 0;
+  transition: background-color 0.18s ease;
+}
+.settings-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--ink-muted);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+}
+.settings-switch.is-on {
+  background: var(--ok);
+}
+.settings-switch.is-on::before {
+  transform: translateX(16px);
+  background: var(--ok-ink);
+}
+.settings-switch.is-gold {
+  background: var(--gold);
+}
+.settings-switch.is-gold::before {
+  transform: translateX(16px);
+  background: var(--gold-ink);
+}
+
 .font-preview-card {
   padding: 12px 14px;
   border-radius: 14px;
@@ -430,7 +499,7 @@ dialog.codex-dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--gold);
 }
@@ -468,6 +537,152 @@ dialog.codex-dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+/* Bottom-Sheet Reader TOC Drawer (matches 《互動物理學》 thumb-zone pill) */
+dialog.codex-dialog.rtoc-dialog {
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 100%;
+  height: fit-content;
+  max-height: 82dvh;
+  margin: 0;
+}
+dialog.codex-dialog.rtoc-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.rtoc-shell {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 82dvh;
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.48);
+}
+@media (min-width: 640px) {
+  dialog.codex-dialog.rtoc-dialog {
+    inset: 0;
+    width: min(480px, 92vw);
+    max-width: 480px;
+    max-height: min(82dvh, 740px);
+    margin: auto;
+  }
+  .rtoc-shell {
+    border-radius: 24px;
+    max-height: min(82dvh, 740px);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  }
+}
+.rtoc-grabber {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 4px;
+  border: none;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.rtoc-grabber:active { cursor: grabbing; }
+.rtoc-grabber-bar {
+  display: block;
+  width: 42px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-muted) 45%, transparent);
+  transition: background-color 0.15s ease, width 0.15s ease;
+}
+.rtoc-grabber:active .rtoc-grabber-bar {
+  width: 52px;
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.rtoc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 16px 10px;
+  flex-shrink: 0;
+}
+.rtoc-sub {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.rtoc-tabs-wrap {
+  padding: 0 14px 10px;
+  flex-shrink: 0;
+}
+.rtoc-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 2px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rtoc-foot {
+  flex-shrink: 0;
+  padding: 10px 14px calc(12px + var(--safe-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border-top: 1px solid var(--border-soft);
+}
+.rtoc-foot-pill {
+  width: 100%;
+  max-width: 460px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-2);
+  box-shadow: var(--elev-shadow);
+}
+.rtoc-nav-side {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-size: clamp(13px, calc(14px * var(--ui-scale)), 15.5px);
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, opacity 0.18s ease;
+}
+.rtoc-nav-side:active:not(:disabled) { transform: scale(0.95); }
+.rtoc-nav-side:disabled { opacity: 0.30; cursor: not-allowed; }
+.rtoc-nav-mid {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-size: clamp(13px, calc(14px * var(--ui-scale)), 15.5px);
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--gold-glow);
+  transition: transform 0.14s ease, opacity 0.18s ease;
+}
+.rtoc-nav-mid:active { transform: scale(0.95); }
+
 .gauge-bar { height: 7px; border-radius: 99px; background: var(--bg-2); overflow: hidden; }
 .gauge-fill { height: 100%; border-radius: 99px; transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 
@@ -482,7 +697,7 @@ dialog.codex-dialog::backdrop {
   background: var(--bg-elev);
   border: none;
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   box-shadow: var(--elev-shadow);
   opacity: 0;
@@ -521,7 +736,7 @@ dialog.codex-dialog::backdrop {
   border: none;
   background: var(--bg-elev);
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   white-space: nowrap;
   box-shadow: var(--elev-shadow);
@@ -547,7 +762,7 @@ dialog.codex-dialog::backdrop {
   justify-content: center;
   width: 16px;
   height: 16px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
 }
 @keyframes ptrSpin {
@@ -574,7 +789,7 @@ dialog.codex-dialog::backdrop {
   border: none;
   background: var(--bg-elev);
   color: var(--gold);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   font-weight: 800;
   white-space: nowrap;
   box-shadow: var(--elev-shadow);

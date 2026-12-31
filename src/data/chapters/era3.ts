@@ -1,5 +1,6 @@
 import type { Chapter } from '../../types';
 import { CH3_TANGSONG } from './era3_tangsong';
+import { CH3_BYZANTIUM } from './era3_byzantium';
 
 export const ERA3_CHAPTERS: Chapter[] = [
   {
@@ -8,7 +9,7 @@ export const ERA3_CHAPTERS: Chapter[] = [
     polityId: 'abbasid_e3',
     regionLabel: '🌙 阿拔斯巴格達帝國',
     yearLabel: '約 762 – 1150 CE',
-    title: '巴格達智慧宮：拯救古希臘科學嘅翻譯浪潮',
+    title: '巴格達智慧宮',
     subtitle: '中國造紙術＋印度數字＋希臘典籍，點樣喺巴格達擦出科學火花？',
     heroArt: './art/ch3_s1_round_city.jpg',
     artifactId: 'baghdad_astrolabe',
@@ -164,5 +165,6 @@ export const ERA3_CHAPTERS: Chapter[] = [
       'Jim Al-Khalili, The House of Wisdom (2010)'
     ]
   },
-  CH3_TANGSONG
+  CH3_TANGSONG,
+  CH3_BYZANTIUM
 ];

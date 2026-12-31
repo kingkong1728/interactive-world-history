@@ -1,5 +1,6 @@
 import type { Chapter } from '../../types';
 import { CH2_GREECE } from './era2_greece';
+import { CH2_QINHAN } from './era2_qinhan';
 
 export const ERA2_CHAPTERS: Chapter[] = [
   {
@@ -8,7 +9,7 @@ export const ERA2_CHAPTERS: Chapter[] = [
     polityId: 'rome_e2',
     regionLabel: '🦅 古羅馬帝國',
     yearLabel: '前 49 – 前 27 年',
-    title: '凱撒跨過盧比孔河：共和點解變帝國？',
+    title: '凱撒與盧比孔河',
     subtitle: '一句「骰子已擲下」，點樣終結五百年元老院共和？',
     heroArt: './art/ch2_s1_roman_forum.jpg',
     artifactId: 'roman_aquila',
@@ -165,5 +166,6 @@ export const ERA2_CHAPTERS: Chapter[] = [
       'Tom Holland, Rubicon: The Last Years of the Roman Republic (2003)'
     ]
   },
-  CH2_GREECE
+  CH2_GREECE,
+  CH2_QINHAN
 ];

@@ -12,7 +12,7 @@ import { mountBookReader } from './components/BookReader';
 import { mountVaultView } from './components/VaultView';
 import { mountFiguresView, openFigureModal } from './components/FiguresView';
 import { mountDebatesView } from './components/DebatesView';
-import { openReaderTocModal, openSettingsModal, openTutorModal } from './components/Modals';
+import { openReaderTocModal, openSettingsModal, openStoryReviewModal, openTutorModal } from './components/Modals';
 import { THREADS } from './data/polities';
 import type { EraNum } from './types';
 
@@ -55,6 +55,7 @@ function jumpToThread(threadId: string, polityId?: string): void {
 }
 
 function renderRoute(): void {
+  document.querySelectorAll<HTMLDialogElement>('dialog.codex-dialog[open]').forEach((d) => d.close());
   cleanupCurrent?.();
   cleanupCurrent = null;
 
@@ -89,6 +90,7 @@ function renderRoute(): void {
             navigate('#/toc');
           }
         }),
+      onReviewStory: (chapter, storyIdx) => openStoryReviewModal(chapter, storyIdx),
       onOpenTutor: (ctx) => openTutorModal(ctx),
       onOpenSettings: () => openSettingsModal()
     });

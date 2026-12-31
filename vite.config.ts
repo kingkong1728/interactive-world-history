@@ -9,6 +9,7 @@ export default defineConfig({
   },
   server: {
     host: '127.0.0.1',
-    port: 5173
+    port: 5173,
+    allowedHosts: ['desktop-1c38ecm.tail4b7c9d.ts.net']
   }
 });

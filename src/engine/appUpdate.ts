@@ -1,7 +1,7 @@
 import { showToast, store } from '../state';
 
 /** Must match CACHE_NAME = 'iwh-codex-<APP_VERSION>' in public/sw.js (checked by scripts/check.mjs). */
-export const APP_VERSION = 'v8';
+export const APP_VERSION = 'v9';
 
 const PTR_READY_PX = 60;
 const PTR_MAX_PX = 96;
@@ -19,7 +19,7 @@ function getPtrEls(): { pill: HTMLElement | null; spinner: HTMLElement | null; l
   };
 }
 
-function setPtrVisual(visible: boolean, opts: { pullPx?: number; ready?: boolean; loading?: boolean; text?: string } = {}): void {
+function setPtrVisual(visible: boolean, opts: { pullPx?: number; ready?: boolean; loading?: boolean; status?: boolean; text?: string } = {}): void {
   const { pill, spinner, label } = getPtrEls();
   if (!pill) return;
 
@@ -37,7 +37,7 @@ function setPtrVisual(visible: boolean, opts: { pullPx?: number; ready?: boolean
     return;
   }
 
-  if (opts.loading) {
+  if (opts.loading || opts.status) {
     pill.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease';
     pill.style.transform = 'translate(-50%, 14px)';
     if (spinner) spinner.style.transform = '';
@@ -90,24 +90,19 @@ export async function checkAndUpdateApp(opts: { source?: 'ptr' | 'button' | 'ban
   setPtrVisual(true, { loading: true, text: '正在檢查並更新 App⋯' });
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    showToast('目前處於離線狀態，已保留本機版本（連線後可再下拉更新）');
+    setPtrVisual(true, { status: true, ready: false, text: '📡 離線模式，已保留本機版本' });
+    await new Promise((r) => window.setTimeout(r, 1200));
     setPtrVisual(false);
     isUpdating = false;
     return;
   }
 
   try {
+    let reg: ServiceWorkerRegistration | undefined;
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      const reg = await navigator.serviceWorker.getRegistration();
+      reg = await navigator.serviceWorker.getRegistration();
       if (reg) {
         await reg.update().catch(() => {});
-        if (reg.waiting) {
-          reg.waiting.postMessage('SKIP_WAITING');
-        } else if (reg.installing) {
-          const worker = reg.installing;
-          await waitForWorkerTransition(worker, 1200);
-          if (worker.state === 'installed') worker.postMessage('SKIP_WAITING');
-        }
       }
     }
 
@@ -115,7 +110,7 @@ export async function checkAndUpdateApp(opts: { source?: 'ptr' | 'button' | 'ban
     const timer = window.setTimeout(() => ctrl.abort(), 6000);
     let res: Response;
     try {
-      res = await fetch(`./index.html?_iwh_refresh=${Date.now()}`, {
+      res = await fetch(`./sw.js?_iwh_check=${Date.now()}`, {
         cache: 'no-store',
         signal: ctrl.signal
       });
@@ -127,14 +122,35 @@ export async function checkAndUpdateApp(opts: { source?: 'ptr' | 'button' | 'ban
       throw new Error(`HTTP ${res.status}`);
     }
 
-    // Clear stale app caches ONLY after confirming live network response succeeded
+    const swText = await res.text();
+    const remoteVer = swText.match(/CACHE_NAME\s*=\s*'iwh-codex-([^']+)'/)?.[1] ?? APP_VERSION;
+    const hasPendingSw = Boolean(reg && (reg.installing || reg.waiting));
+
+    // Already on the latest version: show crisp inline confirmation without reloading the page!
+    if (remoteVer === APP_VERSION && !hasPendingSw) {
+      setPtrVisual(true, { status: true, ready: true, text: `✓ 已是最新版本 (${APP_VERSION})` });
+      await new Promise((r) => window.setTimeout(r, 1300));
+      setPtrVisual(false);
+      isUpdating = false;
+      return;
+    }
+
+    // New version detected: promote waiting/installing worker, clear stale caches, then reload once
+    if (reg?.waiting) {
+      reg.waiting.postMessage('SKIP_WAITING');
+    } else if (reg?.installing) {
+      const worker = reg.installing;
+      await waitForWorkerTransition(worker, 1200);
+      if (worker.state === 'installed') worker.postMessage('SKIP_WAITING');
+    }
+
     if ('caches' in window) {
       const keys = await caches.keys();
       await Promise.all(keys.filter((k) => k.startsWith('iwh-codex-')).map((k) => caches.delete(k)));
     }
 
-    setPtrVisual(true, { loading: true, ready: true, text: '已找到最新狀態，正在重新載入⋯' });
-    await new Promise((r) => window.setTimeout(r, 260));
+    setPtrVisual(true, { loading: true, ready: true, text: `✨ 發現新版本 ${remoteVer}，更新中⋯` });
+    await new Promise((r) => window.setTimeout(r, 280));
     window.location.reload();
   } catch {
     showToast('未能連線伺服器，已保留目前離線版本');

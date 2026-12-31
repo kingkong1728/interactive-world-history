@@ -1,5 +1,6 @@
 import type { Chapter } from '../../types';
 import { CH6_INDIA } from './era6_india';
+import { CH6_GERMANY } from './era6_germany';
 
 export const ERA6_CHAPTERS: Chapter[] = [
   {
@@ -8,7 +9,7 @@ export const ERA6_CHAPTERS: Chapter[] = [
     polityId: 'us_e6',
     regionLabel: '🇺🇸 美國 · 冷戰與太空',
     yearLabel: '1957 – 當代',
-    title: '阿波羅登月、柏林圍牆與互聯網誕生',
+    title: '太空競賽與互聯網',
     subtitle: '冷戰核威懾陰影下，點樣意外催生登月奇蹟同今日全球互聯網？',
     heroArt: './art/ch6_s1_saturn_launch.jpg',
     artifactId: 'apollo_lm',
@@ -165,5 +166,6 @@ export const ERA6_CHAPTERS: Chapter[] = [
       'Craig Nelson, Rocket Men: The Epic Story of the First Men on the Moon (2009)'
     ]
   },
-  CH6_INDIA
+  CH6_INDIA,
+  CH6_GERMANY
 ];

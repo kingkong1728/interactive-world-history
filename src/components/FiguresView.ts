@@ -27,8 +27,8 @@ export function mountFiguresView(root: HTMLElement, opts: FiguresViewOpts): () =
       <div class="atlas-shell folio-next">
         <header class="top-bar">
           <button id="fig-back" type="button" class="icon-btn">← 輿圖</button>
-          <div class="serif-title" style="font-weight:700;font-size:16px;letter-spacing:0.12em;">人物圖鑑</div>
-          <span class="font-mono" style="font-size:12px;color:var(--gold);">${list.length} 位</span>
+          <div class="serif-title" style="font-weight:700;font-size:var(--fs-lg);letter-spacing:0.12em;">人物圖鑑</div>
+          <span class="font-mono" style="font-size:var(--fs-sm);color:var(--gold);">${list.length} 位</span>
         </header>
 
         <div class="atlas-content thin-scroll">
@@ -45,10 +45,10 @@ export function mountFiguresView(root: HTMLElement, opts: FiguresViewOpts): () =
                 <img src="${f.portrait}" alt="${f.name}" loading="lazy" class="fig-list-thumb" />
                 <div class="fig-list-body">
                   <div class="flex-between" style="gap:6px;">
-                    <div class="serif-title truncate" style="font-size:15.5px;font-weight:800;">${f.name}</div>
-                    <span class="pill-chip is-gold" style="font-size:11px;padding:2px 8px;flex-shrink:0;">E${f.era}</span>
+                    <div class="serif-title truncate" style="font-size:var(--fs-lg);font-weight:800;">${f.name}</div>
+                    <span class="pill-chip is-gold" style="font-size:var(--fs-xs);padding:2px 8px;flex-shrink:0;">E${f.era}</span>
                   </div>
-                  <div class="font-mono truncate" style="font-size:11.5px;color:var(--gold);">${f.lifespan} · ${f.origin}</div>
+                  <div class="font-mono truncate" style="font-size:var(--fs-xs);color:var(--gold);">${f.lifespan} · ${f.origin}</div>
                 </div>
               </article>
             `).join('')}
@@ -95,8 +95,8 @@ export function openFigureModal(
     <div class="dialog-surface">
       <div class="dialog-header">
         <div style="min-width:0;">
-          <div class="font-mono" style="font-size:11.5px;color:var(--gold);">E${f.era} · ${f.lifespan} · ${f.origin}</div>
-          <h3 id="dlg-figure-title" class="serif-title" style="margin:3px 0 0;font-size:19.5px;font-weight:700;">${f.name}（${f.enName}）</h3>
+          <div class="font-mono" style="font-size:var(--fs-xs);color:var(--gold);">E${f.era} · ${f.lifespan} · ${f.origin}</div>
+          <h3 id="dlg-figure-title" class="serif-title" style="margin:3px 0 0;font-size:var(--fs-xl);font-weight:700;">${f.name}（${f.enName}）</h3>
         </div>
         <button type="button" id="mf-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;flex-shrink:0;" aria-label="關閉">✕</button>
       </div>
@@ -104,9 +104,9 @@ export function openFigureModal(
         <div class="fig-modal-hero-wrap">
           <img src="${f.portrait}" alt="${f.name}" class="fig-modal-hero" />
         </div>
-        <div style="font-size:13px;font-weight:700;color:var(--gold);line-height:1.5;">${f.role} — ${f.tagline}</div>
-        <p style="margin:0;font-size:14px;line-height:1.72;">${f.bio}</p>
-        <div class="codex-card" style="background:var(--bg);font-size:13px;line-height:1.65;">
+        <div style="font-size:var(--fs-md);font-weight:700;color:var(--gold);line-height:1.5;">${f.role} — ${f.tagline}</div>
+        <p style="margin:0;font-size:var(--body-size);line-height:var(--body-lh);">${f.bio}</p>
+        <div class="codex-card" style="background:var(--bg);font-size:calc(var(--body-size) * 0.9);line-height:1.7;">
           <strong style="color:var(--accent);">歷史轉折點</strong>：${f.turningPoint}
         </div>
         <div class="stack-sm">

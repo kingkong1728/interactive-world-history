@@ -6,7 +6,7 @@ export const CH6_INDIA: Chapter = {
   polityId: 'in_e6',
   regionLabel: '🇮🇳 印度',
   yearLabel: '1930 – 當代',
-  title: '現代印度：非暴力食鹽進軍、分治創傷與科技崛起',
+  title: '現代印度與獨立之路',
   subtitle: '唔靠武裝起義點樣令日不落帝國退場？又點樣由農村貧窮走向全球數碼與太空強國？',
   heroArt: './art/ch6_india_s1_salt_march.jpg',
   artifactId: 'charkha_wheel',

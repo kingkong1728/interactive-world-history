@@ -6,7 +6,7 @@ export const CH5_BRITAIN: Chapter = {
   polityId: 'britain_e5',
   regionLabel: '⚙️ 大英帝國',
   yearLabel: '1769 – 1900 CE',
-  title: '英國工業革命：蒸氣機、鐵路同「大分流」起點',
+  title: '英國工業革命',
   subtitle: '一個歐洲邊緣多雨小島，點解靠煤鐵同機器短短百年反超歐亞古帝國？',
   heroArt: './art/ch5_brit_s1_watt_workshop.jpg',
   artifactId: 'chronometer_h4',

@@ -614,9 +614,9 @@ export function mountArtifactLab3D(
               ${opts.onOpenVault ? `<button id="iwh-open-vault" type="button" class="unlock-btn" style="background:var(--gold);color:#140E05;">收藏館 →</button>` : ''}
             </div>
           </div>
-          <div style="font-size:11.5px;color:var(--ok);font-weight:700;">${spec.eraTag} · ${spec.material}</div>
-          <div style="font-size:13px;line-height:1.6;color:var(--ink-muted);">${spec.desc}</div>
-          <div style="font-size:11.5px;line-height:1.5;color:var(--ink-muted);opacity:0.85;padding-top:2px;">已復原部件：${pieces.map((p) => p.label).join(' · ')}</div>
+          <div style="font-size:var(--fs-xs);color:var(--ok);font-weight:700;">${spec.eraTag} · ${spec.material}</div>
+          <div style="font-size:calc(var(--body-size) * 0.9);line-height:1.68;color:var(--ink-muted);">${spec.desc}</div>
+          <div style="font-size:var(--fs-xs);line-height:1.55;color:var(--ink-muted);opacity:0.85;padding-top:2px;">已復原部件：${pieces.map((p) => p.label).join(' · ')}</div>
         </div>
       `;
       dockEl.querySelector('#iwh-reset-art')?.addEventListener('click', resetPuzzle);
@@ -645,7 +645,7 @@ export function mountArtifactLab3D(
           <button id="iwh-rot-pitch" type="button" class="rot-btn">↕ 豎轉</button>
           <button id="iwh-reset-dock" type="button" class="rot-btn is-icon" title="重新開始">↺</button>
         </div>
-        <div style="font-size:11.5px;font-weight:700;color:${selAligned ? 'var(--ok)' : 'var(--gold)'};">
+        <div style="font-size:var(--fs-xs);font-weight:700;color:${selAligned ? 'var(--ok)' : 'var(--gold)'};">
           ${selAligned
             ? `「${selLabel}」已對齊，拖去發光位`
             : `先轉正「${selLabel}」再拖過去`}
@@ -1013,7 +1013,7 @@ export function mountArtifactLab3D(
       hctx.fillStyle = '#F2B84B';
       hctx.beginPath(); hctx.arc(fx, fy, 4.0, 0, Math.PI * 2); hctx.fill();
       if (!allDone) {
-        hctx.font = '700 10px sans-serif';
+        hctx.font = '700 12.5px sans-serif';
         hctx.textAlign = 'center';
         hctx.fillStyle = isLight ? '#7A5210' : '#FFE29A';
         hctx.fillText('正面', fx, fy + 12);
@@ -1091,7 +1091,7 @@ export function mountArtifactLab3D(
             rg.addColorStop(1, 'rgba(0,0,0,0)');
             hctx.fillStyle = rg;
             hctx.beginPath(); hctx.ellipse(pieceScreen[0], pieceScreen[1] + 54, 46, 12, 0, 0, Math.PI * 2); hctx.fill();
-            hctx.font = '700 10.5px sans-serif';
+            hctx.font = '700 13px sans-serif';
             hctx.fillStyle = aligned ? '#34D399' : '#93C5FD';
             hctx.textAlign = 'center';
             hctx.fillText(aligned ? '✋ 拖去接駁位！' : '🔄 先轉正角度', pieceScreen[0], pieceScreen[1] + 72);

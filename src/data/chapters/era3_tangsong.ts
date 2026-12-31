@@ -6,7 +6,7 @@ export const CH3_TANGSONG: Chapter = {
   polityId: 'tangsong_e3',
   regionLabel: '🏮 盛唐長安與宋代',
   yearLabel: '約 618 – 1279 CE',
-  title: '盛唐長安與宋代：國際都會、紙幣同科技高峰',
+  title: '盛唐長安與宋代',
   subtitle: '當歐洲仲處於封建莊園時代，東亞點解已經出現百萬國際都會同全球第一張紙幣？',
   heroArt: './art/ch3_tang_s1_changan_market.jpg',
   artifactId: 'song_armillary',

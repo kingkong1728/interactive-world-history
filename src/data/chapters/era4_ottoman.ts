@@ -6,7 +6,7 @@ export const CH4_OTTOMAN: Chapter = {
   polityId: 'ottoman_e4',
   regionLabel: '🌙 鄂圖曼帝國',
   yearLabel: '1453 – 1700 CE',
-  title: '鄂圖曼帝國：1453 巨砲、陸上拖船與三洲樞紐',
+  title: '鄂圖曼帝國與 1453',
   subtitle: '橫跨歐亞非六百年嘅帝國，點樣用創新工程同多元制度掌管東西咽喉？',
   heroArt: './art/ch4_otto_s1_overland_ships.jpg',
   artifactId: 'ottoman_tughra_compass',

@@ -24,14 +24,14 @@ export function mountVaultView(root: HTMLElement, opts: VaultViewOpts): () => vo
       <div class="atlas-shell folio-next">
         <header class="top-bar">
           <button id="vt-back" type="button" class="icon-btn">← 輿圖</button>
-          <div class="serif-title truncate" style="font-weight:700;font-size:15.5px;letter-spacing:0.10em;">收藏館</div>
-          <span class="pill-chip is-gold font-mono" style="font-size:11.5px;">${unlocked.size} / ${totalCount}</span>
+          <div class="serif-title truncate" style="font-weight:700;font-size:var(--fs-lg);letter-spacing:0.10em;">收藏館</div>
+          <span class="pill-chip is-gold font-mono" style="font-size:var(--fs-xs);">${unlocked.size} / ${totalCount}</span>
         </header>
 
         <div class="atlas-content thin-scroll" style="gap:14px;">
           ${inspectId && ARTIFACT_MAP[inspectId] ? `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <div style="font-size:14px;font-weight:800;color:var(--gold);">${ARTIFACT_MAP[inspectId].name}</div>
+              <div style="font-size:var(--fs-md);font-weight:800;color:var(--gold);">${ARTIFACT_MAP[inspectId].name}</div>
               <button id="vt-close-inspect" type="button" class="pill-chip">收起 ✕</button>
             </div>
             <div id="vt-showcase-mount"></div>
@@ -47,10 +47,10 @@ export function mountVaultView(root: HTMLElement, opts: VaultViewOpts): () => vo
                   <button type="button" class="vault-card is-unlocked" data-play-art="${a.id}" data-ch-id="${ch?.id ?? ''}">
                     <div class="flex-between">
                       <span style="font-size:28px;">${a.icon}</span>
-                      <span style="font-size:11px;font-weight:800;color:var(--ok);">360° 細賞</span>
+                      <span style="font-size:var(--fs-xs);font-weight:800;color:var(--ok);">360° 細賞</span>
                     </div>
-                    <div style="font-size:14px;font-weight:800;color:var(--ink);">${a.name}</div>
-                    <div style="font-size:11.5px;font-weight:700;color:var(--gold);">${a.eraTag.split('·').slice(0, 2).join('·')}</div>
+                    <div style="font-size:var(--fs-md);font-weight:800;color:var(--ink);">${a.name}</div>
+                    <div style="font-size:var(--fs-xs);font-weight:700;color:var(--gold);">${a.eraTag.split('·').slice(0, 2).join('·')}</div>
                   </button>
                 `;
               }
@@ -58,10 +58,10 @@ export function mountVaultView(root: HTMLElement, opts: VaultViewOpts): () => vo
                 <button type="button" class="vault-card" data-play-art="${a.id}" data-ch-id="${ch?.id ?? ''}">
                   <div class="flex-between">
                     <span style="font-size:26px;opacity:0.7;">🔒</span>
-                    <span style="font-size:11px;font-weight:800;color:var(--gold);">去修復 →</span>
+                    <span style="font-size:var(--fs-xs);font-weight:800;color:var(--gold);">去修復 →</span>
                   </div>
-                  <div style="font-size:14px;font-weight:800;color:var(--ink);">未知出土文物</div>
-                  <div style="font-size:11.5px;font-weight:700;color:var(--gold);">E${a.era} · ${polShort}</div>
+                  <div style="font-size:var(--fs-md);font-weight:800;color:var(--ink);">未知出土文物</div>
+                  <div style="font-size:var(--fs-xs);font-weight:700;color:var(--gold);">E${a.era} · ${polShort}</div>
                 </button>
               `;
             }).join('')}
@@ -70,10 +70,10 @@ export function mountVaultView(root: HTMLElement, opts: VaultViewOpts): () => vo
               <div class="vault-card is-upcoming">
                 <div class="flex-between">
                   <span style="font-size:26px;opacity:0.5;">🔒</span>
-                  <span style="font-size:10.5px;font-weight:700;color:var(--ink-muted);">${u.batchLabel}</span>
+                  <span style="font-size:var(--fs-xs);font-weight:700;color:var(--ink-muted);">${u.batchLabel}</span>
                 </div>
-                <div style="font-size:13.5px;font-weight:800;color:var(--ink);">神秘文明文物</div>
-                <div style="font-size:11.5px;font-weight:700;color:var(--gold);">${u.eraLabel}</div>
+                <div style="font-size:var(--fs-md);font-weight:800;color:var(--ink);">神秘文明文物</div>
+                <div style="font-size:var(--fs-xs);font-weight:700;color:var(--gold);">${u.eraLabel}</div>
               </div>
             `).join('')}
           </div>

@@ -139,6 +139,72 @@ export const UPCOMING_ARTIFACTS: UpcomingArtifactMeta[] = [
     eraLabel: 'Era 6 · 現代印度',
     batchLabel: '第 3 批排期中',
     teaser: '推動自力更生同非暴力抗爭嘅象徵器物，連起跨階層獨立記憶。'
+  },
+  {
+    id: 'shang_ding',
+    polityId: 'shang_e1',
+    chapterId: 'ch1-shang-zhou',
+    era: 1,
+    icon: '🏺',
+    name: '殷商饕餮紋青銅方鼎',
+    eraLabel: 'Era 1 · 商周華夏',
+    batchLabel: '第 4 批排期中',
+    teaser: '以精密陶塊範法一次澆鑄而成嘅王權禮器，銘刻早於千年的華夏金文。'
+  },
+  {
+    id: 'han_seismoscope',
+    polityId: 'qinhan_e2',
+    chapterId: 'ch2-qin-han',
+    era: 2,
+    icon: '🐉',
+    name: '東漢張衡候風地動儀模型',
+    eraLabel: 'Era 2 · 秦漢帝國',
+    batchLabel: '第 4 批排期中',
+    teaser: '傳說八龍吐珠感知遠方震波嘅古代地球科學儀器，象徵漢代工程想像。'
+  },
+  {
+    id: 'byz_mosaic_medallion',
+    polityId: 'byzantium_e3',
+    chapterId: 'ch3-byzantium',
+    era: 3,
+    icon: '✨',
+    name: '拜占庭金箔馬賽克帝國徽章',
+    eraLabel: 'Era 3 · 拜占庭帝國',
+    batchLabel: '第 4 批排期中',
+    teaser: '以玻璃夾金箔嵌成嘅聖堂光藝，見證千年東羅馬皇室工藝與法典輝煌。'
+  },
+  {
+    id: 'galileo_telescope',
+    polityId: 'ren_italy_e4',
+    chapterId: 'ch4-renaissance-italy',
+    era: 4,
+    icon: '🔭',
+    name: '伽利略雙鏡黃銅折射望遠鏡',
+    eraLabel: 'Era 4 · 文藝復興意大利',
+    batchLabel: '第 4 批排期中',
+    teaser: '首次令肉眼睇清月球坑洞同木星衛星嘅關鍵工具，掀翻千年天球舊說。'
+  },
+  {
+    id: 'metric_platinum_bar',
+    polityId: 'france_e5',
+    chapterId: 'ch5-france-revolution',
+    era: 5,
+    icon: '📏',
+    name: '法國大革命鉑銥原器「檔案米」',
+    eraLabel: 'Era 5 · 法蘭西革命',
+    batchLabel: '第 4 批排期中',
+    teaser: '以地球子午線定義出來嘅十進制「一米」基準尺，統一全球科學量度。'
+  },
+  {
+    id: 'berlin_wall_relic',
+    polityId: 'de_e6',
+    chapterId: 'ch6-germany-wall',
+    era: 6,
+    icon: '🧱',
+    name: '1989 柏林圍牆彩繪歷史碑石',
+    eraLabel: 'Era 6 · 現代德國',
+    batchLabel: '第 4 批排期中',
+    teaser: '記錄分裂創傷與和平重逢嘅彩繪混凝土殘片，見證鐵幕消融與歐洲和解。'
   }
 ];
 

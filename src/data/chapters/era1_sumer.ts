@@ -6,7 +6,7 @@ export const CH1_SUMER: Chapter = {
   polityId: 'sumer_e1',
   regionLabel: '📜 兩河蘇美與巴比倫',
   yearLabel: '約前 3200 – 前 539 年',
-  title: '兩河泥板與巴比倫：文字、法典同 60 進制誕生',
+  title: '兩河蘇美與巴比倫',
   subtitle: '人類第一批文字唔係詩歌，竟然係神廟計大麥同啤酒嘅記帳泥板？',
   heroArt: './art/ch1_sumer_s1_uruk_tablets.jpg',
   artifactId: 'ur_lyre',
