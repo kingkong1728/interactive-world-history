@@ -205,6 +205,72 @@ export const UPCOMING_ARTIFACTS: UpcomingArtifactMeta[] = [
     eraLabel: 'Era 6 · 現代德國',
     batchLabel: '第 4 批排期中',
     teaser: '記錄分裂創傷與和平重逢嘅彩繪混凝土殘片，見證鐵幕消融與歐洲和解。'
+  },
+  {
+    id: 'indus_seal',
+    polityId: 'indus_e1',
+    chapterId: 'ch1-indus-harappa',
+    era: 1,
+    icon: '🦄',
+    name: '印度河滑石印章',
+    eraLabel: 'Era 1 · 印度河文明',
+    batchLabel: '第 5 批排期中',
+    teaser: '刻有動物圖案同未解文字嘅小型印章，見證哈拉帕城市商貿與管理網絡。'
+  },
+  {
+    id: 'cyrus_cylinder',
+    polityId: 'persia_e2',
+    chapterId: 'ch2-persia-empire',
+    era: 2,
+    icon: '📜',
+    name: '居魯士圓柱泥文書',
+    eraLabel: 'Era 2 · 古波斯帝國',
+    batchLabel: '第 5 批排期中',
+    teaser: '以楔形文字記錄新巴比倫歸入波斯統治嘅泥製圓柱，反映帝國治理宣傳。'
+  },
+  {
+    id: 'mongol_paiza',
+    polityId: 'mongol_e3',
+    chapterId: 'ch3-mongol-empire',
+    era: 3,
+    icon: '🐎',
+    name: '蒙古驛站金屬通行牌',
+    eraLabel: 'Era 3 · 蒙古歐亞帝國',
+    batchLabel: '第 5 批排期中',
+    teaser: '持牌使者可憑證使用驛站馬匹同補給，代表蒙古帝國跨洲通訊與權威。'
+  },
+  {
+    id: 'caravel_quadrant',
+    polityId: 'iberia_e4',
+    chapterId: 'ch4-iberia-voyage',
+    era: 4,
+    icon: '⛵',
+    name: '卡拉維爾帆船與航海象限儀',
+    eraLabel: 'Era 4 · 西葡大航海',
+    batchLabel: '第 5 批排期中',
+    teaser: '輕巧三桅帆船配合天文測緯工具，讓遠洋航海者更準確判斷位置。'
+  },
+  {
+    id: 'edison_bulb',
+    polityId: 'usa_e5',
+    chapterId: 'ch5-usa-rise',
+    era: 5,
+    icon: '💡',
+    name: '愛迪生碳絲電燈泡',
+    eraLabel: 'Era 5 · 美國崛起',
+    batchLabel: '第 5 批排期中',
+    teaser: '代表第二次工業革命電力商業化嘅發明，展示美國發明與工業化嘅結合。'
+  },
+  {
+    id: 'shinkansen_0',
+    polityId: 'jp_e6',
+    chapterId: 'ch6-japan-modern',
+    era: 6,
+    icon: '🚄',
+    name: '0 系新幹線子彈列車',
+    eraLabel: 'Era 6 · 現代日本',
+    batchLabel: '第 5 批排期中',
+    teaser: '1964 年東海道新幹線首代列車，象徵戰後日本高速鐵路同工業自信。'
   }
 ];
 

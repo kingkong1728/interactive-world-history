@@ -11,12 +11,21 @@ export interface StoryPageOpts {
 
 export function mountStoryPage(container: HTMLElement, opts: StoryPageOpts): () => void {
   const { page, storyNumber, storyTotal } = opts;
+  const figures = (page.figureIds ?? [])
+    .map((fid) => FIGURE_MAP[fid])
+    .filter((f): f is NonNullable<typeof f> => Boolean(f));
 
   container.innerHTML = `
     <div class="story-head">
       <div class="story-badge">故事 ${storyNumber}/${storyTotal}</div>
       <div class="story-meta">${page.sublabel}</div>
     </div>
+
+    ${figures.length ? `
+      <div class="story-figures">
+        ${figures.map((f) => `<button type="button" data-fig="${f.id}" class="fig-chip"><img src="${f.portrait}" alt="" class="fig-chip-avatar" loading="lazy" /><span>${f.name}</span></button>`).join('')}
+      </div>
+    ` : ''}
 
     ${page.art ? `
       <div class="story-bleed">
@@ -38,17 +47,6 @@ export function mountStoryPage(container: HTMLElement, opts: StoryPageOpts): () 
       ${page.callout ? `
         <div class="story-note">
           <strong>${page.callout.title}</strong>：${page.callout.body}
-        </div>
-      ` : ''}
-
-      ${page.figureIds?.length ? `
-        <div style="display:flex;flex-wrap:wrap;gap:7px;padding-top:2px;">
-          ${page.figureIds.map((fid) => {
-            const f = FIGURE_MAP[fid];
-            return f
-              ? `<button type="button" data-fig="${f.id}" class="fig-chip"><img src="${f.portrait}" alt="" class="fig-chip-avatar" loading="lazy" /><span>${f.name}</span></button>`
-              : '';
-          }).join('')}
         </div>
       ` : ''}
 

@@ -1,7 +1,7 @@
 import { showToast, store } from '../state';
 
 /** Must match CACHE_NAME = 'iwh-codex-<APP_VERSION>' in public/sw.js (checked by scripts/check.mjs). */
-export const APP_VERSION = 'v9';
+export const APP_VERSION = 'v10';
 
 const PTR_READY_PX = 60;
 const PTR_MAX_PX = 96;
@@ -9,6 +9,7 @@ const PTR_BASE_OFFSET_PX = -52;
 
 let isUpdating = false;
 let initialized = false;
+let ptrHideTimer: number | null = null;
 
 function getPtrEls(): { pill: HTMLElement | null; spinner: HTMLElement | null; label: HTMLElement | null } {
   const pill = document.getElementById('ptr-indicator');
@@ -23,6 +24,15 @@ function setPtrVisual(visible: boolean, opts: { pullPx?: number; ready?: boolean
   const { pill, spinner, label } = getPtrEls();
   if (!pill) return;
 
+  if (ptrHideTimer !== null) {
+    window.clearTimeout(ptrHideTimer);
+    ptrHideTimer = null;
+  }
+
+  if (visible) {
+    pill.hidden = false;
+  }
+
   pill.classList.toggle('is-visible', visible);
   pill.classList.toggle('is-ready', Boolean(opts.ready));
   pill.classList.toggle('is-loading', Boolean(opts.loading));
@@ -34,6 +44,10 @@ function setPtrVisual(visible: boolean, opts: { pullPx?: number; ready?: boolean
     pill.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease';
     pill.style.transform = `translate(-50%, ${PTR_BASE_OFFSET_PX - 24}px)`;
     if (spinner) spinner.style.transform = '';
+    ptrHideTimer = window.setTimeout(() => {
+      if (!pill.classList.contains('is-visible')) pill.hidden = true;
+      ptrHideTimer = null;
+    }, 240);
     return;
   }
 
@@ -56,6 +70,7 @@ function setPtrVisual(visible: boolean, opts: { pullPx?: number; ready?: boolean
 function revealUpdateBanner(): void {
   const banner = document.getElementById('sw-update-banner');
   if (!banner) return;
+  banner.hidden = false;
   banner.classList.remove('hidden');
 }
 
@@ -86,7 +101,10 @@ export async function checkAndUpdateApp(opts: { source?: 'ptr' | 'button' | 'ban
   store.haptic(opts.source === 'ptr' ? 14 : 10);
 
   const banner = document.getElementById('sw-update-banner');
-  banner?.classList.add('hidden');
+  if (banner) {
+    banner.classList.add('hidden');
+    banner.hidden = true;
+  }
   setPtrVisual(true, { loading: true, text: '正在檢查並更新 App⋯' });
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {

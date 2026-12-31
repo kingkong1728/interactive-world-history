@@ -283,24 +283,26 @@ button { cursor: pointer; }
 .fig-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 12px 5px 6px;
+  gap: 8px;
+  padding: 4px 13px 4px 5px;
   border-radius: 999px;
   border: none;
-  background: color-mix(in srgb, var(--gold) 15%, var(--bg-2));
-  color: var(--gold);
+  background: var(--bg-2);
+  color: var(--ink);
   font-size: var(--fs-sm);
   font-weight: 700;
-  transition: transform 0.14s ease, background 0.2s ease;
+  transition: transform 0.14s ease, background-color 0.2s ease;
 }
+.fig-chip:hover { background: var(--bg-3); }
 .fig-chip:active { transform: scale(0.96); }
 .fig-chip-avatar {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   object-fit: cover;
   border: none;
   flex-shrink: 0;
+  background: var(--bg-3);
 }
 
 /* Historical Figures Gallery & Hero Portrait Modal */

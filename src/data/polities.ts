@@ -31,9 +31,9 @@ export const ERA_POLITIES: Polity[] = [
     stories:[
       { chapterId:'ch1-sumer-babylon', live:true, title:'兩河蘇美與巴比倫', hook:'人類第一批文字唔係詩歌，竟然係大麥配給同啤酒記帳泥板？（附兩河出土文物修復）' }
     ]},
-  { id:'indus_e1', era:1, landLine:'india', icon:'🧱', name:'印度河哈拉帕文明', short:'印度河文明', reg:'南亞', subtitle:'地下排水城邦・未解印章文字', blocks:['pk','in'], lon:71.5, lat:26.5, tint:'emerald', live:false,
+  { id:'indus_e1', era:1, landLine:'india', icon:'🧱', name:'印度河哈拉帕文明', short:'印度河文明', reg:'南亞', subtitle:'地下排水城邦・未解印章文字', blocks:['pk','in'], lon:71.5, lat:26.5, tint:'emerald', live:true,
     stories:[
-      { live:false, title:'摩亨佐達羅：冇王宮但有沖水廁所嘅古城', hook:'四千年前點解已經有棋盤街道同地下水道，卻突然神秘消失？' }
+      { chapterId:'ch1-indus-harappa', live:true, title:'印度河哈拉帕', hook:'四千年前冇王宮嘅城市，點解已經有棋盤街道、公共浴池同地下水道？（附神秘 3D 出土文物修復）' }
     ]},
   { id:'shang_e1', era:1, landLine:'china', icon:'🐉', name:'商周華夏與百家', short:'商周華夏', reg:'東亞／黃河長江', subtitle:'甲骨卜辭・青銅重器・春秋戰國', blocks:['cn'], lon:111.5, lat:34.5, tint:'crimson', live:true,
     stories:[
@@ -54,9 +54,9 @@ export const ERA_POLITIES: Polity[] = [
       { chapterId:'ch2-rubicon', live:true, title:'凱撒與盧比孔河', hook:'一句「骰子已擲下」，點樣改寫地中海全境命運？（Mary Beard《SPQR》核對）' },
       { live:false, title:'羅馬大道、引水道與「條條大路通羅馬」', hook:'橫跨歐亞非三洲嘅龐大帝國，點樣靠法律、公民權同軍團維持兩百年和平？' }
     ]},
-  { id:'persia_e2', era:2, landLine:'persia', icon:'🦁', name:'古波斯帝國', short:'古波斯帝國', reg:'伊朗高原／西亞', subtitle:'阿契美尼德・帕提亞・薩珊王朝', blocks:['ir','iq'], lon:52.5, lat:32.5, tint:'gold', isEmpire:true, live:false,
+  { id:'persia_e2', era:2, landLine:'persia', icon:'🦁', name:'古波斯帝國', short:'古波斯帝國', reg:'伊朗高原／西亞', subtitle:'阿契美尼德・帕提亞・薩珊王朝', blocks:['ir','iq'], lon:52.5, lat:32.5, tint:'gold', isEmpire:true, live:true,
     stories:[
-      { live:false, title:'古波斯「萬王之王」與歐亞皇家驛道', hook:'點樣靠宗教寬容同行省總督制度，成為羅馬同漢朝之間嘅超級大國樞紐？' }
+      { chapterId:'ch2-persia-empire', live:true, title:'古波斯帝國', hook:'靠宗教寬容、皇家驛道同行省總督制度，成為連結歐亞嘅超級大國樞紐。（附神秘 3D 出土文物修復）' }
     ]},
   { id:'maurya_e2', era:2, landLine:'india', icon:'☸️', name:'孔雀王朝印度', short:'孔雀印度', reg:'南亞', subtitle:'阿育王弘法・犍陀羅文化交匯', blocks:['in','pk'], lon:78.5, lat:22.5, tint:'emerald', live:false,
     stories:[
@@ -85,9 +85,9 @@ export const ERA_POLITIES: Polity[] = [
     stories:[
       { live:false, title:'莊園城堡、大憲章與威尼斯地中海商網', hook:'中世紀真係一片「黑暗」？大學制度、議會萌芽同商業銀行正悄悄誕生。' }
     ]},
-  { id:'mongol_e3', era:3, landLine:'russia', icon:'🐎', name:'蒙古歐亞草原帝國', short:'蒙古歐亞帝國', reg:'歐亞草原', subtitle:'站赤驛站・橫跨歐亞和平商路', blocks:['ru'], lon:66.0, lat:56.0, tint:'amber', isEmpire:true, live:false,
+  { id:'mongol_e3', era:3, landLine:'russia', icon:'🐎', name:'蒙古歐亞草原帝國', short:'蒙古歐亞帝國', reg:'歐亞草原', subtitle:'站赤驛站・橫跨歐亞和平商路', blocks:['ru'], lon:66.0, lat:56.0, tint:'amber', isEmpire:true, live:true,
     stories:[
-      { live:false, title:'蒙古西征與歐亞大陸大打通', hook:'草原騎兵橫掃歐亞，卻意外創造出由莫斯科直通北京嘅跨洲驛站與貿易通道！' }
+      { chapterId:'ch3-mongol-empire', live:true, title:'蒙古歐亞帝國', hook:'草原騎兵橫掃歐亞，卻意外打通由莫斯科直達北京嘅驛站與貿易通道！（附神秘 3D 出土文物修復）' }
     ]},
   { id:'tangsong_e3', era:3, landLine:'china', icon:'🏮', name:'盛唐長安與宋代', short:'盛唐與宋代', reg:'東亞', subtitle:'百萬長安都會・紙幣交子・造紙術西傳', blocks:['cn'], lon:109.0, lat:34.0, tint:'crimson', live:true,
     stories:[
@@ -128,9 +128,9 @@ export const ERA_POLITIES: Polity[] = [
     stories:[
       { live:false, title:'湖上大城陷落與「哥倫布大交換」', hook:'番茄、薯仔、粟米改變全歐亞飲食，但舊大陸天花卻令美洲原住民驟減。' }
     ]},
-  { id:'iberia_e4', era:4, landLine:'iberia', icon:'⛵', name:'西班牙與葡萄牙', short:'西葡大航海', reg:'西歐／伊比利亞', subtitle:'達伽馬・哥倫布・麥哲倫環球航行', blocks:['es','pt'], lon:-4.5, lat:40.0, tint:'gold', focal:true, live:false,
+  { id:'iberia_e4', era:4, landLine:'iberia', icon:'⛵', name:'西班牙與葡萄牙', short:'西葡大航海', reg:'西歐／伊比利亞', subtitle:'達伽馬・哥倫布・麥哲倫環球航行', blocks:['es','pt'], lon:-4.5, lat:40.0, tint:'gold', focal:true, live:true,
     stories:[
-      { live:false, title:'繞過好望角與橫渡大西洋：西葡大航海時代', hook:'伊比利亞小國點樣憑卡拉維爾帆船同海圖，率先打通全球航路？' }
+      { chapterId:'ch4-iberia-voyage', live:true, title:'西葡大航海', hook:'伊比利亞小國點樣憑卡拉維爾帆船同海圖，率先打通全球航路？（附神秘 3D 出土文物修復）' }
     ]},
   { id:'ren_italy_e4', era:4, landLine:'italy', icon:'🎨', name:'文藝復興意大利', short:'文藝復興意國', reg:'南歐', subtitle:'佛羅倫斯美第奇・威尼斯・科學革命', blocks:['it'], lon:12.5, lat:43.0, tint:'indigo', focal:true, live:true,
     stories:[
@@ -170,9 +170,9 @@ export const ERA_POLITIES: Polity[] = [
     stories:[
       { live:false, title:'洋務運動、北洋艦隊與百年變局', hook:'面對三千年未有之大變局，晚清自強改革點解步步維艱？' }
     ]},
-  { id:'usa_e5', era:5, landLine:'usa', icon:'🇺🇸', name:'美國崛起', short:'美國崛起', reg:'北美洲', subtitle:'獨立宣言・南北戰爭・第二次工業革命', blocks:['us'], lon:-98.0, lat:39.0, tint:'indigo', live:false,
+  { id:'usa_e5', era:5, landLine:'usa', icon:'🇺🇸', name:'美國崛起', short:'美國崛起', reg:'北美洲', subtitle:'獨立宣言・南北戰爭・第二次工業革命', blocks:['us'], lon:-98.0, lat:39.0, tint:'indigo', live:true,
     stories:[
-      { live:false, title:'由十三殖民地到全球最大工業引擎', hook:'憲法實驗、廢奴內戰與橫貫鐵路，點樣令美國一百年內反超歐洲老牌列強？' }
+      { chapterId:'ch5-usa-rise', live:true, title:'美國獨立與崛起', hook:'憲法實驗、廢奴內戰與橫貫鐵路，點樣令美國百年內反超歐洲老牌列強？（附神秘 3D 出土文物修復）' }
     ]},
   { id:'germany_e5', era:5, landLine:'germany', icon:'🦅', name:'德意志帝國', short:'德意志帝國', reg:'中歐', subtitle:'鐵血統一・化工電機崛起', blocks:['de'], lon:10.5, lat:51.1, tint:'slate', focal:true, live:false,
     stories:[
@@ -227,8 +227,8 @@ export const ERA_POLITIES: Polity[] = [
     ]},
   { id:'kr_e6', era:6, landLine:'korea', icon:'🇰🇷', name:'韓國', short:'韓國', reg:'東亞', subtitle:'朝鮮戰爭・漢江奇蹟・半導體與韓流', blocks:['kr'], lon:127.8, lat:36.5, tint:'indigo', focal:true, live:false,
     stories:[{ live:false, title:'由戰後廢墟到漢江奇蹟與全球文化輸出', hook:'六十年內人均產值翻幾百倍，點樣從製造代工走到晶片同全球流行文化前線？' }]},
-  { id:'jp_e6', era:6, landLine:'japan', icon:'🇯🇵', name:'日本', short:'日本', reg:'東亞', subtitle:'和平憲法・戰後奇蹟・科技動漫文化', blocks:['jp'], lon:138.0, lat:36.0, tint:'gold', focal:true, live:false,
-    stories:[{ live:false, title:'戰後重建、新幹線時代與文化軟實力', hook:'從敗戰廢墟極速躍升為全球第二大經濟體，再以精密工藝與動漫影響世界。' }]}
+  { id:'jp_e6', era:6, landLine:'japan', icon:'🇯🇵', name:'日本', short:'日本', reg:'東亞', subtitle:'和平憲法・戰後奇蹟・科技動漫文化', blocks:['jp'], lon:138.0, lat:36.0, tint:'gold', focal:true, live:true,
+    stories:[{ chapterId:'ch6-japan-modern', live:true, title:'現代日本與新幹線', hook:'從敗戰廢墟躍升為全球第二大經濟體，再以精密工藝與動漫影響世界。（附神秘 3D 出土文物修復）' }]}
 ];
 
 export const POLITY_MAP: Record<string, Polity> = Object.fromEntries(ERA_POLITIES.map((p) => [p.id, p]));

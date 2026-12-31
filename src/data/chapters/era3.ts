@@ -2,6 +2,7 @@ import type { Chapter } from '../../types';
 import { CH3_TANGSONG } from './era3_tangsong';
 import { CH3_BYZANTIUM } from './era3_byzantium';
 
+import { CH3_MONGOL } from './era3_mongol';
 export const ERA3_CHAPTERS: Chapter[] = [
   {
     id: 'ch3-baghdad',
@@ -166,5 +167,6 @@ export const ERA3_CHAPTERS: Chapter[] = [
     ]
   },
   CH3_TANGSONG,
-  CH3_BYZANTIUM
+  CH3_BYZANTIUM,
+  CH3_MONGOL
 ];

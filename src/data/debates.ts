@@ -230,5 +230,74 @@ export const DEBATES: HistoricalDebate[] = [
     historianNote: 'Tony Judt 提醒：唔好把戰後歐洲嘅和平當作理所當然；佢正係靠不斷談判、妥協同吸取戰爭教訓先維持落去。',
     source: 'Tony Judt, Postwar (2005)；Mark Gilbert, European Integration (2020)',
     relatedChapterId: 'ch6-germany-wall'
+  },
+  {
+    id: 'deb-mongol',
+    era: 3,
+    title: '蒙古帝國：係摧毀文明嘅征服者，定係促成歐亞交流嘅推手？',
+    context: '十三世紀蒙古軍隊橫掃歐亞，多座城市遭受嚴重破壞；同時，驛站、商路同跨區域交流亦喺蒙古統治期間大幅擴展。',
+    sides: [
+      {
+        id: 'A',
+        label: '🔥 破壞代價派',
+        thesis: '征服戰爭帶來大量傷亡同城市毀滅，不能被「和平商路」敘事沖淡',
+        evidence: '巴格達、中亞綠洲城市同多處農業灌溉系統曾遭重創，史料亦記錄大規模屠殺、遷徙同掠奪，對當地人口同經濟造成長期影響。'
+      },
+      {
+        id: 'B',
+        label: '🛤️ 交流整合派',
+        thesis: '蒙古統治令歐亞大陸聯繫前所未有咁緊密',
+        evidence: '驛站、通行憑證同相對統一嘅商路治安，令商人、使節、技術同知識更容易跨區域流動，馬可·波羅等旅行者嘅記載亦反映呢種新格局。'
+      }
+    ],
+    historianNote: '史家一般不會將蒙古帝國簡化為「純破壞」或「純和平」：征服暴力同跨區域整合係同一段歷史嘅兩面，亦要小心審視不同語言史料嘅立場。',
+    source: 'Thomas T. Allsen, Culture and Conquest in Mongol Eurasia (2001)；Peter Jackson, The Mongols and the West (2005)',
+    relatedChapterId: 'ch3-mongol-empire'
+  },
+  {
+    id: 'deb-columbian',
+    era: 4,
+    title: '哥倫布大交換：全球聯繫嘅開端，定係殖民災難嘅起點？',
+    context: '1492 年後，作物、牲畜、疾病同人口跨大西洋流動，全面重塑美洲、歐洲、非洲同亞洲嘅經濟與社會。',
+    sides: [
+      {
+        id: 'A',
+        label: '🌽 全球連結派',
+        thesis: '大交換令人類農業、飲食同貿易網絡首次真正全球化',
+        evidence: '馬鈴薯、玉米、番薯等美洲作物改變舊大陸飲食，而小麥、牲畜同金屬貨幣亦重塑新大陸經濟；白銀貿易亦把多個地區連成同一個市場。'
+      },
+      {
+        id: 'B',
+        label: '⚰️ 殖民災難派',
+        thesis: '大交換同時帶來人口崩潰、奴役同掠奪，代價極為沉重',
+        evidence: '天花等疾病令美洲原住民人口急劇下降，加上強制勞役、種植園經濟同跨大西洋奴隸貿易，長期影響數個大陸嘅社會結構。'
+      }
+    ],
+    historianNote: '「大交換」一詞由 Alfred Crosby 提出；當代研究多強調：同一場交流可以同時帶來新機會同巨大苦難，關鍵在於誰承擔代價、誰獲得利益。',
+    source: 'Alfred W. Crosby, The Columbian Exchange (1972)；Charles C. Mann, 1493 (2011)',
+    relatedChapterId: 'ch4-iberia-voyage'
+  },
+  {
+    id: 'deb-japan-miracle',
+    era: 6,
+    title: '日本戰後經濟奇蹟：制度勝利，定係特殊國際環境下嘅產物？',
+    context: '日本由戰後廢墟快速重建，1960 至 1980 年代成為全球主要經濟體，但 1990 年代初泡沫破裂後亦陷入長期調整。',
+    sides: [
+      {
+        id: 'A',
+        label: '🏭 制度與企業派',
+        thesis: '高儲蓄、教育、產業政策同企業創新係成功關鍵',
+        evidence: '通產省產業引導、企業長期投資、品質管理同高水平勞動力，推動汽車、電子同鐵路等行業迅速升級，新幹線亦成為技術自信嘅象徵。'
+      },
+      {
+        id: 'B',
+        label: '🌏 國際環境派',
+        thesis: '冷戰安全傘、美國市場同外部條件提供咗關鍵機會',
+        evidence: '戰後日本受惠於美國軍事保護、技術引進、開放市場同韓戰特需；後期匯率調整同金融泡沫亦顯示模式存在制度與外部環境限制。'
+      }
+    ],
+    historianNote: '多數研究者認為兩種因素並非互相排斥：國內制度、人力資本同冷戰時期嘅國際格局共同形成日本高速增長，亦令後來嘅調整更複雜。',
+    source: 'Ezra F. Vogel, Japan as Number One (1979)；Chalmers Johnson, MITI and the Japanese Miracle (1982)；Andrew Gordon, A Modern History of Japan (2003)',
+    relatedChapterId: 'ch6-japan-modern'
   }
 ];

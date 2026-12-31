@@ -103,7 +103,7 @@ while ((pm = portRe.exec(figSrc)) !== null) {
     seenPortraits.set(rel, true);
   }
 }
-if (figureIdsSet.size < 27) fail(`Expected >=27 figures in figures.ts, found ${figureIdsSet.size}`);
+if (figureIdsSet.size < 33) fail(`Expected >=33 figures in figures.ts, found ${figureIdsSet.size}`);
 else if (seenPortraits.size !== figureIdsSet.size) {
   fail(`figures.ts: portrait count (${seenPortraits.size}) does not match figure count (${figureIdsSet.size})!`);
 } else {
@@ -202,7 +202,7 @@ for (const file of chapterFiles) {
 for (const [cid, pid] of chapterOwnersInPolities.entries()) {
   if (!seenChapterIds.has(cid)) fail(`polities.ts (${pid}) references missing chapterId "${cid}"!`);
 }
-if (seenChapterIds.size < 18) fail(`Expected >=18 independent chapters, found ${seenChapterIds.size}`);
+if (seenChapterIds.size < 24) fail(`Expected >=24 independent chapters, found ${seenChapterIds.size}`);
 else pass(`Verified ${seenChapterIds.size} independent chapters, ${totalStoryPages} story pages, ${seenArt.size} unique artworks (0 duplicates), 0 lab/polity spoilers.`);
 
 // 3b. Check APP_VERSION <-> public/sw.js CACHE_NAME parity

@@ -2,6 +2,7 @@ import type { Chapter } from '../../types';
 import { CH4_OTTOMAN } from './era4_ottoman';
 import { CH4_ITALY } from './era4_italy';
 
+import { CH4_IBERIA } from './era4_iberia';
 export const ERA4_CHAPTERS: Chapter[] = [
   {
     id: 'ch4-zhenghe',
@@ -177,5 +178,6 @@ export const ERA4_CHAPTERS: Chapter[] = [
     ]
   },
   CH4_OTTOMAN,
-  CH4_ITALY
+  CH4_ITALY,
+  CH4_IBERIA
 ];

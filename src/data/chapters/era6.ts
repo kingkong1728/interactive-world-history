@@ -2,6 +2,7 @@ import type { Chapter } from '../../types';
 import { CH6_INDIA } from './era6_india';
 import { CH6_GERMANY } from './era6_germany';
 
+import { CH6_JAPAN } from './era6_japan';
 export const ERA6_CHAPTERS: Chapter[] = [
   {
     id: 'ch6-usa-space',
@@ -167,5 +168,6 @@ export const ERA6_CHAPTERS: Chapter[] = [
     ]
   },
   CH6_INDIA,
-  CH6_GERMANY
+  CH6_GERMANY,
+  CH6_JAPAN
 ];

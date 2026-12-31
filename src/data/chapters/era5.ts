@@ -2,6 +2,7 @@ import type { Chapter } from '../../types';
 import { CH5_BRITAIN } from './era5_britain';
 import { CH5_FRANCE } from './era5_france';
 
+import { CH5_USA } from './era5_usa';
 export const ERA5_CHAPTERS: Chapter[] = [
   {
     id: 'ch5-meiji',
@@ -166,5 +167,6 @@ export const ERA5_CHAPTERS: Chapter[] = [
     ]
   },
   CH5_BRITAIN,
-  CH5_FRANCE
+  CH5_FRANCE,
+  CH5_USA
 ];

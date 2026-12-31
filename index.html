@@ -3,12 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#08101C" />
+  <meta name="theme-color" content="#0A0F1A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>互動世界史 — 3D 互動翻頁歷史書</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #0A0F1A; color: #F5F1E6; overscroll-behavior: none; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #FBF9F4; color: #1E1B16; }
+    [hidden], .hidden, #sw-update-banner.hidden { display: none !important; }
+    #ptr-indicator:not(.is-visible) { opacity: 0; visibility: hidden; pointer-events: none; position: fixed; top: -80px; left: 50%; }
+    #toast:not(.is-show) { opacity: 0; pointer-events: none; }
+  </style>
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem('iwh_settings_v1') || 'null');
+      if (s && (s.theme === 'light' || s.theme === 'dark')) {
+        document.documentElement.setAttribute('data-theme', s.theme);
+      }
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -19,11 +34,11 @@
     <div class="paper-grain" aria-hidden="true"></div>
 
     <!-- Pull-to-Refresh App Update Indicator -->
-    <div id="ptr-indicator" class="ptr-pill" role="status" aria-live="polite" aria-hidden="true">
+    <div id="ptr-indicator" class="ptr-pill" role="status" aria-live="polite" aria-hidden="true" hidden>
       <span class="ptr-spinner" aria-hidden="true">↻</span>
       <span class="ptr-label">下拉檢查並更新 App</span>
     </div>
-    <button id="sw-update-banner" type="button" class="sw-update-banner hidden" aria-live="polite">
+    <button id="sw-update-banner" type="button" class="sw-update-banner hidden" aria-live="polite" hidden>
       ✨ 發現新版本，撳一下即刻更新 ↻
     </button>
 

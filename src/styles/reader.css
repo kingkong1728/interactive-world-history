@@ -46,6 +46,7 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
   touch-action: pan-y;
   padding: 0 0 calc(92px + var(--safe-bottom));
 }
@@ -80,6 +81,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.story-figures {
+  padding: 2px 16px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .story-bleed {
   position: relative;
