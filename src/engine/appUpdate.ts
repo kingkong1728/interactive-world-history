@@ -1,7 +1,7 @@
 import { showToast, store } from '../state';
 
 /** Must match CACHE_NAME = 'iwh-codex-<APP_VERSION>' in public/sw.js (checked by scripts/check.mjs). */
-export const APP_VERSION = 'v7';
+export const APP_VERSION = 'v8';
 
 const PTR_READY_PX = 60;
 const PTR_MAX_PX = 96;

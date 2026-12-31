@@ -45,139 +45,7 @@ export function openThreadsModal(onJump: (tid: string, polityId?: string) => voi
 }
 
 // =========================================================================
-// 2. TWO-TAB HISTORY TOOLBOX (Sync Year Converter + East-West Timeline)
-// =========================================================================
-interface SyncAnchor {
-  min: number;
-  max: number;
-  china: string;
-  west: string;
-  mideast: string;
-}
-
-const SYNC_TABLE: SyncAnchor[] = [
-  { min:-3200, max:-1600, china:'仰韶／龍山文化・夏代傳說期', west:'克里特米諾斯文明興起', mideast:'蘇美楔形文字・埃及金字塔時代' },
-  { min:-1599, max:-1046, china:'商朝（甲骨文、青銅器高峰）', west:'邁錫尼希臘・前1177青銅崩潰', mideast:'古埃及新王國・赫梯帝國・古以色列早期' },
-  { min:-1045, max:-222,  china:'周朝・春秋戰國百家爭鳴', west:'雅典民主・波希戰爭・亞歷山大東征', mideast:'大衛所羅門聖殿・古波斯阿契美尼德帝國' },
-  { min:-221,  max:220,   china:'秦漢大一統・張騫絲路・造紙術', west:'古羅馬共和末期（凱撒渡河）→ 羅馬帝國和平', mideast:'帕提亞波斯・猶大第二聖殿與早期基督教' },
-  { min:221,   max:580,   china:'魏晉南北朝・佛教東傳融合', west:'西羅馬滅亡（476）・東羅馬拜占庭查士丁尼', mideast:'薩珊波斯帝國・絲路粟特商隊' },
-  { min:581,   max:959,   china:'隋唐盛世・長安百萬國際都會', west:'查理曼帝國・維京航海・歐洲封建萌芽', mideast:'伊斯蘭興起・阿拔斯巴格達智慧宮黃金時代' },
-  { min:960,   max:1367,  china:'兩宋（紙幣活字指南針）→ 元朝蒙古', west:'十字軍東征・大憲章・威尼斯地中海貿易', mideast:'薩拉丁・巴格達變局・鄂圖曼初興' },
-  { min:1368,  max:1643,  china:'大明帝國（鄭和下西洋・白銀內流）', west:'意大利文藝復興・古騰堡印刷・西葡大航海', mideast:'1453鄂圖曼攻陷君士坦丁堡・薩非波斯' },
-  { min:1644,  max:1911,  china:'清朝（康乾盛世 → 鴉片戰爭晚清變局）', west:'科學革命・英國工業革命・法國與美國革命', mideast:'鄂圖曼改革・蘇彝士運河（1869）開通' },
-  { min:1912,  max:1991,  china:'民國 → 新中國 → 改革開放', west:'兩次世界大戰・冷戰・登月・柏林圍牆倒塌', mideast:'一戰後邊界重劃・1948以色列建國・石油世紀' },
-  { min:1992,  max:2030,  china:'全球供應鏈與數碼創新崛起', west:'歐盟一體化・互聯網與人工智能時代', mideast:'現代中東地緣演變與海灣能源轉型' }
-];
-
-const PARALLEL_MILESTONES = [
-  { yr: '前 1177', east: '商朝武丁後晚商甲骨盛期', west: '東地中海青銅崩潰・埃及擊退海上民族' },
-  { yr: '前 49',   east: '西漢漢宣帝末年・西域都護府已立', west: '凱撒跨過盧比孔河・羅馬共和終結' },
-  { yr: '830',     east: '中晚唐長安・雕版印刷普及', west: '巴格達智慧宮花拉子米寫成《代數學》' },
-  { yr: '1433',    east: '明宣宗叫停鄭和最後一次下西洋', west: '佛羅倫斯美第奇崛起・20年後君士坦丁堡陷落' },
-  { yr: '1853',    east: '太平天國定都南京・黑船闖入江戶灣', west: '英國工業革命高峰・克里米亞戰爭爆發' },
-  { yr: '1969',    east: '日本經濟奇蹟新幹線通車・亞洲四小龍起飛', west: '阿波羅 11 號登月・ARPANET 送出首條訊息' },
-  { yr: '1989',    east: '東亞製造供應鏈快速接軌全球', west: '柏林圍牆倒塌・冷戰邁向終結' }
-];
-
-export function openToolboxModal(): void {
-  const dlg = document.getElementById('modal-toolbox') as HTMLDialogElement | null;
-  if (!dlg) return;
-  store.haptic(10);
-
-  let tab: 'sync' | 'parallel' = 'sync';
-  let yearVal = 1433;
-
-  function render(): void {
-    const match = SYNC_TABLE.find((r) => yearVal >= r.min && yearVal <= r.max) || SYNC_TABLE[SYNC_TABLE.length - 1];
-    const yrLabel = yearVal < 0 ? `公元前 ${Math.abs(yearVal)} 年` : `公元 ${yearVal} 年`;
-
-    dlg!.innerHTML = `
-      <div class="dialog-surface">
-        <div class="dialog-header">
-          <h3 id="dlg-toolbox-title" class="serif-title" style="margin:0;font-size:18px;font-weight:700;">歷史工具箱</h3>
-          <button type="button" id="mtb-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;" aria-label="關閉">✕</button>
-        </div>
-
-        <div class="dialog-body stack-md">
-          <div class="seg-tabs" role="tablist" style="grid-template-columns:1fr 1fr;">
-            <button type="button" role="tab" id="tb-t1" aria-selected="${tab === 'sync'}" class="${tab === 'sync' ? 'is-active' : ''}">紀年轉換</button>
-            <button type="button" role="tab" id="tb-t2" aria-selected="${tab === 'parallel'}" class="${tab === 'parallel' ? 'is-active' : ''}">東西平行</button>
-          </div>
-
-          ${tab === 'sync' ? `
-            <div class="stack-md">
-              <div class="codex-card stack-sm" style="background:var(--bg);">
-                <div class="flex-between">
-                  <span style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">年份</span>
-                  <span class="font-mono" style="font-size:14px;font-weight:700;color:var(--gold);">${yrLabel}</span>
-                </div>
-                <div class="flex-row" style="gap:8px;">
-                  <input id="tb-yr-input" type="number" min="-3200" max="2026" value="${yearVal}" style="width:104px;padding:7px 10px;border-radius:10px;border:none;background:var(--bg-2);font-family:var(--font-mono);font-weight:700;" />
-                  <input id="tb-yr-slider" type="range" min="-3200" max="2026" value="${yearVal}" class="codex-slider" style="flex:1;" aria-label="選擇年份" />
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:5px;">
-                  ${[-1177, -49, 830, 1433, 1453, 1853, 1969].map((y) => {
-                    const active = yearVal === y;
-                    return `<button type="button" data-qyr="${y}" class="pill-chip is-live ${active ? 'is-active' : ''}" aria-pressed="${active}" style="font-size:11.5px;padding:4px 10px;">${y < 0 ? '前' + Math.abs(y) : y}</button>`;
-                  }).join('')}
-                </div>
-              </div>
-
-              <div class="stack-sm">
-                <div class="codex-card" style="background:var(--bg);">
-                  <div style="font-size:11.5px;font-weight:700;color:var(--accent);">東亞／中國</div>
-                  <div style="font-size:14.5px;font-weight:700;margin-top:3px;">${match.china}</div>
-                </div>
-                <div class="codex-card" style="background:var(--bg);">
-                  <div style="font-size:11.5px;font-weight:700;color:var(--gold);">中東／地中海</div>
-                  <div style="font-size:14.5px;font-weight:700;margin-top:3px;">${match.mideast}</div>
-                </div>
-                <div class="codex-card" style="background:var(--bg);">
-                  <div style="font-size:11.5px;font-weight:700;color:var(--accent-2);">歐洲／西方</div>
-                  <div style="font-size:14.5px;font-weight:700;margin-top:3px;">${match.west}</div>
-                </div>
-              </div>
-            </div>
-          ` : `
-            <div class="stack-sm">
-              ${PARALLEL_MILESTONES.map((m) => `
-                <div class="codex-card" style="padding:11px 12px;background:var(--bg);">
-                  <div class="font-mono" style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:5px;">${m.yr}</div>
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;line-height:1.55;">
-                    <div style="padding:7px 9px;border-radius:9px;background:var(--bg-2);"><strong style="color:var(--accent);">東亞</strong><br/>${m.east}</div>
-                    <div style="padding:7px 9px;border-radius:9px;background:var(--bg-2);"><strong style="color:var(--accent-2);">歐亞西端</strong><br/>${m.west}</div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          `}
-        </div>
-      </div>
-    `;
-
-    dlg!.querySelector('#mtb-close')!.addEventListener('click', () => dlg!.close());
-    dlg!.querySelector('#tb-t1')!.addEventListener('click', () => { tab = 'sync'; render(); });
-    dlg!.querySelector('#tb-t2')!.addEventListener('click', () => { tab = 'parallel'; render(); });
-
-    dlg!.querySelector('#tb-yr-slider')?.addEventListener('input', (e) => {
-      yearVal = Number((e.target as HTMLInputElement).value);
-      render();
-    });
-    dlg!.querySelector('#tb-yr-input')?.addEventListener('change', (e) => {
-      yearVal = Math.max(-3200, Math.min(2026, Number((e.target as HTMLInputElement).value) || 0));
-      render();
-    });
-    dlg!.querySelectorAll<HTMLButtonElement>('[data-qyr]').forEach((b) => {
-      b.addEventListener('click', () => { yearVal = Number(b.dataset.qyr); render(); });
-    });
-  }
-
-  render();
-  dlg.showModal();
-}
-
-// =========================================================================
-// 3. OPTIONAL BYO API KEY AI TUTOR MODAL (Incl. "穿越對話" Roleplay!)
+// 2. OPTIONAL BYO API KEY AI TUTOR MODAL (Incl. "穿越對話" Roleplay!)
 // =========================================================================
 interface ChatMsg { role: 'user' | 'assistant'; text: string; }
 const tutorHistory: ChatMsg[] = [
@@ -343,8 +211,15 @@ export function openTutorModal(contextHint?: string, prefillPrompt?: string): vo
 }
 
 // =========================================================================
-// 4. SETTINGS & PROGRESS BACKUP MODAL (Theme, 4-Level Font, Haptics, Backup)
+// 3. SETTINGS & PROGRESS BACKUP MODAL (Theme, 4-Level Font, Haptics, Backup)
 // =========================================================================
+const FONT_META: Record<FontScale, string> = {
+  sm: '小 · 14.5px',
+  md: '標準 · 16px',
+  lg: '大 · 18px',
+  xl: '特大 · 20px'
+};
+
 export function openSettingsModal(onChange?: () => void): void {
   const dlg = document.getElementById('modal-settings') as HTMLDialogElement | null;
   if (!dlg) return;
@@ -371,7 +246,7 @@ export function openSettingsModal(onChange?: () => void): void {
             </div>
           </div>
 
-          <!-- 4-Level Font Scale -->
+          <!-- 4-Level Font Scale + Live Preview -->
           <div class="stack-sm">
             <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">字體大小</div>
             <div class="seg-tabs" role="group" aria-label="字體大小" style="grid-template-columns:repeat(4,1fr);background:var(--bg);">
@@ -379,6 +254,13 @@ export function openSettingsModal(onChange?: () => void): void {
                 const lbl = sc === 'sm' ? '小' : sc === 'md' ? '標準' : sc === 'lg' ? '大' : '特大';
                 return `<button type="button" data-fs="${sc}" aria-pressed="${s.fontScale === sc}" class="${s.fontScale === sc ? 'is-active' : ''}">${lbl}</button>`;
               }).join('')}
+            </div>
+            <div class="font-preview-card" aria-live="polite">
+              <div class="font-preview-meta">
+                <span>閱讀預覽</span>
+                <span id="ms-font-meta" class="font-mono">${FONT_META[s.fontScale]}</span>
+              </div>
+              <p class="font-preview-sample">公元前 1177 年，一場橫跨東地中海嘅危機改寫咗青銅時代嘅命運。</p>
             </div>
           </div>
 
@@ -419,8 +301,15 @@ export function openSettingsModal(onChange?: () => void): void {
     dlg!.querySelectorAll<HTMLButtonElement>('[data-fs]').forEach((b) => {
       b.addEventListener('click', () => {
         store.haptic(8);
-        store.setFontScale(b.dataset.fs as FontScale);
-        render();
+        const sc = b.dataset.fs as FontScale;
+        store.setFontScale(sc);
+        dlg!.querySelectorAll<HTMLButtonElement>('[data-fs]').forEach((btn) => {
+          const active = btn.dataset.fs === sc;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        const metaEl = dlg!.querySelector('#ms-font-meta');
+        if (metaEl) metaEl.textContent = FONT_META[sc];
       });
     });
     dlg!.querySelector('#ms-haptics')!.addEventListener('click', () => {
@@ -450,7 +339,7 @@ export function openSettingsModal(onChange?: () => void): void {
 }
 
 // =========================================================================
-// 5. READER POPUP TOC & TOOLBOX MODAL (Pages / All Chapters + Quick Actions)
+// 4. READER POPUP TOC MODAL (Pages / All Chapters + Back to Atlas)
 // =========================================================================
 const TOC_STORY_COLORS = ['var(--seg-gold)', 'var(--seg-blue)', 'var(--seg-coral)'];
 
@@ -466,7 +355,6 @@ export function openReaderTocModal(opts: {
   onJumpPage: (idx: number) => void;
   onSelectChapter: (chapterId: string) => void;
   onBackAtlas: (era: EraNum) => void;
-  onOpenToolbox: () => void;
 }): void {
   const dlg = document.getElementById('modal-reader-toc') as HTMLDialogElement | null;
   if (!dlg) return;
@@ -528,10 +416,7 @@ export function openReaderTocModal(opts: {
         </div>
 
         <div class="dialog-body stack-md">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" id="rtoc-back-atlas" class="icon-btn" style="padding:10px;border-radius:12px;background:var(--bg);">🗺️ 時代輿圖</button>
-            <button type="button" id="rtoc-toolbox" class="icon-btn gold-edge" style="padding:10px;border-radius:12px;">🧭 工具箱</button>
-          </div>
+          <button type="button" id="rtoc-back-atlas" class="icon-btn gold-edge" style="width:100%;padding:10px 12px;border-radius:12px;">🗺️ 返回時代輿圖</button>
 
           <div class="seg-tabs" role="tablist" style="grid-template-columns:1fr 1fr;background:var(--bg);">
             <button type="button" role="tab" id="rtoc-tab-pages" aria-selected="${tab === 'pages'}" class="${tab === 'pages' ? 'is-active' : ''}" style="white-space:nowrap;">📄 本章 (${chapter.pages.length})</button>
@@ -549,10 +434,6 @@ export function openReaderTocModal(opts: {
     dlg!.querySelector('#rtoc-back-atlas')!.addEventListener('click', () => {
       dlg!.close();
       opts.onBackAtlas(chapter.era);
-    });
-    dlg!.querySelector('#rtoc-toolbox')!.addEventListener('click', () => {
-      dlg!.close();
-      opts.onOpenToolbox();
     });
     dlg!.querySelector('#rtoc-tab-pages')!.addEventListener('click', () => { tab = 'pages'; render(); });
     dlg!.querySelector('#rtoc-tab-book')!.addEventListener('click', () => { tab = 'book'; render(); });

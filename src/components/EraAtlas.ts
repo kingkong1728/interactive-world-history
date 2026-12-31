@@ -38,7 +38,7 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
   const clampLat = (la: number) => Math.max(-30, Math.min(62, la));
 
   const st = {
-    tab: 'map' as 'map' | 'era' | 'civ',
+    tab: 'map' as 'map' | 'era',
     era: startEra,
     activeThread: startThread,
     showArcs: true,
@@ -65,17 +65,16 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
         <button id="at-settings" type="button" class="icon-btn" aria-label="設定">⚙️</button>
       </header>
 
-      <!-- 3-Way Directory Switcher -->
+      <!-- 2-Way Directory Switcher -->
       <div style="padding:6px 14px 6px;max-width:1080px;width:100%;margin:0 auto;flex-shrink:0;">
-        <div class="seg-tabs" role="tablist" aria-label="輿圖檢視模式" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="seg-tabs" role="tablist" aria-label="輿圖檢視模式" style="grid-template-columns:1fr 1fr;">
           <button id="at-tab-map" type="button" role="tab" aria-selected="true" class="is-active">🗺️ 輿圖</button>
-          <button id="at-tab-era" type="button" role="tab" aria-selected="false">📜 6 時代</button>
-          <button id="at-tab-civ" type="button" role="tab" aria-selected="false">🏛️ 文明</button>
+          <button id="at-tab-era" type="button" role="tab" aria-selected="false">📜 六大時代</button>
         </div>
       </div>
 
       <!-- TAB A: ERA-DYNAMIC INTERACTIVE MAP -->
-      <div id="at-panel-map" class="atlas-content thin-scroll">
+      <div id="at-panel-map" role="tabpanel" aria-labelledby="at-tab-map" class="atlas-content thin-scroll">
         <div class="atlas-map-outer">
           <div class="atlas-map-box">
             <canvas id="atlas-canvas" class="atlas-canvas"></canvas>
@@ -122,11 +121,8 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
         <div id="at-quick-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
       </div>
 
-      <!-- TAB B: 6 ERAS DIRECTORY -->
-      <div id="at-panel-era" class="atlas-content thin-scroll hidden"></div>
-
-      <!-- TAB C: ANCIENT-TO-MODERN CIVILIZATIONS INDEX -->
-      <div id="at-panel-civ" class="atlas-content thin-scroll hidden" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));align-content:start;gap:9px;"></div>
+      <!-- TAB B: SIX ERAS DIRECTORY -->
+      <div id="at-panel-era" role="tabpanel" aria-labelledby="at-tab-era" class="atlas-content thin-scroll hidden"></div>
 
       <!-- Floating Bottom Pill Dock -->
       <div class="atlas-dock-wrap">
@@ -421,33 +417,12 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
     eraPanel.querySelectorAll<HTMLButtonElement>('[data-dir-pol]').forEach((b) => {
       b.addEventListener('click', () => { setTab('map'); openPolitySheet(b.dataset.dirPol!); });
     });
-
-    const civPanel = root.querySelector('#at-panel-civ') as HTMLElement;
-    civPanel.innerHTML = Object.values(LAND_LINES).filter((ll) => !ll.hiddenInIndex).map((ll) => {
-      const chainPols = ll.chain.map((id) => POLITY_MAP[id]).filter(Boolean);
-      const first = chainPols[0];
-      const last = chainPols[chainPols.length - 1];
-      if (!first || !last) return '';
-      const hasLive = chainPols.some((p) => p.live);
-      const liveFirst = chainPols.find((p) => p.live) ?? first;
-      return `
-        <button type="button" data-civ-pol="${liveFirst.id}" class="codex-card ${hasLive ? 'gold-bdr' : ''}" style="text-align:left;padding:12px;display:flex;flex-direction:column;gap:6px;">
-          <span class="truncate" style="font-size:13.5px;font-weight:700;">${first.icon}→${last.icon} ${last.short}${hasLive ? ' ★' : ''}</span>
-          <div style="font-size:11.5px;line-height:1.45;color:var(--ink-muted);">
-            ${chainPols.map((p) => p.live ? `<strong style="color:var(--ink);">${p.short}</strong>` : p.short).join(' → ')}
-          </div>
-        </button>
-      `;
-    }).join('');
-    civPanel.querySelectorAll<HTMLButtonElement>('[data-civ-pol]').forEach((b) => {
-      b.addEventListener('click', () => { setTab('map'); openPolitySheet(b.dataset.civPol!); });
-    });
   }
 
-  function setTab(tab: 'map' | 'era' | 'civ'): void {
+  function setTab(tab: 'map' | 'era'): void {
     st.tab = tab;
     setThreadMenuOpen(false);
-    (['map', 'era', 'civ'] as const).forEach((k) => {
+    (['map', 'era'] as const).forEach((k) => {
       const btn = root.querySelector(`#at-tab-${k}`) as HTMLElement;
       btn.classList.toggle('is-active', k === tab);
       btn.setAttribute('aria-selected', String(k === tab));
@@ -686,9 +661,18 @@ export function mountAtlasView(root: HTMLElement, opts: AtlasMountOpts): () => v
   document.addEventListener('click', onDocClick);
   document.addEventListener('keydown', onDocKey);
 
-  root.querySelector('#at-tab-map')!.addEventListener('click', () => setTab('map'));
-  root.querySelector('#at-tab-era')!.addEventListener('click', () => setTab('era'));
-  root.querySelector('#at-tab-civ')!.addEventListener('click', () => setTab('civ'));
+  const tabMapBtn = root.querySelector('#at-tab-map') as HTMLButtonElement;
+  const tabEraBtn = root.querySelector('#at-tab-era') as HTMLButtonElement;
+  tabMapBtn.addEventListener('click', () => setTab('map'));
+  tabEraBtn.addEventListener('click', () => setTab('era'));
+  root.querySelector('.seg-tabs[role="tablist"]')?.addEventListener('keydown', (e) => {
+    const key = (e as KeyboardEvent).key;
+    if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+    e.preventDefault();
+    const next = st.tab === 'map' ? 'era' : 'map';
+    setTab(next);
+    (next === 'map' ? tabMapBtn : tabEraBtn).focus();
+  });
 
   root.querySelector('#at-zoom-in')!.addEventListener('click', () => { st.tgtZoom = clampZoom(st.tgtZoom * 1.28); });
   root.querySelector('#at-zoom-out')!.addEventListener('click', () => { st.tgtZoom = clampZoom(st.tgtZoom * 0.78); });

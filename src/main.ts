@@ -12,7 +12,7 @@ import { mountBookReader } from './components/BookReader';
 import { mountVaultView } from './components/VaultView';
 import { mountFiguresView, openFigureModal } from './components/FiguresView';
 import { mountDebatesView } from './components/DebatesView';
-import { openReaderTocModal, openSettingsModal, openToolboxModal, openTutorModal } from './components/Modals';
+import { openReaderTocModal, openSettingsModal, openTutorModal } from './components/Modals';
 import { THREADS } from './data/polities';
 import type { EraNum } from './types';
 
@@ -87,8 +87,7 @@ function renderRoute(): void {
           onBackAtlas: (era) => {
             pendingAtlasEra = era;
             navigate('#/toc');
-          },
-          onOpenToolbox: () => openToolboxModal()
+          }
         }),
       onOpenTutor: (ctx) => openTutorModal(ctx),
       onOpenSettings: () => openSettingsModal()

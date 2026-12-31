@@ -70,7 +70,7 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
 
     root.innerHTML = `
       <div class="atlas-shell">
-        <!-- Slim Single-Row Header (full left-aligned chapter title, no back/toolbox clutter) -->
+        <!-- Slim Single-Row Header (full left-aligned chapter title) -->
         <header class="top-bar">
           <div class="truncate serif-title" style="flex:1;min-width:0;font-size:15.5px;font-weight:800;letter-spacing:0.02em;">
             ${ch.title}
@@ -95,7 +95,7 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
         <div class="float-footer-wrap">
           <div class="foot-pill">
             <button id="rd-prev" type="button" ${pageIdx === 0 ? 'disabled' : ''}>← 上一頁</button>
-            <button id="rd-toc-btn" type="button" class="foot-page-btn" aria-label="開啟目錄與工具箱">
+            <button id="rd-toc-btn" type="button" class="foot-page-btn" aria-label="開啟章節目錄">
               <span aria-hidden="true">☰</span>
               <span>${pageIdx + 1} / ${total}</span>
             </button>
