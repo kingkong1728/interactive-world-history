@@ -12,7 +12,7 @@ import { mountBookReader } from './components/BookReader';
 import { mountVaultView } from './components/VaultView';
 import { mountFiguresView, openFigureModal } from './components/FiguresView';
 import { mountDebatesView } from './components/DebatesView';
-import { openSettingsModal, openThreadsModal, openToolboxModal, openTutorModal } from './components/Modals';
+import { openReaderTocModal, openSettingsModal, openToolboxModal, openTutorModal } from './components/Modals';
 import { THREADS } from './data/polities';
 import type { EraNum } from './types';
 
@@ -72,8 +72,24 @@ function renderRoute(): void {
       onOpenChapter: (nextId) => navigate(`#/ch/${nextId}`),
       onOpenVault: () => navigate('#/vault'),
       onJumpThread: (tid, pid) => jumpToThread(tid, pid),
-      onOpenFigure: (fid) => openFigureModal(fid, (name, hint) => openTutorModal(`人物穿越對話：${name}`, hint)),
-      onOpenToolbox: () => openToolboxModal(),
+      onOpenFigure: (fid) =>
+        openFigureModal(
+          fid,
+          (name, hint) => openTutorModal(`人物穿越對話：${name}`, hint),
+          (nextChId) => navigate(`#/ch/${nextChId}`)
+        ),
+      onOpenToc: (chapter, currentPageIdx, onJumpPage) =>
+        openReaderTocModal({
+          chapter,
+          currentPageIdx,
+          onJumpPage,
+          onSelectChapter: (nextId) => navigate(`#/ch/${nextId}`),
+          onBackAtlas: (era) => {
+            pendingAtlasEra = era;
+            navigate('#/toc');
+          },
+          onOpenToolbox: () => openToolboxModal()
+        }),
       onOpenTutor: (ctx) => openTutorModal(ctx),
       onOpenSettings: () => openSettingsModal()
     });
@@ -92,7 +108,12 @@ function renderRoute(): void {
     cleanupCurrent = mountFiguresView(viewRoot, {
       onBack: () => navigate('#/toc'),
       onOpenChapter: (chId) => navigate(`#/ch/${chId}`),
-      onRoleplayFigure: (name, hint) => openTutorModal(`人物穿越對話：${name}`, hint)
+      onOpenFigure: (fid) =>
+        openFigureModal(
+          fid,
+          (name, hint) => openTutorModal(`人物穿越對話：${name}`, hint),
+          (chId) => navigate(`#/ch/${chId}`)
+        )
     });
     return;
   }
@@ -115,10 +136,7 @@ function renderRoute(): void {
       onOpenVault: () => navigate('#/vault'),
       onOpenFigures: () => navigate('#/figures'),
       onOpenDebates: () => navigate('#/debates'),
-      onOpenToolbox: () => openToolboxModal(),
-      onOpenTutor: () => openTutorModal('時代輿圖總覽'),
-      onOpenSettings: () => openSettingsModal(),
-      onOpenThreadsModal: (onJump) => openThreadsModal(onJump)
+      onOpenSettings: () => openSettingsModal()
     });
     pendingAtlasThread = undefined;
     pendingAtlasPolity = null;

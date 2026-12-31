@@ -159,6 +159,19 @@ button { cursor: pointer; }
   font-weight: 700;
   color: var(--ink-muted);
 }
+.foot-pill button.foot-page-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 800;
+}
 
 /* Cards & Chips */
 .codex-card {
@@ -190,8 +203,8 @@ button { cursor: pointer; }
 .fig-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
+  gap: 7px;
+  padding: 4px 11px 4px 5px;
   border-radius: 999px;
   border: none;
   background: color-mix(in srgb, var(--gold) 15%, var(--bg-2));
@@ -201,6 +214,70 @@ button { cursor: pointer; }
   transition: transform 0.14s ease, background 0.2s ease;
 }
 .fig-chip:active { transform: scale(0.96); }
+.fig-chip-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* Historical Figures Gallery & Hero Portrait Modal */
+.fig-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 11px;
+}
+.fig-list-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.2s ease;
+}
+.fig-list-card:active { transform: scale(0.99); }
+.fig-list-card:hover { border-color: var(--gold); }
+.fig-list-thumb {
+  width: 88px;
+  height: 88px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg-3);
+}
+.fig-list-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fig-list-tagline {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fig-modal-hero-wrap {
+  display: flex;
+  justify-content: center;
+}
+.fig-modal-hero {
+  width: 220px;
+  height: 220px;
+  border-radius: 20px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+  background: var(--bg-3);
+}
 
 .seg-tabs {
   display: grid;

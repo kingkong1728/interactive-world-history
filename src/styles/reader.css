@@ -4,8 +4,12 @@
 
 /* 5-Color Segmented Top Progress Bar */
 .reader-seg-bar {
-  padding: 2px 14px 10px;
+  position: relative;
+  z-index: 15;
+  padding: 6px 14px 10px;
   display: grid;
+  align-items: center;
+  min-height: 27px;
   gap: 6px;
   background: var(--bg-glass);
   backdrop-filter: blur(14px);
@@ -22,7 +26,6 @@
 }
 .reader-seg-item.is-active {
   height: 11px;
-  margin-top: -2px;
   opacity: 1;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.88);
 }

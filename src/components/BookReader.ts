@@ -3,7 +3,7 @@ import { CHAPTER_BY_POLITY, CHAPTER_MAP } from '../data/chapters';
 import { POLITY_MAP } from '../data/polities';
 import { mountArtifactLab3D } from '../engine/artifact3d';
 import { showToast, store } from '../state';
-import type { ChapterPage, EraNum } from '../types';
+import type { Chapter, ChapterPage, EraNum } from '../types';
 import { mountQuizPage } from './QuizPage';
 import { mountStoryPage } from './StoryPage';
 
@@ -14,7 +14,7 @@ export interface BookReaderOpts {
   onOpenVault: () => void;
   onJumpThread: (threadId: string, polityId: string) => void;
   onOpenFigure: (figureId: string) => void;
-  onOpenToolbox: () => void;
+  onOpenToc: (chapter: Chapter, currentPageIdx: number, onJumpPage: (idx: number) => void) => void;
   onOpenTutor: (chapterContext: string) => void;
   onOpenSettings: () => void;
 }
@@ -70,16 +70,14 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
 
     root.innerHTML = `
       <div class="atlas-shell">
-        <!-- Slim Single-Row Header (matching 《互動物理學》) -->
+        <!-- Slim Single-Row Header (full left-aligned chapter title, no back/toolbox clutter) -->
         <header class="top-bar">
-          <button id="rd-back" type="button" class="icon-btn">← 輿圖</button>
-          <div class="truncate" style="text-align:center;flex:1;padding:0 6px;font-size:14px;font-weight:800;">
-            ${ch.yearLabel} · ${ch.title}
+          <div class="truncate serif-title" style="flex:1;min-width:0;font-size:15.5px;font-weight:800;letter-spacing:0.02em;">
+            ${ch.title}
           </div>
-          <div class="flex-row" style="gap:5px;">
+          <div class="flex-row" style="gap:6px;flex-shrink:0;">
             <button id="rd-tutor" type="button" class="icon-btn gold-edge" title="AI 伴讀">✦ AI</button>
-            <button id="rd-toolbox" type="button" class="icon-btn" title="中西年表">🧭</button>
-            <button id="rd-settings" type="button" class="icon-btn" title="設定">⚙️</button>
+            <button id="rd-settings" type="button" class="icon-btn" title="設定" aria-label="設定">⚙️</button>
           </div>
         </header>
 
@@ -97,7 +95,10 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
         <div class="float-footer-wrap">
           <div class="foot-pill">
             <button id="rd-prev" type="button" ${pageIdx === 0 ? 'disabled' : ''}>← 上一頁</button>
-            <span class="foot-page-badge">${pageIdx + 1} / ${total}</span>
+            <button id="rd-toc-btn" type="button" class="foot-page-btn" aria-label="開啟目錄與工具箱">
+              <span aria-hidden="true">☰</span>
+              <span>${pageIdx + 1} / ${total}</span>
+            </button>
             <button id="rd-next" type="button" class="pill-next">
               ${pageIdx === total - 1 ? '完成返輿圖 ✓' : '下一頁 →'}
             </button>
@@ -191,11 +192,12 @@ export function mountBookReader(root: HTMLElement, opts: BookReaderOpts): () => 
     root.querySelectorAll<HTMLButtonElement>('[data-seg]').forEach((b) => {
       b.addEventListener('click', () => goToPage(Number(b.dataset.seg)));
     });
-    root.querySelector('#rd-back')!.addEventListener('click', () => opts.onBackAtlas(ch.era));
-    root.querySelector('#rd-toolbox')!.addEventListener('click', () => opts.onOpenToolbox());
     root.querySelector('#rd-settings')!.addEventListener('click', () => opts.onOpenSettings());
     root.querySelector('#rd-tutor')!.addEventListener('click', () => {
       opts.onOpenTutor(`目前章節：《${ch.title}》（${ch.yearLabel}，${ch.regionLabel}）`);
+    });
+    root.querySelector('#rd-toc-btn')!.addEventListener('click', () => {
+      opts.onOpenToc(ch, pageIdx, (idx) => goToPage(idx));
     });
     root.querySelector('#rd-prev')!.addEventListener('click', () => goPage(-1));
     root.querySelector('#rd-next')!.addEventListener('click', () => {

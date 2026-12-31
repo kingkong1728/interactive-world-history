@@ -83,14 +83,32 @@ while ((m = polityBlockRe.exec(polSrc)) !== null) {
 if (politiesMap.size < 57) fail(`Expected 57 polities, found ${politiesMap.size}`);
 else pass(`Found ${politiesMap.size} polities with ZERO shared/hijacked chapterIds (${chapterOwnersInPolities.size} live 1-to-1 links).`);
 
-// 2b. Parse valid figure IDs from src/data/figures.ts
+// 2b. Parse valid figure IDs & portrait paths from src/data/figures.ts
 const figSrc = fs.readFileSync(path.join(ROOT, 'src/data/figures.ts'), 'utf8');
 const figureIdsSet = new Set();
 const figRe = /^\s*id:\s*'([^']+)',/gm;
 let fm;
 while ((fm = figRe.exec(figSrc)) !== null) figureIdsSet.add(fm[1]);
-if (figureIdsSet.size < 10) fail(`Expected >=10 figures in figures.ts, found ${figureIdsSet.size}`);
-else pass(`Loaded ${figureIdsSet.size} historical figures from src/data/figures.ts.`);
+const seenPortraits = new Map();
+const portRe = /^\s*portrait:\s*'(\.\/art\/[^']+)',/gm;
+let pm;
+while ((pm = portRe.exec(figSrc)) !== null) {
+  const rel = pm[1].replace(/^\.\//, '');
+  if (!fs.existsSync(path.join(ROOT, 'public', rel))) {
+    fail(`figures.ts: missing portrait file public/${rel}`);
+  }
+  if (seenPortraits.has(rel)) {
+    fail(`figures.ts: duplicate portrait path "${rel}"!`);
+  } else {
+    seenPortraits.set(rel, true);
+  }
+}
+if (figureIdsSet.size < 21) fail(`Expected >=21 figures in figures.ts, found ${figureIdsSet.size}`);
+else if (seenPortraits.size !== figureIdsSet.size) {
+  fail(`figures.ts: portrait count (${seenPortraits.size}) does not match figure count (${figureIdsSet.size})!`);
+} else {
+  pass(`Loaded ${figureIdsSet.size} historical figures with ${seenPortraits.size} unique portraits verified on disk.`);
+}
 
 // 3. Parse ALL eraN / eraN_* chapter files: check 1-to-1 polityId, >=5 story pages, unique art, valid figureIds, zero lab spoilers, >=5 fun quiz hints
 const eraDir = path.join(ROOT, 'src/data/chapters');

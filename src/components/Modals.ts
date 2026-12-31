@@ -1,7 +1,8 @@
 import { APP_VERSION, checkAndUpdateApp } from '../engine/appUpdate';
-import { POLITY_MAP, THREADS } from '../data/polities';
+import { CHAPTERS } from '../data/chapters';
+import { ERAS, POLITY_MAP, THREADS } from '../data/polities';
 import { showToast, store } from '../state';
-import type { FontScale, ThemeMode } from '../types';
+import type { Chapter, EraNum, FontScale, ThemeMode } from '../types';
 
 // =========================================================================
 // 1. CROSS-REGIONAL THREADS OVERVIEW MODAL
@@ -473,3 +474,143 @@ export function openSettingsModal(onChange?: () => void): void {
   render();
   dlg.showModal();
 }
+
+// =========================================================================
+// 5. READER POPUP TOC & TOOLBOX MODAL (Pages / All Chapters + Quick Actions)
+// =========================================================================
+const TOC_STORY_COLORS = ['var(--seg-gold)', 'var(--seg-blue)', 'var(--seg-coral)'];
+
+function tocDotColor(kind: 'story' | 'lab' | 'quiz', storyIdx: number): string {
+  if (kind === 'lab') return 'var(--seg-purple)';
+  if (kind === 'quiz') return 'var(--seg-green)';
+  return TOC_STORY_COLORS[storyIdx % TOC_STORY_COLORS.length];
+}
+
+export function openReaderTocModal(opts: {
+  chapter: Chapter;
+  currentPageIdx: number;
+  onJumpPage: (idx: number) => void;
+  onSelectChapter: (chapterId: string) => void;
+  onBackAtlas: (era: EraNum) => void;
+  onOpenToolbox: () => void;
+}): void {
+  const dlg = document.getElementById('modal-reader-toc') as HTMLDialogElement | null;
+  if (!dlg) return;
+  store.haptic(10);
+
+  let tab: 'pages' | 'book' = 'pages';
+  const { chapter, currentPageIdx } = opts;
+
+  function render(): void {
+    const completedSet = new Set(store.progress.completedChapters);
+    const completedCount = completedSet.size;
+    let storyCounter = 0;
+
+    const pagesHtml = chapter.pages.map((p, idx) => {
+      const color = tocDotColor(p.kind, storyCounter);
+      if (p.kind === 'story') storyCounter++;
+      const isCur = idx === currentPageIdx;
+      const safeTitle = p.kind === 'lab' ? '🧩 神秘文物修復實驗室' : p.kind === 'quiz' ? `🎲 ${p.heading}` : p.heading;
+      const sub = p.kind === 'lab' ? '動手拼合出土殘片' : p.sublabel;
+      return `
+        <button type="button" data-rtoc-pg="${idx}" class="codex-card ${isCur ? 'gold-bdr' : ''}" style="width:100%;text-align:left;background:${isCur ? 'var(--bg-3)' : 'var(--bg)'};padding:10px 12px;display:flex;align-items:center;gap:10px;">
+          <span style="width:10px;height:10px;border-radius:999px;background:${color};flex-shrink:0;"></span>
+          <div style="min-width:0;flex:1;">
+            <div class="truncate" style="font-size:13.5px;font-weight:700;color:${isCur ? 'var(--gold)' : 'var(--ink)'};">${idx + 1}. ${safeTitle}</div>
+            <div class="truncate" style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">${sub}</div>
+          </div>
+          ${isCur ? '<span class="pill-chip is-gold" style="font-size:11px;padding:2px 8px;">目前</span>' : ''}
+        </button>
+      `;
+    }).join('');
+
+    const bookHtml = ([1, 2, 3, 4, 5, 6] as EraNum[]).map((era) => {
+      const eraChapters = CHAPTERS.filter((c) => c.era === era);
+      if (!eraChapters.length) return '';
+      return `
+        <div class="stack-sm" style="gap:6px;">
+          <div class="flex-between" style="padding:2px 4px;gap:8px;">
+            <span class="serif-title" style="font-size:13px;font-weight:700;color:var(--gold);">Era ${era} · ${ERAS[era].name}</span>
+            <span class="font-mono" style="font-size:11px;color:var(--ink-muted);">${ERAS[era].span}</span>
+          </div>
+          ${eraChapters.map((c) => {
+            const pol = POLITY_MAP[c.polityId];
+            const isCur = c.id === chapter.id;
+            const isDone = completedSet.has(c.id);
+            return `
+              <button type="button" data-rtoc-ch="${c.id}" class="codex-card ${isCur ? 'gold-bdr' : ''}" style="width:100%;text-align:left;background:${isCur ? 'var(--bg-3)' : 'var(--bg)'};padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div style="min-width:0;flex:1;">
+                  <div class="truncate" style="font-size:13.5px;font-weight:700;color:${isCur ? 'var(--gold)' : 'var(--ink)'};">${pol?.icon ?? '📜'} ${c.title}</div>
+                  <div class="font-mono truncate" style="font-size:11px;color:var(--ink-muted);margin-top:2px;">${c.yearLabel} · ${c.regionLabel}</div>
+                </div>
+                <span style="font-size:11.5px;font-weight:700;white-space:nowrap;color:${isDone ? 'var(--ok)' : isCur ? 'var(--gold)' : 'var(--ink-muted)'};">
+                  ${isCur ? '閱讀中' : isDone ? '✓ 已完成' : '前往 →'}
+                </span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }).join('');
+
+    dlg!.innerHTML = `
+      <div class="dialog-surface">
+        <div class="dialog-header">
+          <div style="min-width:0;">
+            <div class="font-mono" style="font-size:11px;color:var(--gold);letter-spacing:0.14em;">BOOK DIRECTORY & TOOLS</div>
+            <h3 id="dlg-rtoc-title" class="serif-title truncate" style="margin:3px 0 0;font-size:18px;font-weight:700;">📖 ${chapter.title}</h3>
+          </div>
+          <button type="button" id="rtoc-close" class="icon-btn" style="border-radius:999px;width:32px;height:32px;padding:0;flex-shrink:0;" aria-label="關閉目錄">✕</button>
+        </div>
+
+        <div class="dialog-body stack-md">
+          <!-- Pinned Quick Actions (Atlas + Toolbox) -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" id="rtoc-back-atlas" class="icon-btn" style="padding:10px 10px;border-radius:12px;">🗺️ 返回時代輿圖</button>
+            <button type="button" id="rtoc-toolbox" class="icon-btn gold-edge" style="padding:10px 10px;border-radius:12px;">🧭 歷史工具箱</button>
+          </div>
+
+          <div class="seg-tabs" style="grid-template-columns:1fr 1fr;">
+            <button type="button" id="rtoc-tab-pages" class="${tab === 'pages' ? 'is-active' : ''}" style="white-space:nowrap;">📄 本章頁數 (${chapter.pages.length})</button>
+            <button type="button" id="rtoc-tab-book" class="${tab === 'book' ? 'is-active' : ''}" style="white-space:nowrap;">📚 全書 (${completedCount}/${CHAPTERS.length})</button>
+          </div>
+
+          <div class="stack-sm">
+            ${tab === 'pages' ? pagesHtml : bookHtml}
+          </div>
+        </div>
+      </div>
+    `;
+
+    dlg!.querySelector('#rtoc-close')!.addEventListener('click', () => dlg!.close());
+    dlg!.querySelector('#rtoc-back-atlas')!.addEventListener('click', () => {
+      dlg!.close();
+      opts.onBackAtlas(chapter.era);
+    });
+    dlg!.querySelector('#rtoc-toolbox')!.addEventListener('click', () => {
+      dlg!.close();
+      opts.onOpenToolbox();
+    });
+    dlg!.querySelector('#rtoc-tab-pages')!.addEventListener('click', () => { tab = 'pages'; render(); });
+    dlg!.querySelector('#rtoc-tab-book')!.addEventListener('click', () => { tab = 'book'; render(); });
+
+    dlg!.querySelectorAll<HTMLButtonElement>('[data-rtoc-pg]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset.rtocPg);
+        dlg!.close();
+        opts.onJumpPage(idx);
+      });
+    });
+    dlg!.querySelectorAll<HTMLButtonElement>('[data-rtoc-ch]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const targetId = b.dataset.rtocCh!;
+        dlg!.close();
+        if (targetId !== chapter.id) opts.onSelectChapter(targetId);
+      });
+    });
+  }
+
+  render();
+  dlg.showModal();
+}
+

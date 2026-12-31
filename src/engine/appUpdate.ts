@@ -1,7 +1,7 @@
 import { showToast, store } from '../state';
 
 /** Must match CACHE_NAME = 'iwh-codex-<APP_VERSION>' in public/sw.js (checked by scripts/check.mjs). */
-export const APP_VERSION = 'v5';
+export const APP_VERSION = 'v6';
 
 const PTR_READY_PX = 60;
 const PTR_MAX_PX = 96;
@@ -194,7 +194,7 @@ export function initAppUpdater(): void {
   let activeScroller: HTMLElement | null = null;
 
   const isIgnoredTarget = (target: HTMLElement): boolean => {
-    if (target.closest('.atlas-map-box, .lab3d-stage, input, textarea, select, button.hold-btn, [data-no-ptr]')) {
+    if (target.closest('.atlas-map-box, .atlas-hud-wrap, .lab3d-stage, input, textarea, select, button.hold-btn, [data-no-ptr]')) {
       return true;
     }
     if (document.querySelector('.polity-sheet.is-open') && !target.closest('.top-bar')) {

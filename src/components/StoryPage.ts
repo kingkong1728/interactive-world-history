@@ -46,7 +46,9 @@ export function mountStoryPage(container: HTMLElement, opts: StoryPageOpts): () 
         <div style="display:flex;flex-wrap:wrap;gap:7px;padding-top:2px;">
           ${page.figureIds.map((fid) => {
             const f = FIGURE_MAP[fid];
-            return f ? `<button type="button" data-fig="${f.id}" class="fig-chip">${f.icon} ${f.name} · ${f.role}</button>` : '';
+            return f
+              ? `<button type="button" data-fig="${f.id}" class="fig-chip"><img src="${f.portrait}" alt="" class="fig-chip-avatar" loading="lazy" /><span>${f.name} · ${f.role}</span></button>`
+              : '';
           }).join('')}
         </div>
       ` : ''}

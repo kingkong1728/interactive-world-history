@@ -128,6 +128,7 @@ export interface HistoricalFigure {
   lifespan: string;
   origin: string;
   icon: string;
+  portrait: string;
   role: string;
   tagline: string;
   bio: string;
